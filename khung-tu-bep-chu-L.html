@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khung tủ bếp dưới chữ L – Inox 304 hộp 0.8mm</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:#e9edf2;color:#1b1f24}
+  #app{position:fixed;inset:0}
+  .panel{position:absolute;background:rgba(255,255,255,.95);border:1px solid #c9d1db;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.12);font-size:13px}
+  #top{left:12px;top:12px;padding:12px 14px;width:390px}
+  #top h1{font-size:15px;margin:0 0 4px}
+  .sub{color:#555;font-size:12px;margin-bottom:10px;line-height:1.45}
+  .modes{display:flex;gap:6px}
+  .modes button{flex:1;font-weight:600}
+  button{font:inherit;cursor:pointer;border:1px solid #9aa6b4;background:#f6f8fa;border-radius:7px;padding:7px 8px;color:#1b1f24}
+  button:hover{background:#e6edf6}
+  button.on{background:#1f5fd6;color:#fff;border-color:#1f5fd6}
+  .row{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+  .row button{padding:4px 8px;font-size:12px}
+  .lbl{font-size:11px;color:#667;text-transform:uppercase;letter-spacing:.04em;margin-top:10px}
+  #legend{left:12px;bottom:12px;padding:10px 12px;width:390px}
+  #legend .it{display:flex;align-items:flex-start;gap:8px;padding:4px 0;border-bottom:1px dashed #e1e6ec}
+  #legend .it:last-of-type{border-bottom:none}
+  #legend input{margin-top:3px}
+  .sw{flex:0 0 26px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.35);margin-top:2px}
+  .stone-note{margin-top:6px;padding:6px 8px;background:#f4f1ea;border-radius:6px;font-size:12px;line-height:1.45}
+  #cut{right:12px;top:12px;width:480px;max-height:calc(100vh - 24px);display:flex;flex-direction:column}
+  #cutHead{padding:9px 12px;display:flex;align-items:center;gap:6px;border-bottom:1px solid #dde3ea}
+  #cutHead b{flex:1;font-size:14px}
+  #cutHead button{padding:3px 8px;font-size:12px}
+  #cutBody{overflow:auto;padding:0 8px 10px}
+  #cut.min #cutBody{display:none}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{position:sticky;top:0;background:#fff;z-index:1}
+  th,td{padding:4px 5px;border-bottom:1px solid #e6eaef;text-align:left;vertical-align:top}
+  .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr.grp td{background:#eef2f7;font-weight:600}
+  tr.sum td{color:#555;font-style:italic}
+  tr.it{cursor:pointer}
+  tr.it:hover td{background:#fff7d6}
+  tr.it.sel td{background:#ffe49a}
+  .chip{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid rgba(0,0,0,.3)}
+  .small{font-size:11px;color:#666;line-height:1.45;margin-top:6px}
+  details{margin-top:8px;font-size:12px}
+  details summary{cursor:pointer;font-weight:600}
+  .bar{font-family:Consolas,monospace;font-size:11px;padding:2px 0;border-bottom:1px dotted #ddd}
+  #info{left:414px;bottom:12px;padding:10px 12px;width:360px;display:none}
+  #info .ih{font-size:14px;margin-bottom:6px;display:flex;align-items:center}
+  #info .ih b{margin-right:6px}
+  #info table td:first-child{color:#667;width:118px}
+  #info .x{position:absolute;right:8px;top:6px;border:none;background:none;font-size:16px;padding:2px 6px}
+  #hint{left:50%;transform:translateX(-50%);top:12px;padding:5px 12px;font-size:12px;color:#444;white-space:nowrap}
+  #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;color:#456}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="loading">Đang tải mô hình 3D… (cần kết nối Internet để tải thư viện Three.js)</div>
+
+<div id="top" class="panel">
+  <h1>KHUNG XƯƠNG TỦ BẾP DƯỚI CHỮ L – INOX 304 HỘP 0.8mm</h1>
+  <div class="sub">
+    Cạnh A: 2400 × sâu 580 · Cạnh B: 2000 (tính từ mép ngoài cạnh A) × sâu 580<br>
+    Khung cao 825 = chân 100 + thân khoang 725 · Mặt đá 20 → hoàn thiện <b>845</b>
+  </div>
+  <div class="modes">
+    <button id="m1" class="on">1. Chỉ xem Khung Inox</button>
+    <button id="m2">2. Khung + Mặt Đá</button>
+  </div>
+  <div class="lbl">Hiển thị</div>
+  <div class="row">
+    <button id="tDims" class="on">Kích thước tổng</button>
+    <button id="tWall" class="on">Tường</button>
+    <button id="tCode">Mã thanh</button>
+    <button id="tGrid" class="on">Lưới sàn</button>
+  </div>
+  <div class="lbl">Góc nhìn nhanh (zoom mối hàn)</div>
+  <div class="row" id="views">
+    <button data-v="iso">Phối cảnh</button>
+    <button data-v="top">Từ trên xuống</button>
+    <button data-v="frontA">Mặt trước A</button>
+    <button data-v="frontB">Mặt trước B</button>
+    <button data-v="corner">Góc giao chữ L</button>
+    <button data-v="outer">Góc ngoài (sau)</button>
+    <button data-v="slant">Tay đỡ tường chéo</button>
+    <button data-v="leg">Chân đế</button>
+  </div>
+</div>
+
+<div id="hint" class="panel">Chuột trái: xoay 360° · Lăn chuột: zoom theo con trỏ · Chuột phải: kéo dịch · <b>Click vào thanh</b> để xem thông số</div>
+
+<div id="legend" class="panel">
+  <b>Chú thích màu sắc (tick để ẩn/hiện)</b>
+  <div class="it"><input type="checkbox" data-t="RED" checked><div class="sw" style="background:#d7262e"></div><div><b>Đỏ = 30×60×0.8mm (đặt đứng)</b><br><span class="small">Xà ngang trên cùng mặt trước & mặt sau – đỡ trực tiếp mặt đá. Cạnh 60 thẳng đứng, cạnh 30 nằm ngang.</span></div></div>
+  <div class="it"><input type="checkbox" data-t="BLUE" checked><div class="sw" style="background:#1f5fd6"></div><div><b>Xanh dương = 20×40×0.8mm</b><br><span class="small">Chân đế 100, cột đứng, xà đáy, đố ngang chia khoang.</span></div></div>
+  <div class="it"><input type="checkbox" data-t="YEL" checked><div class="sw" style="background:#f2c200"></div><div><b>Vàng = Tay đỡ tam giác 20×40×0.8mm</b><br><span class="small">Gia cố tường chéo cuối cạnh B: tay đỡ cách 450, thanh xiên, giằng chéo dọc tường.</span></div></div>
+  <div class="it"><input type="checkbox" data-t="GRAY" checked><div class="sw" style="background:#b4bcc6"></div><div><b>Xám = 20×20×0.8mm</b><br><span class="small">Giằng phụ đáy khoang – đỡ tấm đáy.</span></div></div>
+  <div class="stone-note" id="stoneNote" style="display:none">
+    <b>Mặt đá 20mm</b> (bán trong suốt) – đỉnh đá cao 845.<br>
+    Đua trước <b>30</b> (20 cánh + 10 gờ) · Đua 2 đầu hồi <b>20</b> (phủ vách hồi 18) · Mép sau <b>0</b> ở tường thẳng, cắt vát theo tường chéo (lệch tới 150).<br>
+    Phủ bì đá: cạnh A 2420 × 610 · cạnh B 2020, đầu hồi B rộng 760.
+  </div>
+</div>
+
+<div id="info" class="panel"></div>
+
+<div id="cut" class="panel">
+  <div id="cutHead">
+    <b>BẢNG CẮT PHÔI (CUT LIST)</b>
+    <button id="csv">Xuất CSV</button>
+    <button id="cutMin">Thu gọn</button>
+  </div>
+  <div id="cutBody"></div>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ======================= THÔNG SỐ ======================= */
+// Hệ trục: X dọc cạnh A, Z dọc cạnh B, Y hướng lên. Góc ngoài (góc tường) tại x=0, z=0.
+// Cạnh A: mặt sau áp tường z=0, mặt trước z=580. Cạnh B: mặt sau áp tường x=0, mặt trước x=580.
+const LA = 2400, LB = 2000, D = 580;
+const Y_LEG = 100;          // chân đế 0 → 100
+const Y_BR  = 140;          // xà đáy 20×40 đặt đứng 100 → 140
+const Y_RED = 765;          // đáy xà đỏ (825 - 60)
+const Y_TOP = 825;          // đỉnh khung
+const T_ST  = 20;           // đá dày 20
+const OV_F = 30, OV_E = 20; // đua trước 30, đua đầu hồi 20
+
+const A_ST = [570, 1175, 1780, 2380]; // tâm trục cột cạnh A (bước 605/605/600)
+const B_ST = [600, 1290, 1980];       // tâm trục cột cạnh B (bước 690/690)
+
+// Tường chéo cuối cạnh B: bắt đầu lệch tại z=580, lệch 150 tại đầu đá z=2020
+const ZS = 580, ZW = LB + OV_E, WMAX = 150;
+const xw = z => z <= ZS ? 0 : -WMAX * (z - ZS) / (ZW - ZS);
+const BRACKETS = [1090, 1540, 1990]; // tay đỡ cách nhau 450
+
+const TYPES = {
+  RED:  {name:'Đỏ',         color:0xd7262e, css:'#d7262e', spec:'Hộp 30×60×0.8mm (đặt đứng: 60 dọc, 30 ngang)', stock:'30×60×0.8', prefix:'Đ'},
+  BLUE: {name:'Xanh dương', color:0x1f5fd6, css:'#1f5fd6', spec:'Hộp 20×40×0.8mm', stock:'20×40×0.8', prefix:'X'},
+  YEL:  {name:'Vàng',       color:0xf2c200, css:'#f2c200', spec:'Hộp 20×40×0.8mm – tay đỡ tam giác gia cố tường chéo', stock:'20×40×0.8', prefix:'V'},
+  GRAY: {name:'Xám',        color:0xb4bcc6, css:'#b4bcc6', spec:'Hộp 20×20×0.8mm', stock:'20×20×0.8', prefix:'G'},
+};
+const TYPE_ORDER = ['RED','BLUE','YEL','GRAY'];
+
+/* ======================= SCENE ======================= */
+const app = document.getElementById('app');
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+app.appendChild(renderer.domElement);
+document.getElementById('loading').remove();
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xeef1f5);
+const camera = new THREE.PerspectiveCamera(45, innerWidth/innerHeight, 5, 60000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.12;
+controls.zoomToCursor = true;
+controls.minDistance = 60;
+controls.maxDistance = 15000;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a96a3, 1.1));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(3000, 5000, 4000); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, 0.6); fill.position.set(-3000, 2000, -2500); scene.add(fill);
+
+const grid = new THREE.GridHelper(8000, 80, 0x9aa4ae, 0xd3d9df);
+grid.position.set(1000, 0, 1000);
+scene.add(grid);
+
+/* ======================= KHUNG INOX ======================= */
+const frame = new THREE.Group(); scene.add(frame);
+const members = [];
+const edgeMat   = new THREE.LineBasicMaterial({color:0x1a1a1a, transparent:true, opacity:0.55});
+const edgeMatHi = new THREE.LineBasicMaterial({color:0x00e5ff});
+
+function makeMesh(type, geo){
+  const mat = new THREE.MeshStandardMaterial({color:TYPES[type].color, metalness:0.35, roughness:0.45});
+  const m = new THREE.Mesh(geo, mat);
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), edgeMat);
+  e.raycast = () => {};
+  m.add(e); m.userData.edges = e;
+  return m;
+}
+function register(m, data){
+  Object.assign(m.userData, data);
+  members.push(m); frame.add(m);
+}
+// Thanh vuông góc trục, cho bằng toạ độ min/max. axis = phương chiều dài cắt.
+function addBox(type, role, loc, x0,x1, y0,y1, z0,z1, axis, note){
+  const sx = x1-x0, sy = y1-y0, sz = z1-z0;
+  const m = makeMesh(type, new THREE.BoxGeometry(sx, sy, sz));
+  m.position.set((x0+x1)/2, (y0+y1)/2, (z0+z1)/2);
+  const cut = Math.round(axis==='x' ? sx : axis==='y' ? sy : sz);
+  register(m, {type, role, loc, cut, note});
+  return m;
+}
+// Thanh xiên giữa 2 điểm tâm. hint xác định hướng cạnh sA.
+function addBeam(type, role, loc, p1, p2, hint, sA, sB, cut, note){
+  const dir = p2.clone().sub(p1); const L = dir.length(); dir.normalize();
+  const b = new THREE.Vector3().crossVectors(dir, hint).normalize();
+  const a = new THREE.Vector3().crossVectors(b, dir).normalize();
+  const m = makeMesh(type, new THREE.BoxGeometry(L, sA, sB));
+  m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(dir, a, b));
+  m.position.copy(p1).add(p2).multiplyScalar(0.5);
+  register(m, {type, role, loc, cut, note});
+  return m;
+}
+
+/* --- ĐỎ: xà trên 30×60 đặt đứng --- */
+addBox('RED','Xà trên sau – cạnh A','Mặt sau cạnh A, áp tường (chạy suốt 2400, qua cả góc chữ L)',
+  0,LA, Y_RED,Y_TOP, 0,30, 'x', 'Cắt vuông 2 đầu. Đặt đứng (cạnh 60 thẳng đứng). Mặt trong đầu x=0 nhận xà sau cạnh B hàn giáp mối.');
+addBox('RED','Xà trên trước – cạnh A','Mặt trước cạnh A, từ góc giao chữ L (x=550) đến đầu hồi A',
+  550,LA, Y_RED,Y_TOP, 550,580, 'x', 'Cắt vuông 2 đầu. Đầu x=550 là góc giao chữ L: mặt trước nhận đầu xà trước cạnh B (có thể cắt vát 45° nếu muốn mối đẹp).');
+addBox('RED','Xà trên sau – cạnh B','Mặt sau cạnh B, áp tường (z=30 → 2000)',
+  0,30, Y_RED,Y_TOP, 30,LB, 'z', 'Cắt vuông. Đầu z=30 hàn giáp vào mặt trong xà sau A. Mặt sau là nơi hàn các tay đỡ tam giác vàng.');
+addBox('RED','Xà trên trước – cạnh B','Mặt trước cạnh B (z=580 → 2000)',
+  550,580, Y_RED,Y_TOP, 580,LB, 'z', 'Cắt vuông. Đầu z=580 hàn tì vào mặt trước đầu xà trước A tại góc giao chữ L.');
+
+/* --- XANH: xà đáy 20×40 đặt đứng (40 dọc) --- */
+addBox('BLUE','Xà đáy sau – cạnh A','Đáy mặt sau cạnh A, cao 100→140', 0,LA, Y_LEG,Y_BR, 0,20, 'x', 'Đặt đứng (40 dọc). Chân đế hàn bên dưới, cột đứng hàn bên trên.');
+addBox('BLUE','Xà đáy trước – cạnh A','Đáy mặt trước cạnh A, cao 100→140', 550,LA, Y_LEG,Y_BR, 560,580, 'x', 'Đặt đứng (40 dọc).');
+addBox('BLUE','Xà đáy sau – cạnh B','Đáy mặt sau cạnh B, cao 100→140', 0,20, Y_LEG,Y_BR, 20,LB, 'z', 'Đặt đứng. Đầu z=20 hàn giáp vào mặt trong xà đáy sau A.');
+addBox('BLUE','Xà đáy trước – cạnh B','Đáy mặt trước cạnh B, cao 100→140', 560,580, Y_LEG,Y_BR, 580,LB, 'z', 'Đặt đứng. Đầu z=580 hàn tì vào mặt trước xà đáy trước A.');
+
+/* --- XANH: cột đứng + chân đế --- */
+const POST_NOTE = 'Cắt vuông 2 đầu. Đứng trên xà đáy (cao 140), đỉnh đỡ đáy xà đỏ (cao 765).';
+const LEG_NOTE  = 'Hàn dưới xà đáy, thẳng trục cột. Nên bịt đầu / lắp đế tăng chỉnh M8.';
+function postAndLeg(loc, x0,x1, z0,z1){
+  addBox('BLUE','Cột đứng (thân khoang)', loc, x0,x1, Y_BR,Y_RED, z0,z1, 'y', POST_NOTE);
+  addBox('BLUE','Chân đế (nâng cách sàn 100)', 'Dưới ' + loc.toLowerCase(), x0,x1, 0,Y_LEG, z0,z1, 'y', LEG_NOTE);
+}
+postAndLeg('Cột góc ngoài – phía cạnh A (góc tường)', 0,40, 0,20);
+A_ST.forEach((s,i) => postAndLeg(i===0 ? 'Cột sau cạnh A tại trục góc giao (x=570)' : `Cột sau cạnh A – trục x=${s}`, s-20,s+20, 0,20));
+A_ST.forEach((s,i) => postAndLeg(i===0 ? 'Cột góc giao chữ L – phía cạnh A (x=550…590)' : `Cột trước cạnh A – trục x=${s}`, s-20,s+20, 560,580));
+postAndLeg('Cột góc ngoài – phía cạnh B (góc tường)', 0,20, 20,60);
+B_ST.forEach((s,i) => postAndLeg(i===0 ? 'Cột sau cạnh B tại trục góc giao (z=600)' : `Cột sau cạnh B – trục z=${s}`, 0,20, s-20,s+20));
+B_ST.forEach((s,i) => postAndLeg(i===0 ? 'Cột góc giao chữ L – phía cạnh B (ghép đôi với cột góc A)' : `Cột trước cạnh B – trục z=${s}`, 560,580, s-20,s+20));
+
+/* --- XANH: đố ngang chia khoang (trên đỡ đá + đáy) --- */
+const aBar = s => s === LA - 20 ? [LA-20, LA] : [s-10, s+10];
+const bBar = s => s === LB - 20 ? [LB-20, LB] : [s-10, s+10];
+A_ST.forEach(s => {
+  const [x0,x1] = aBar(s);
+  addBox('BLUE','Đố ngang trên (đỡ đá, chia khoang)', `Cạnh A – trục x=${s}, nối xà đỏ trước–sau`, x0,x1, 785,Y_TOP, 30,550, 'z', 'Đặt đứng 40 dọc, mặt trên phẳng với mặt xà đỏ (825). Hàn giáp vào mặt trong 2 xà đỏ.');
+  addBox('BLUE','Đố ngang đáy (chia khoang)', `Cạnh A – trục x=${s}, nối xà đáy trước–sau`, x0,x1, Y_LEG,Y_BR, 20,560, 'z', 'Đặt đứng 40 dọc, hàn giáp vào mặt trong 2 xà đáy.');
+});
+B_ST.forEach(s => {
+  const [z0,z1] = bBar(s);
+  addBox('BLUE','Đố ngang trên (đỡ đá, chia khoang)', `Cạnh B – trục z=${s}, nối xà đỏ trước–sau`, 30,550, 785,Y_TOP, z0,z1, 'x', 'Đặt đứng 40 dọc, mặt trên phẳng với mặt xà đỏ (825). Hàn giáp vào mặt trong 2 xà đỏ.');
+  addBox('BLUE','Đố ngang đáy (chia khoang)', `Cạnh B – trục z=${s}, nối xà đáy trước–sau`, 20,560, Y_LEG,Y_BR, z0,z1, 'x', 'Đặt đứng 40 dọc, hàn giáp vào mặt trong 2 xà đáy.');
+});
+
+/* --- XÁM: giằng phụ đáy 20×20 (mặt trên phẳng cao 140) --- */
+const G_NOTE = 'Mặt trên phẳng với mặt xà đáy (140) để kê tấm đáy. Hàn giáp vào đố ngang đáy.';
+const aSpans = [[20,560,'khoang góc chữ L (phía cạnh A)']];
+for(let i=0;i<A_ST.length-1;i++) aSpans.push([aBar(A_ST[i])[1], aBar(A_ST[i+1])[0], `khoang ${i+1} cạnh A`]);
+aSpans.forEach(([x0,x1,n]) => [[190,210],[370,390]].forEach(([z0,z1]) =>
+  addBox('GRAY','Giằng phụ đáy khoang', `Cạnh A – ${n}`, x0,x1, 120,Y_BR, z0,z1, 'x', G_NOTE)));
+for(let i=0;i<B_ST.length-1;i++){
+  const z0 = bBar(B_ST[i])[1], z1 = bBar(B_ST[i+1])[0];
+  [[190,210],[370,390]].forEach(([x0,x1]) =>
+    addBox('GRAY','Giằng phụ đáy khoang', `Cạnh B – khoang ${i+1}`, x0,x1, 120,Y_BR, z0,z1, 'z', G_NOTE));
+}
+
+/* --- VÀNG: gia cố tường chéo cuối cạnh B --- */
+const zBr0 = ZS + 20 * (ZW - ZS) / WMAX;                 // điểm thanh giằng bắt đầu tì vào xà đỏ
+const bp1 = new THREE.Vector3(xw(zBr0) + 10, 805, zBr0);
+const bp2 = new THREE.Vector3(xw(LB) + 10, 805, LB);
+const braceAng = (Math.atan(WMAX / (ZW - ZS)) * 180 / Math.PI).toFixed(1);
+addBeam('YEL','Thanh giằng chéo dọc tường', `Chạy dọc tường chéo từ z≈${Math.round(zBr0)} đến đầu hồi B, nối đầu các tay đỡ`,
+  bp1, bp2, new THREE.Vector3(0,1,0), 40, 20, Math.round(bp1.distanceTo(bp2)),
+  `Đặt đứng 40 dọc, mặt trên cao 825. Lệch ${braceAng}° so với xà đỏ: cắt vát 2 đầu theo góc; đầu z≈${Math.round(zBr0)} tì & hàn vào mặt sau xà đỏ B. Mặt ngoài áp tường – đo lại tường thực tế trước khi cắt.`);
+BRACKETS.forEach((zc, i) => {
+  const gap = -xw(zc);
+  const xa = xw(zc) + 20;                    // mặt trong thanh giằng
+  addBox('YEL', `Tay đỡ ngang #${i+1} (ke tam giác)`, `Tay đỡ #${i+1} tại z=${zc} – khe tường ${Math.round(gap)}mm`,
+    xa,0, 785,Y_TOP, zc-10,zc+10, 'x', 'Hàn vào mặt sau xà đỏ cạnh B, mặt trên phẳng 825. Đầu ngoài hàn vào thanh giằng chéo.');
+  const run = -(xa + 12);
+  const k1 = new THREE.Vector3(xa + 12, 778, zc), k2 = new THREE.Vector3(0, 778 - run, zc);
+  addBeam('YEL', `Thanh xiên 45° #${i+1} (ke tam giác)`, `Dưới tay đỡ #${i+1} tại z=${zc}`,
+    k1, k2, new THREE.Vector3(0,0,1), 20, 40, Math.round(run * Math.SQRT2),
+    'Chiều dài tính theo tim thanh, cắt vát 45° hai đầu. Đầu trên hàn dưới tay đỡ, đầu dưới hàn vào mặt sau cột (tạo tam giác).');
+  if (i < BRACKETS.length - 1)
+    addBox('YEL','Cột phụ đỡ ke tam giác', `Mặt sau cạnh B tại z=${zc} (đỡ chân thanh xiên)`,
+      0,20, Y_BR,Y_RED, zc-10,zc+10, 'y', 'Như cột đứng: đứng trên xà đáy sau B, đỉnh hàn vào đáy xà đỏ. Tay đỡ cuối dùng luôn cột đầu hồi.');
+});
+
+/* ======================= NHÓM CẮT PHÔI & MÃ ======================= */
+const groups = []; const groupByKey = new Map();
+for (const t of TYPE_ORDER) members.filter(m => m.userData.type === t).forEach(m => {
+  const u = m.userData; const key = `${u.type}|${u.role}|${u.cut}`;
+  u.key = key;
+  if (!groupByKey.has(key)) { const g = {key, type:u.type, role:u.role, cut:u.cut, items:[]}; groups.push(g); groupByKey.set(key, g); }
+  groupByKey.get(key).items.push(m);
+});
+const cnt = {};
+groups.forEach(g => { cnt[g.type] = (cnt[g.type]||0) + 1; g.code = TYPES[g.type].prefix + cnt[g.type]; g.items.forEach(m => m.userData.code = g.code); });
+
+/* ======================= NHÃN CHỮ ======================= */
+const labels = [];
+function makeLabel(text, o = {}){
+  const lines = String(text).split('\n');
+  const fs = 44, pad = 12, lh = fs * 1.22;
+  const c = document.createElement('canvas'); const ctx = c.getContext('2d');
+  const font = `600 ${fs}px "Segoe UI", Roboto, Arial, sans-serif`;
+  ctx.font = font;
+  const w = Math.ceil(Math.max(...lines.map(l => ctx.measureText(l).width)) + pad*2);
+  const h = Math.ceil(lines.length * lh + pad*2);
+  c.width = w; c.height = h;
+  ctx.font = font;
+  ctx.fillStyle = o.bg ?? 'rgba(255,255,255,0.9)';
+  ctx.strokeStyle = o.border ?? 'rgba(0,0,0,0.45)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(1.5,1.5,w-3,h-3,10); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = o.color ?? '#111'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+  lines.forEach((l,i) => ctx.fillText(l, w/2, pad + lh*(i+0.5)));
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, depthTest:false, transparent:true}));
+  const k = (o.h ?? 50) / lh;
+  s.scale.set(w*k, h*k, 1);
+  s.renderOrder = 1000;
+  s.userData.base = {w:w*k, h:h*k, lh:o.h ?? 50};
+  labels.push(s);
+  return s;
+}
+const codeGroup = new THREE.Group(); codeGroup.visible = false; scene.add(codeGroup);
+members.forEach(m => {
+  const s = makeLabel(m.userData.code, {h:22, bg:'rgba(255,255,230,0.92)'});
+  s.position.copy(m.position).add(new THREE.Vector3(0, 18, 0));
+  s.userData.member = m; m.userData.label = s;
+  codeGroup.add(s);
+});
+
+/* ======================= ĐƯỜNG KÍCH THƯỚC ======================= */
+function addLine(group, pts, color = 0x222222, dashed = false){
+  const g = new THREE.BufferGeometry().setFromPoints(pts);
+  const mat = dashed ? new THREE.LineDashedMaterial({color, dashSize:18, gapSize:12})
+                     : new THREE.LineBasicMaterial({color});
+  const l = new THREE.Line(g, mat); if (dashed) l.computeLineDistances();
+  group.add(l); return l;
+}
+function cone(group, tip, dir, size, color){
+  const u = dir.clone().normalize();
+  const m = new THREE.Mesh(new THREE.ConeGeometry(size*0.32, size, 12), new THREE.MeshBasicMaterial({color}));
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), u);
+  m.position.copy(tip).addScaledVector(u, -size/2);
+  group.add(m);
+}
+// a,b: điểm đo; a2,b2: hai đầu đường kích thước
+function dim(group, a, b, a2, b2, text, o = {}){
+  const color = o.color ?? 0x1a1a1a, size = o.arrow ?? 40, ext = o.ext ?? 18;
+  const ea = a2.clone().sub(a), eb = b2.clone().sub(b);
+  if (ea.length() > 1) addLine(group, [a, a2.clone().addScaledVector(ea.normalize(), ext)], color, o.dashedExt);
+  if (eb.length() > 1) addLine(group, [b, b2.clone().addScaledVector(eb.normalize(), ext)], color, o.dashedExt);
+  const d = b2.clone().sub(a2), L = d.length(), u = d.normalize();
+  if (L > size * 3){
+    addLine(group, [a2, b2], color);
+    cone(group, a2, u.clone().negate(), size, color); cone(group, b2, u, size, color);
+  } else { // kích thước nhỏ: mũi tên đặt ngoài chỉ vào
+    addLine(group, [a2.clone().addScaledVector(u, -size*2.2), b2.clone().addScaledVector(u, size*2.2)], color);
+    cone(group, a2, u, size, color); cone(group, b2, u.clone().negate(), size, color);
+  }
+  if (text){
+    const s = makeLabel(text, {h:o.h ?? 55, color:o.textColor, bg:o.bg, border:o.border});
+    s.position.copy(a2).add(b2).multiplyScalar(0.5);
+    if (o.off) s.position.add(o.off);
+    group.add(s);
+  }
+}
+const V = (x,y,z) => new THREE.Vector3(x,y,z);
+
+/* --- Kích thước tổng --- */
+const dimsAll = new THREE.Group(); scene.add(dimsAll);
+dim(dimsAll, V(0,Y_TOP,0), V(LA,Y_TOP,0), V(0,1180,0), V(LA,1180,0), '2400 – phủ bì cạnh A', {h:60, off:V(0,45,0)});
+dim(dimsAll, V(0,Y_TOP,0), V(0,Y_TOP,LB), V(0,1180,0), V(0,1180,LB), '2000 – phủ bì cạnh B', {h:60, off:V(0,45,0)});
+dim(dimsAll, V(LA,Y_TOP,0), V(LA,Y_TOP,D), V(LA,1020,0), V(LA,1020,D), 'sâu 580', {h:50, off:V(0,40,0)});
+dim(dimsAll, V(0,Y_TOP,LB), V(D,Y_TOP,LB), V(0,1020,LB), V(D,1020,LB), 'sâu 580', {h:50, off:V(0,40,0)});
+const hx = LA + 40, hz = D + OV_F + 10;
+dim(dimsAll, V(LA,0,hz), V(LA,Y_LEG,hz), V(hx+170,0,hz), V(hx+170,Y_LEG,hz), 'chân 100', {h:42, arrow:30, off:V(150,0,0)});
+dim(dimsAll, V(LA,Y_LEG,hz), V(LA,Y_TOP,hz), V(hx+170,Y_LEG,hz), V(hx+170,Y_TOP,hz), 'thân 725', {h:46, off:V(150,0,0)});
+dim(dimsAll, V(LA,0,hz), V(LA,Y_TOP,hz), V(hx+420,0,hz), V(hx+420,Y_TOP,hz), 'khung 825', {h:46, off:V(150,0,0)});
+dim(dimsAll, V(LA+OV_E,0,hz), V(LA+OV_E,Y_TOP+T_ST,hz), V(hx+680,0,hz), V(hx+680,Y_TOP+T_ST,hz), 'hoàn thiện 845', {h:46, off:V(185,0,0)});
+// bước cột
+for (let i=0;i<A_ST.length-1;i++)
+  dim(dimsAll, V(A_ST[i],0,D), V(A_ST[i+1],0,D), V(A_ST[i],1,D+260), V(A_ST[i+1],1,D+260), `${A_ST[i+1]-A_ST[i]}`, {h:58, arrow:34, color:0x1f5fd6, textColor:'#1f5fd6', off:V(0,0,55)});
+for (let i=0;i<B_ST.length-1;i++)
+  dim(dimsAll, V(D,0,B_ST[i]), V(D,0,B_ST[i+1]), V(D+260,1,B_ST[i]), V(D+260,1,B_ST[i+1]), `${B_ST[i+1]-B_ST[i]}`, {h:58, arrow:34, color:0x1f5fd6, textColor:'#1f5fd6', off:V(55,0,0)});
+const capA = makeLabel('Bước cột cạnh A (tim–tim)', {h:46, color:'#1f5fd6'}); capA.position.set(1475, 1, D+420); dimsAll.add(capA);
+const capB = makeLabel('Bước cột cạnh B (tim–tim)', {h:46, color:'#1f5fd6'}); capB.position.set(D+470, 1, 1290); dimsAll.add(capB);
+// khoảng cách tay đỡ
+for (let i=0;i<BRACKETS.length-1;i++)
+  dim(dimsAll, V(-185,Y_TOP,BRACKETS[i]), V(-185,Y_TOP,BRACKETS[i+1]), V(-185,980,BRACKETS[i]), V(-185,980,BRACKETS[i+1]), `${BRACKETS[i+1]-BRACKETS[i]}`, {h:40, arrow:28, color:0xb08a00, textColor:'#8a6d00', off:V(0,35,0)});
+
+/* ======================= TƯỜNG ======================= */
+const walls = new THREE.Group(); scene.add(walls);
+const wallMat = new THREE.MeshBasicMaterial({color:0xc8b99c, transparent:true, opacity:0.2, side:THREE.DoubleSide, depthWrite:false});
+function wallQuad(x1,z1,x2,z2,h=1400){
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([x1,0,z1, x2,0,z2, x2,h,z2, x1,0,z1, x2,h,z2, x1,h,z1], 3));
+  const m = new THREE.Mesh(g, wallMat); m.raycast = () => {}; walls.add(m);
+  addLine(walls, [V(x1,0,z1), V(x2,0,z2), V(x2,h,z2), V(x1,h,z1), V(x1,0,z1)], 0x8b7a5a);
+}
+wallQuad(0,0, LA+300,0);
+wallQuad(0,0, 0,ZS);
+wallQuad(0,ZS, xw(LB+250),LB+250);
+const wl = makeLabel('Tường chéo – lệch dần tới 150mm', {h:44, color:'#6b5524'}); wl.position.set(-200, 1450, 2150); walls.add(wl);
+const wl2 = makeLabel('Tường thẳng', {h:44, color:'#6b5524'}); wl2.position.set(1300, 1300, 0); walls.add(wl2);
+
+/* ======================= MẶT ĐÁ ======================= */
+const stoneGroup = new THREE.Group(); stoneGroup.visible = false; scene.add(stoneGroup);
+const sh = new THREE.Shape();
+const SP = [[0,0],[LA+OV_E,0],[LA+OV_E,D+OV_F],[D+OV_F,D+OV_F],[D+OV_F,ZW],[xw(ZW),ZW],[0,ZS]];
+sh.moveTo(...SP[0]); SP.slice(1).forEach(p => sh.lineTo(...p)); sh.closePath();
+const sg = new THREE.ExtrudeGeometry(sh, {depth:T_ST, bevelEnabled:false});
+sg.rotateX(Math.PI/2); sg.translate(0, Y_TOP + T_ST, 0);   // (x,s) → (x, 825..845, z=s)
+const stone = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({color:0xe9e4d8, roughness:0.35, metalness:0.05, transparent:true, opacity:0.42, depthWrite:false, side:THREE.DoubleSide}));
+stone.renderOrder = 2; stone.raycast = () => {};
+stoneGroup.add(stone);
+stoneGroup.add(new THREE.LineSegments(new THREE.EdgesGeometry(sg), new THREE.LineBasicMaterial({color:0x5b5348})));
+
+// Đường nét đứt: chu vi khung inox tại đỉnh 825 (để so độ đua)
+const OC = 0x7b1fa2;
+addLine(stoneGroup, [[0,0],[LA,0],[LA,D],[D,D],[D,LB],[0,LB],[0,0]].map(([x,z]) => V(x,Y_TOP+0.5,z)), 0x222222, true);
+addLine(stoneGroup, [V(0,Y_TOP+1,ZS), V(xw(LB),Y_TOP+1,LB)], 0xb08a00, true);
+// Chú thích độ đua
+const ovOpt = () => ({h:38, arrow:22, color:OC, textColor:'#6a1b9a', border:'#7b1fa2', off:V(0,95,0), dashedExt:true});
+dim(stoneGroup, V(1500,Y_TOP,D), V(1500,Y_TOP+T_ST,D+OV_F), V(1500,980,D), V(1500,980,D+OV_F), 'Đua trước 30mm\n(20 lắp cánh + 10 gờ chắn nước)', ovOpt());
+dim(stoneGroup, V(D,Y_TOP,1300), V(D+OV_F,Y_TOP+T_ST,1300), V(D,980,1300), V(D+OV_F,980,1300), 'Đua trước 30mm\n(20 lắp cánh + 10 gờ chắn nước)', ovOpt());
+dim(stoneGroup, V(LA,Y_TOP,300), V(LA+OV_E,Y_TOP+T_ST,300), V(LA,980,300), V(LA+OV_E,980,300), 'Đua đầu hồi A 20mm\n(phủ vách hồi 18)', ovOpt());
+dim(stoneGroup, V(300,Y_TOP,LB), V(300,Y_TOP+T_ST,ZW), V(300,980,LB), V(300,980,ZW), 'Đua đầu hồi B 20mm\n(phủ vách hồi 18)', ovOpt());
+dim(stoneGroup, V(0,Y_TOP+T_ST,ZW), V(xw(ZW),Y_TOP+T_ST,ZW), V(0,1000,ZW), V(xw(ZW),1000,ZW), 'Đá vát theo tường: 150mm', {...ovOpt(), off:V(-40,75,0)});
+dim(stoneGroup, V(LA+OV_E,Y_TOP,D+OV_F), V(LA+OV_E,Y_TOP+T_ST,D+OV_F), V(LA+OV_E+110,Y_TOP,D+OV_F), V(LA+OV_E+110,Y_TOP+T_ST,D+OV_F), 'Đá dày 20', {...ovOpt(), off:V(120,0,0)});
+const backLbl = makeLabel('Mép sau 0mm – bằng mép khung, áp tường', {h:38, color:'#6a1b9a', border:'#7b1fa2'}); backLbl.position.set(1300, 910, 0); stoneGroup.add(backLbl);
+const slLbl = makeLabel('Mép sau cắt vát chéo,\nphủ kín tay đỡ vàng', {h:38, color:'#6a1b9a', border:'#7b1fa2'}); slLbl.position.set(-120, 930, 1250); stoneGroup.add(slLbl);
+
+/* ======================= UI: CHẾ ĐỘ & TOGGLE ======================= */
+const $ = id => document.getElementById(id);
+function setMode(n){
+  stoneGroup.visible = n === 2;
+  $('m1').classList.toggle('on', n === 1); $('m2').classList.toggle('on', n === 2);
+  $('stoneNote').style.display = n === 2 ? 'block' : 'none';
+}
+$('m1').onclick = () => setMode(1);
+$('m2').onclick = () => setMode(2);
+function toggle(btnId, obj){ $(btnId).onclick = () => { obj.visible = !obj.visible; $(btnId).classList.toggle('on', obj.visible); }; }
+toggle('tDims', dimsAll); toggle('tWall', walls); toggle('tCode', codeGroup); toggle('tGrid', grid);
+document.querySelectorAll('#legend input[data-t]').forEach(cb => cb.onchange = () => {
+  members.forEach(m => { if (m.userData.type === cb.dataset.t){ m.visible = cb.checked; m.userData.label.visible = cb.checked; } });
+});
+
+/* --- Góc nhìn --- */
+const VIEWS = {
+  iso:    {p:[4700,3300,4700], t:[1400,250,700]},
+  top:    {p:[1350,6200,1012], t:[1350,0,1000]},
+  frontA: {p:[2700,850,2900],  t:[1500,420,300]},
+  frontB: {p:[3000,850,2500],  t:[300,420,1300]},
+  corner: {p:[1150,1250,1150], t:[565,650,565]},
+  outer:  {p:[-750,1350,-750], t:[60,500,60]},
+  slant:  {p:[-1500,1650,2750],t:[-40,640,1420]},
+  leg:    {p:[2950,430,1150],  t:[2380,110,560]},
+};
+let tween = null;
+function goView(k){
+  const v = VIEWS[k];
+  tween = {s:performance.now(), p0:camera.position.clone(), t0:controls.target.clone(), p1:V(...v.p), t1:V(...v.t)};
+}
+document.querySelectorAll('#views button').forEach(b => b.onclick = () => goView(b.dataset.v));
+camera.position.set(...VIEWS.iso.p); controls.target.set(...VIEWS.iso.t);
+// Mở nhanh qua URL, ví dụ: ...html#2,slant,V1  (2 = khung + đá; V1 = tô sáng mã thanh)
+const [hm, hv, hc] = decodeURIComponent(location.hash.slice(1)).split(',');
+if (hm === '2') setMode(2);
+if (VIEWS[hv]) { camera.position.set(...VIEWS[hv].p); controls.target.set(...VIEWS[hv].t); }
+
+/* ======================= CHỌN THANH ======================= */
+const info = $('info');
+let selected = [];
+function clearSel(){
+  selected.forEach(m => { m.material.emissive.setHex(0x000000); m.userData.edges.material = edgeMat; });
+  selected = [];
+  document.querySelectorAll('tr.it.sel').forEach(r => r.classList.remove('sel'));
+  info.style.display = 'none';
+}
+function highlight(list){
+  list.forEach(m => { m.material.emissive.setHex(0x3a3a3a); m.userData.edges.material = edgeMatHi; });
+  selected = list;
+}
+function markRow(key){
+  document.querySelectorAll('tr.it').forEach(r => r.classList.toggle('sel', r.dataset.k === key));
+}
+function showInfo(m){
+  const u = m.userData, g = groupByKey.get(u.key), T = TYPES[u.type];
+  info.innerHTML = `<button class="x" title="Đóng">✕</button>
+    <div class="ih"><span class="chip" style="background:${T.css}"></span><b>${u.code}</b>${u.role}</div>
+    <table>
+      <tr><td>Quy cách</td><td>Inox 304 · ${T.spec}</td></tr>
+      <tr><td>Chiều dài cắt</td><td><b style="font-size:17px">${u.cut} mm</b></td></tr>
+      <tr><td>Số lượng cùng mã</td><td>${g.items.length} thanh (tổng ${(g.cut*g.items.length/1000).toFixed(2)} m)</td></tr>
+      <tr><td>Vị trí thanh này</td><td>${u.loc}</td></tr>
+      <tr><td>Ghi chú gia công</td><td>${u.note}</td></tr>
+    </table>`;
+  info.querySelector('.x').onclick = clearSel;
+  info.style.display = 'block';
+}
+function selectMember(m){
+  clearSel(); highlight([m]); showInfo(m); markRow(m.userData.key);
+  const row = document.querySelector(`tr.it[data-k="${CSS.escape(m.userData.key)}"]`);
+  if (row) row.scrollIntoView({block:'nearest'});
+}
+function selectGroup(key){
+  const g = groupByKey.get(key);
+  clearSel(); highlight(g.items); showInfo(g.items[0]); markRow(key);
+  if (g.items.length > 1) info.querySelector('tr:nth-child(4) td:last-child').textContent = `Đang tô sáng cả ${g.items.length} thanh mã ${g.code}`;
+}
+
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function hitAt(e){
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left)/r.width)*2 - 1, -((e.clientY - r.top)/r.height)*2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects(members.filter(m => m.visible), false);
+  return hits.length ? hits[0].object : null;
+}
+let down = null;
+renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; tween = null; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!down || e.button !== 0) return;
+  if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+  const m = hitAt(e); m ? selectMember(m) : clearSel();
+});
+let hoverPending = false;
+renderer.domElement.addEventListener('pointermove', e => {
+  if (hoverPending || e.buttons) return; hoverPending = true;
+  requestAnimationFrame(() => { renderer.domElement.style.cursor = hitAt(e) ? 'pointer' : 'grab'; hoverPending = false; });
+});
+
+/* ======================= BẢNG CẮT PHÔI ======================= */
+function ffd(lengths, bar = 6000, kerf = 3){
+  const bins = [];
+  [...lengths].sort((a,b) => b-a).forEach(L => {
+    let b = bins.find(b => b.rem >= L + kerf);
+    if (!b){ b = {rem:bar, cuts:[]}; bins.push(b); }
+    b.rem -= L + kerf; b.cuts.push(L);
+  });
+  return bins;
+}
+function buildCutList(){
+  let h = `<table><thead><tr><th>Mã</th><th>Tên thanh</th><th class="n">Dài cắt (mm)</th><th class="n">SL</th><th class="n">Tổng (m)</th></tr></thead><tbody>`;
+  for (const t of TYPE_ORDER){
+    const gs = groups.filter(g => g.type === t); if (!gs.length) continue;
+    const tot = gs.reduce((s,g) => s + g.cut*g.items.length, 0), n = gs.reduce((s,g) => s + g.items.length, 0);
+    h += `<tr class="grp"><td colspan="5"><span class="chip" style="background:${TYPES[t].css}"></span>${TYPES[t].name} – ${TYPES[t].spec}</td></tr>`;
+    gs.forEach(g => h += `<tr class="it" data-k="${g.key}"><td><b>${g.code}</b></td><td>${g.role}</td><td class="n"><b>${g.cut}</b></td><td class="n">${g.items.length}</td><td class="n">${(g.cut*g.items.length/1000).toFixed(2)}</td></tr>`);
+    h += `<tr class="sum"><td></td><td>Cộng nhóm ${TYPES[t].name}</td><td></td><td class="n">${n}</td><td class="n"><b>${(tot/1000).toFixed(2)}</b></td></tr>`;
+  }
+  h += `</tbody></table>`;
+
+  // Tổng hợp vật tư theo cây 6m (xếp cắt FFD, mạch cắt 3mm)
+  const stocks = {};
+  members.forEach(m => { const s = TYPES[m.userData.type].stock; (stocks[s] ||= []).push(m.userData.cut); });
+  h += `<div class="lbl" style="margin-top:12px">Tổng hợp vật tư mua (cây 6m, mạch cắt 3mm)</div>
+    <table><thead><tr><th>Quy cách inox 304</th><th class="n">Số thanh</th><th class="n">Tổng (m)</th><th class="n">Số cây 6m</th><th class="n">Hiệu suất</th></tr></thead><tbody>`;
+  const plans = {};
+  for (const [s, ls] of Object.entries(stocks)){
+    const bins = ffd(ls); plans[s] = bins;
+    const tot = ls.reduce((a,b) => a+b, 0);
+    h += `<tr><td>Hộp ${s}</td><td class="n">${ls.length}</td><td class="n">${(tot/1000).toFixed(2)}</td><td class="n"><b>${bins.length}</b></td><td class="n">${(tot/(bins.length*6000)*100).toFixed(0)}%</td></tr>`;
+  }
+  h += `</tbody></table>`;
+  h += `<details><summary>Sơ đồ cắt gợi ý từng cây 6m</summary>`;
+  for (const [s, bins] of Object.entries(plans)){
+    h += `<div style="margin-top:6px"><b>Hộp ${s}</b></div>`;
+    bins.forEach((b,i) => h += `<div class="bar">Cây ${i+1}: ${b.cuts.join(' + ')} → dư ${b.rem}</div>`);
+  }
+  h += `</details>
+  <div class="small">• Chiều dài cắt tính theo kiểu <b>hàn giáp mối</b>: thanh dọc (xà) chạy suốt, thanh ngang (đố) kẹp giữa.<br>
+  • Hộp 20×40 vàng gộp chung vật tư với 20×40 xanh khi mua.<br>
+  • Thanh vàng (tường chéo): kích thước lý thuyết – <b>đo lại tường thực tế</b> trước khi cắt.<br>
+  • Click một dòng để tô sáng tất cả thanh cùng mã trên mô hình.</div>`;
+  $('cutBody').innerHTML = h;
+  document.querySelectorAll('tr.it').forEach(r => r.onclick = () => {
+    if (r.classList.contains('sel')) clearSel(); else selectGroup(r.dataset.k);
+  });
+}
+buildCutList();
+const hg = groups.find(g => g.code === hc); if (hg) selectGroup(hg.key);
+$('cutMin').onclick = () => { const c = $('cut'); c.classList.toggle('min'); $('cutMin').textContent = c.classList.contains('min') ? 'Mở rộng' : 'Thu gọn'; };
+$('csv').onclick = () => {
+  const rows = [['Mã','Màu','Quy cách','Tên thanh','Dài cắt (mm)','Số lượng','Tổng (m)']];
+  groups.forEach(g => rows.push([g.code, TYPES[g.type].name, 'Inox 304 ' + TYPES[g.type].spec, g.role, g.cut, g.items.length, (g.cut*g.items.length/1000).toFixed(2)]));
+  const csv = '﻿' + rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+  a.download = 'cut-list-khung-tu-bep-chu-L.csv'; a.click();
+};
+
+/* ======================= VÒNG LẶP ======================= */
+addEventListener('resize', () => {
+  camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+const _lp = new THREE.Vector3();
+renderer.setAnimationLoop(now => {
+  if (tween){
+    let k = Math.min(1, (now - tween.s) / 750); k = k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2)/2;
+    camera.position.lerpVectors(tween.p0, tween.p1, k);
+    controls.target.lerpVectors(tween.t0, tween.t1, k);
+    if (k >= 1) tween = null;
+  }
+  controls.update();
+  // Giữ cỡ chữ nhãn trong khoảng 11–24px khi zoom xa/gần
+  const vh = renderer.domElement.clientHeight, f = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  for (const s of labels){
+    s.getWorldPosition(_lp);
+    const b = s.userData.base, px = b.lh / (_lp.distanceTo(camera.position) * f) * vh;
+    const k = px > 24 ? 24 / px : px < 11 ? 11 / px : 1;
+    s.scale.set(b.w * k, b.h * k, 1);
+  }
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
