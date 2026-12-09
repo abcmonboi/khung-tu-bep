@@ -48,6 +48,9 @@
   .delta.dn{color:#1d7a3a;background:#e1f5e7}
   @keyframes dfade{0%,70%{opacity:1}100%{opacity:0}}
   .grab{display:none}
+  .fnr{display:grid;grid-template-columns:34px 1fr auto;gap:3px 6px;align-items:center;margin-top:7px;font-size:12px}
+  .fnr select{grid-column:2/4;width:100%}
+  .fit{font-size:11px;font-weight:600}.fit.ok{color:#1d7a3a}.fit.bad{color:#b3261e}
   .opt2{display:grid;grid-template-columns:110px 1fr;gap:5px;align-items:center;margin-top:5px;font-size:12px}
   .desc{font-size:11.5px;color:#555;line-height:1.45;margin-top:5px;background:#f6f8fb;border-radius:6px;padding:5px 7px}
   .warn{font-size:12px;color:#9a4a00;background:#fff4e0;border-radius:6px;padding:5px 7px;margin-top:5px;display:none}
@@ -229,6 +232,12 @@ setTimeout(() => { const l = document.getElementById('loading');
     <div class="desc">Kéo thanh trượt để dời, mô hình cập nhật ngay. Khung tự chia lại khoang: đố ngang trên cách mép lỗ ≥ 50mm, không thanh nào nằm dưới lỗ. Chậu âm toàn phần tự thêm <b style="color:#2e9e4f">khung đỡ chậu (xanh lá)</b>. Khoang thiết bị chừa lọt lòng 600: máy rửa bát bỏ xà đáy trước & giằng đáy; lò nướng có đố đỡ lò.</div>
   </details>
 
+  <details class="sec" open><summary>Công năng từng khoang</summary>
+    <div class="row"><button id="tFn">👁 Xem công năng trên mô hình</button></div>
+    <div id="fnList"></div>
+    <div class="desc" id="fnNotes"></div>
+  </details>
+
   <details class="sec"><summary>Hoàn thiện (giai đoạn sau)</summary>
     <div class="opt2"><span>Cánh tủ</span>
       <select id="oDoor"><option value="none">Không vẽ cánh</option><option value="acrylic">Acrylic bóng chống ẩm</option><option value="laminate">MDF/Picomat chống ẩm phủ Laminate</option><option value="inox">Cánh inox 304</option><option value="nhomkinh">Nhôm kính</option></select></div>
@@ -264,6 +273,7 @@ setTimeout(() => { const l = document.getElementById('loading');
   <button data-sheet="cut">📋<br>Cắt phôi</button>
   <button data-sheet="cost">💰<br>Dự toán</button>
   <button id="mbStone">🪨<br>Mặt đá</button>
+  <button id="mbFn">🏷️<br>Công năng</button>
   <button id="mbReset">🔄<br>Góc nhìn</button>
 </div>
 
@@ -366,7 +376,8 @@ const PRICE_DEF = {
   door_acrylic: 1500000, door_laminate: 1100000, door_inox: 1800000, door_nhomkinh: 1800000,
   hinge: 45000, handle: 50000, plinth: 180000,
   sp_kinh: 950000, sp_gach: 330000, sp_decal: 35000,
-  seam: 200000, corner_magic: 4500000,
+  seam: 200000, corner_magic: 4500000, hole_tap: 100000,
+  acc_gao: 2000000, acc_dao: 1800000, acc_giavi: 1800000, acc_bat: 2500000, acc_xoong: 2200000, acc_khay: 400000, acc_rac: 700000,
 };
 const PRICE_SRC = [
   'Inox 304 hộp 0.8: 63–73k/kg → 20×40 ≈ 280–325k/cây, 30×60 ≈ 425–490k/cây, 20×20 ≈ 185–215k/cây (thepnd.com.vn 09/2026; thepmanhhungphat.com.vn 02/2026)',
@@ -382,6 +393,7 @@ const PRICE_SRC = [
   'Decal/giấy bạc chống dầu mỡ 19–55k/m², cuộn 0,6×3m ~35–85k (tecki.vn, thitruongsi.com 2026)',
   'Vận chuyển/lắp đặt, vật tư phụ, len chân: ƯỚC TÍNH',
   'Mối nối đá thẳng (dán keo màu, mài phẳng) ~150–300k/mối; kệ góc liên hoàn inox/Garis/Eurogold ~3,5–8 tr/bộ: ƯỚC TÍNH',
+  'Phụ kiện tủ bếp inox 304 tầm trung (thùng gạo, kệ dao thớt, kệ gia vị, giá bát đĩa / xoong nồi ngăn kéo) ~1,5–3,5 tr/bộ gồm ray; khay chống tràn 300–500k; thùng rác âm tủ 0,5–1,2 tr; khoan lỗ vòi trên đá 50–150k: ƯỚC TÍNH',
 ];
 const PRICE_DATE = 'tổng hợp 12/2026';
 let PRICE = {...PRICE_DEF};
@@ -396,13 +408,14 @@ const state = {
   dw:{type:'none', run:'A', d:1500}, oven:{type:'none', run:'B', d:730},
   doors:'none', spA:'none', spB:'none', spH:600,
   bar:{L:6000, trim:20},
+  fn:{}, fnCorner:'loc',   // công năng: chỉ lưu khoang người dùng đổi khác gợi ý
 };
 const CORNER = {
   mu:'Ô góc 580×580 thông với khoang đầu cạnh A (và B) – cất đồ ít dùng, với tay vào. Rẻ nhất, không cần phụ kiện.',
   lienhoan:'Khung tự chừa khoang đầu cạnh A lọt lòng 500 cho bộ kệ góc liên hoàn (magic corner): kéo cánh ra là rổ trong góc trượt theo. Cộng giá phụ kiện vào dự toán.',
   kin:'Bịt kín ô góc bằng tấm chặn, không dùng. Khoang đầu A trở thành khoang thường.',
 };
-const vis = {dims:true, wall:true, code:false, types:{RED:true,BLUE:true,YEL:true,GREEN:true,GRAY:true}};
+const vis = {fn:false, dims:true, wall:true, code:false, types:{RED:true,BLUE:true,YEL:true,GREEN:true,GRAY:true}};
 let initView = 'iso', initSel = '', initTab = '';
 (function readHash(){
   const h = decodeURIComponent(location.hash.slice(1));
@@ -414,6 +427,8 @@ let initView = 'iso', initSel = '', initTab = '';
   if (['L','R'].includes(q.get('L'))) state.side = q.get('L');
   if (REINF[q.get('g')]) state.reinf = q.get('g');
   if (CORNER[q.get('goc')]) state.corner = q.get('goc');
+  if (q.get('cn')) q.get('cn').split(',').forEach(p => { const [k, v] = p.split(':'); if (/^[AB]\d+$/.test(k) && v) state.fn[k] = v; });
+  if (['loc','trong'].includes(q.get('cng'))) state.fnCorner = q.get('cng');
   if (!q.get('kt')) state.dim.A = 2400;   // link cũ (trước khi có kt) luôn là cạnh A 2400
   if (q.get('kt')){ q.get('kt').split(',').forEach((v, i) => { if (DIM_KEYS[i] && v !== '') state.dim[DIM_KEYS[i]] = +v; }); clampDims(state.dim); }
   app(q.get('bep'), COOK, state.cook); app(q.get('chau'), SINK, state.sink);
@@ -434,7 +449,8 @@ function hashStr(){
   const gia = Object.keys(PRICE_DEF).filter(k => PRICE[k] !== PRICE_DEF[k]).map(k => `${k}:${PRICE[k]}`).join(',');
   return `#m=${s.mode}&L=${s.side}&kt=${DIM_KEYS.map(k => s.dim[k]).join(',')}&g=${s.reinf}&goc=${s.corner}` +
     `&bep=${it(s.cook)}&chau=${it(s.sink)}&mrb=${it(s.dw)}&lo=${it(s.oven)}` +
-    `&canh=${s.doors}&opA=${s.spA}&opB=${s.spB}&h=${s.spH}&cay=${s.bar.L},${s.bar.trim}` + (gia ? `&gia=${gia}` : '');
+    `&canh=${s.doors}&opA=${s.spA}&opB=${s.spB}&h=${s.spH}&cay=${s.bar.L},${s.bar.trim}&cng=${s.fnCorner}` +
+    (Object.keys(s.fn).length ? `&cn=${Object.entries(s.fn).map(([k, v]) => `${k}:${v}`).join(',')}` : '') + (gia ? `&gia=${gia}` : '');
 }
 const writeHash = () => history.replaceState(null, '', hashStr());
 
@@ -466,7 +482,7 @@ const V = (x,y,z) => new THREE.Vector3(x,y,z);
 const P = (run, s, y, d) => run === 'A' ? V(s,y,d) : V(d,y,s);   // toạ độ theo cạnh → x,y,z
 
 let members = [], pickables = [], labels = [], groups = [], groupByKey = new Map();
-let gFrame, gCodes, gDims, gStone, gWalls, gFinish, gCutLines, gSlots, Q, LAY;
+let gFrame, gCodes, gDims, gStone, gWalls, gFinish, gCutLines, gSlots, gFn, Q, LAY;
 
 /* ======================= HÀM DỰNG HÌNH ======================= */
 function makeMesh(color, geo, matOpt = {}){
@@ -873,6 +889,13 @@ function buildStone(lay, apps){
     const t = makeLabel(`${a.name}\nkhoét ${a.W}×${a.D}`, {h:34, color:'#c24e00', border:'#ff6d00', pri:2});
     t.position.copy(P(a.run, a.c, Y_TOP + 130, (r.dB + r.dF)/2)); gCutLines.add(t);
   });
+  Q.taps.forEach(t => {
+    const c = P(t.run, t.s, 0, t.d);
+    sh.holes.push(new THREE.Path().absarc(c.x, c.z, t.r, 0, Math.PI * 2, true));
+    const ring = new THREE.Path().absarc(c.x, c.z, t.r, 0, Math.PI * 2, false).getPoints(24).map(p => V(p.x, Y_TOP + T_ST + 1, p.y));
+    addLine(gCutLines, ring, 0x1e6fb0);
+    const lb = makeLabel(`${t.name} Ø${t.dia}`, {h:26, color:'#1e6fb0', border:'#1e6fb0', pri:1.7}); lb.position.copy(c).setY(Y_TOP + T_ST + 70); gCutLines.add(lb);
+  });
   const sg = new THREE.ExtrudeGeometry(sh, {depth:T_ST, bevelEnabled:false, curveSegments:10});
   sg.rotateX(Math.PI/2); sg.translate(0, H0, 0);   // (x,s) → (x, Y_TOP..H0, z=s)
   const stone = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({color:0xe9e4d8, roughness:0.35, metalness:0.05, transparent:true, opacity:0.42, depthWrite:false, side:THREE.DoubleSide}));
@@ -1026,7 +1049,7 @@ function finishMesh(geo, mat, info){
   return m;
 }
 function buildFinish(lay){
-  Q.doorLeaves = []; Q.sideArea = 0; Q.plinth = 0; Q.splash = {};
+  Q.doorLeaves = []; Q.drawerFronts = []; Q.sideArea = 0; Q.plinth = 0; Q.splash = {};
   if (state.doors !== 'none'){
     const M = DOORS[state.doors];
     const mk = () => new THREE.MeshStandardMaterial({color:M.color, metalness:M.metalness, roughness:M.roughness, transparent:!!M.opacity, opacity:M.opacity ?? 1});
@@ -1041,6 +1064,19 @@ function buildFinish(lay){
       for (let i = 0; i < bounds.length-1; i++){
         const u = bounds[i], v = bounds[i+1], n = v - u > 620 ? 2 : 1, w = (v - u - 3*n) / n;
         if (lay[run].slots.some(t => u >= t.bay[0] - 1 && v <= t.bay[1] + 1)) continue;   // khoang thiết bị: mặt máy thay cánh
+        const bay = Q.bays.find(b => b.run === run && b.i === i), F = bay?.fn && FN[bay.fn];
+        if (F && F.front !== 'door'){   // kệ kéo / ngăn kéo: mặt ngăn thay cho cánh
+          const hm = new THREE.MeshStandardMaterial({color:0x3a3f45, metalness:0.7, roughness:0.35}), sp = drawerSplit(bay);
+          const parts = F.front === '2drawer' ? [[sp + 1.5, yDt], [Y_LEG, sp - 1.5]] : [[Y_LEG, yDt]];
+          parts.forEach(([y0, y1], k) => {
+            const W = Math.round(v - u - 3), H = Math.round(y1 - y0), hs = (u + v) / 2, hw = Math.min(80, (v - u) / 2 - 20);
+            box(run, u + 1.5, v - 1.5, y0, y1, D, D + 18, mk(), {title:F.front === 'pull' ? 'Mặt kệ kéo' : 'Mặt ngăn kéo', spec:`${W} × ${H} × 18mm`, mat:M.name,
+              loc:`Khoang ${bay.id} – ${F.name}${parts.length > 1 ? (k ? ' – ngăn dưới' : ' – ngăn trên') : ''}`});
+            Q.drawerFronts.push({W, H});
+            box(run, hs - hw, hs + hw, y1 - 35, y1 - 23, D + 18, D + 26, hm, {title:'Tay nắm', spec:`${Math.round(hw * 2)}mm`, mat:'Hợp kim', loc:`Khoang ${bay.id}`});
+          });
+          continue;
+        }
         for (let k = 0; k < n; k++){
           const s0 = u + 1.5 + k*(w + 3), W = Math.round(w), H = yDt - Y_LEG;
           box(run, s0, s0 + w, Y_LEG, yDt, D, D + 18, mk(), {title:'Cánh tủ', spec:`${W} × ${H} × 18mm`, mat:M.name, loc:`Cạnh ${run}, khoang ${i+1}${n > 1 ? (k ? ' – cánh phải' : ' – cánh trái') : ''}`});
@@ -1089,6 +1125,180 @@ function buildFinish(lay){
   splash('A', state.spA); splash('B', state.spB);
 }
 
+/* ======================= CÔNG NĂNG TỪNG KHOANG ======================= */
+// mods = khổ tủ của phụ kiện (mm); lắp vừa khi khổ − 36 ≤ lọt lòng khoang (tương đương tủ có 2 vách 18)
+const FN = {
+  trong:    {name:'Để trống – cánh mở', icon:'▫️', color:0x9aa6b4, front:'door'},
+  gao:      {name:'Thùng gạo kéo', icon:'🍚', color:0xe2c46f, front:'pull', rails:['low'], mods:[200,250,300,350,400], price:['acc_gao']},
+  dao:      {name:'Kệ dao thớt kéo', icon:'🔪', color:0x6f9cc0, front:'pull', rails:['low','top'], mods:[150,200,250,300], price:['acc_dao']},
+  giavi:    {name:'Kệ gia vị – chai lọ kéo', icon:'🧂', color:0xd58a45, front:'pull', rails:['low','top'], mods:[150,200,250,300,350,400], price:['acc_giavi']},
+  bat_xoong:{name:'Ngăn bát đĩa (trên) + xoong nồi (dưới)', icon:'🍽️', color:0x5fb08a, front:'2drawer', rails:['low','mid'], mods:[600,700,800,900], price:['acc_bat','acc_xoong']},
+  xoong2:   {name:'2 ngăn kéo xoong nồi', icon:'🍲', color:0xa27cc8, front:'2drawer', rails:['low','mid'], mods:[600,700,800,900], price:['acc_xoong','acc_xoong']},
+  chau:     {name:'Gầm chậu: ống nước + thùng rác', icon:'🚰', color:0x4fa3d9, front:'door', price:['acc_khay','acc_rac']},
+};
+const FN_ALLOWED = { sink:['chau','trong'], cook:['bat_xoong','xoong2','trong'], normal:['trong','gao','dao','giavi','bat_xoong','xoong2'] };
+const FN_CORNER = { loc:'💧 Máy lọc nước RO', trong:'▫️ Đồ ít dùng' };
+const PRICE_NAME = {acc_gao:'Thùng gạo âm tủ', acc_dao:'Kệ dao thớt kéo', acc_giavi:'Kệ gia vị – chai lọ kéo', acc_bat:'Giá bát đĩa ngăn kéo',
+  acc_xoong:'Giá xoong nồi ngăn kéo', acc_khay:'Khay inox chống tràn đáy chậu', acc_rac:'Thùng rác âm tủ'};
+const KIND_TXT = {sink:'dưới chậu', cook:'dưới bếp', slot:'khoang thiết bị', lienhoan:'kệ góc liên hoàn', normal:''};
+
+// Liệt kê khoang (giữa 2 cột liền nhau) + gán công năng: người dùng chọn > gợi ý tự động
+function computeBays(lay, warn){
+  const bays = [];
+  for (const run of ['A','B']){
+    const posts = lay[run].st.filter(t => t.post);
+    for (let i = 0; i < posts.length - 1; i++){
+      const s0 = posts[i].s, s1 = posts[i+1].s, b = {id:run + (i+1), run, i, s0, s1, clear:s1 - s0 - 40};
+      const ov = a => a.c + a.W/2 > s0 && a.c - a.W/2 < s1;
+      if (lay[run].slots.some(t => s0 >= t.bay[0] - 1 && s1 <= t.bay[1] + 1)) b.kind = 'slot';
+      else if (lay[run].cornerBay && i === 0) b.kind = 'lienhoan';
+      else if (lay[run].apps.some(a => a.kind === 'sink' && ov(a))) b.kind = 'sink';
+      else if (lay[run].apps.some(a => a.kind === 'cook' && ov(a))) b.kind = 'cook';
+      else b.kind = 'normal';
+      bays.push(b);
+    }
+  }
+  // gợi ý: gầm chậu = đường nước; dưới bếp = bát đĩa + xoong nồi (không có tủ trên);
+  // gạo ở đầu hồi cạnh A; dao thớt sát góc (vùng sơ chế) & gia vị phía ngoài – cùng cạnh với bếp
+  const auto = {}, runCook = state.cook.type !== 'none' ? state.cook.run : 'B';
+  const norm = r => bays.filter(b => b.run === r && b.kind === 'normal' && !auto[b.id]);
+  const pick = (list, fn, min) => { const b = list.find(b => b.clear >= min); if (b) auto[b.id] = fn; };
+  bays.forEach(b => { if (b.kind === 'sink') auto[b.id] = 'chau'; if (b.kind === 'cook') auto[b.id] = 'bat_xoong'; });
+  pick(norm('A').reverse(), 'gao', 164);
+  pick(norm(runCook), 'dao', 114);
+  pick(norm(runCook).reverse(), 'giavi', 114);
+  bays.forEach(b => {
+    const allowed = FN_ALLOWED[b.kind];
+    b.auto = allowed ? (auto[b.id] ?? 'trong') : null;
+    b.fn = allowed ? (allowed.includes(state.fn[b.id]) ? state.fn[b.id] : b.auto) : null;
+    const F = b.fn && FN[b.fn];
+    if (F?.mods){
+      b.mod = [...F.mods].reverse().find(m => m - 36 <= b.clear) ?? null;
+      if (!b.mod) warn.push(`Khoang ${b.id} lọt lòng ${b.clear} không vừa ${F.name.toLowerCase()} (nhỏ nhất tủ ${F.mods[0]} cần lọt lòng ${F.mods[0] - 36}).`);
+    }
+  });
+  return bays;
+}
+// cao độ chia 2 ngăn kéo: ngăn trên dưới bếp nông (mặt 300) để chừa thân bếp từ
+const drawerSplit = b => Y_TOP - 3 - (b.kind === 'cook' ? 300 : Math.round((Y_TOP - 3 - Y_LEG) * 0.42));
+function railYs(b){
+  const F = b.fn && FN[b.fn]; if (!F?.rails) return [];
+  return F.rails.map(r => r === 'low' ? Y_BR + 15 : r === 'top' ? Y_RED - 55 : drawerSplit(b) + 15);
+}
+// XANH – thanh bắt ray: hàn giữa cột trước & sau, mặt trong phẳng mặt trong cột
+function buildRails(bays){
+  bays.forEach(b => railYs(b).forEach(y => [[b.s0, b.s0 + 20, 'đầu gần góc'], [b.s1 - 20, b.s1, 'đầu xa góc']].forEach(([u, v, side]) =>
+    boxRun(b.run, 'BLUE', 'Thanh bắt ray (kệ / ngăn kéo)', `Khoang ${b.id} – ${FN[b.fn].name.toLowerCase()}, bên ${side}, cao ${y}→${y + 40}`, u, v, y, y + 40, 20, D - 20, 'd',
+      'Hàn giữa cột trước & cột sau, mặt trong phẳng mặt trong cột để bắt ray trượt. Chỉnh cao độ theo ray / phụ kiện thực tế trước khi hàn.'))));
+}
+// lỗ vòi trên đá: vòi rửa Ø35 sau chậu, vòi lọc RO Ø14 (khi có máy lọc)
+function tapHoles(placed, warn){
+  const out = [];
+  placed.filter(a => a.kind === 'sink').forEach(a => {
+    const r = holeRect(a), zone = r.dB - 30;   // khoảng giữa mặt trong xà đỏ sau và mép sau lỗ chậu
+    if (zone < 45){ warn.push(`Sau chậu chỉ còn ${zone}mm – không đủ khoan lỗ vòi. Kéo chậu ra trước (giảm "mép lỗ cách mép trước").`); return; }
+    const d = Math.round((30 + r.dB) / 2);
+    out.push({name:'Lỗ vòi rửa', run:a.run, s:a.c, d, r:17.5, dia:35});
+    if (state.corner === 'mu' && state.fnCorner === 'loc') out.push({name:'Lỗ vòi nước lọc RO', run:a.run, s:Math.round(a.c + a.W/2 - 90), d, r:7, dia:14});
+  });
+  return out;
+}
+const hexCss = c => '#' + c.toString(16).padStart(6, '0');
+function buildFn(bays){
+  const mat = (c, o) => new THREE.MeshStandardMaterial({color:c, transparent:o < 1, opacity:o, roughness:0.55, depthWrite:o >= 1});
+  const add = (g, m, pos) => { const me = new THREE.Mesh(g, m); me.position.copy(pos); me.raycast = () => {}; gFn.add(me); return me; };
+  const box = (run, s0,s1, y0,y1, d0,d1, m) => { const a = P(run,s0,y0,d0), b = P(run,s1,y1,d1);
+    return add(new THREE.BoxGeometry(Math.abs(b.x-a.x), Math.abs(b.y-a.y), Math.abs(b.z-a.z)), m, a.clone().add(b).multiplyScalar(0.5)); };
+  const cyl = (run, s, y0, h, d, r, m) => add(new THREE.CylinderGeometry(r, r, h, 24), m, P(run, s, y0 + h/2, d));
+  const rect = (run, s0, s1, y0, y1, color) => addLine(gFn, [[s0,y0],[s1,y0],[s1,y1],[s0,y1],[s0,y0]].map(([s,y]) => P(run, s, y, D + 22)), color);
+  const label = (text, pos, color) => { const l = makeLabel(text, {h:34, color, border:color, pri:2.6}); l.position.copy(pos); gFn.add(l); };
+  bays.forEach(b => {
+    if (!b.fn) return;
+    const F = FN[b.fn], u = b.s0 + 22, v = b.s1 - 22, w = v - u, mid = (u + v) / 2, css = hexCss(F.color);
+    const y0 = Y_BR + 2, y1 = Y_RED - 2, solid = mat(F.color, 0.8);
+    box(b.run, u, v, y0, y1, 22, D - 22, mat(F.color, 0.14));
+    switch (b.fn){
+      case 'gao':
+        box(b.run, u + 8, v - 8, y0, y0 + Math.min(560, y1 - y0 - 30), 60, D - 40, solid);
+        box(b.run, u + 8, v - 8, y0 + Math.min(560, y1 - y0 - 30), y0 + Math.min(575, y1 - y0 - 15), 60, D - 40, mat(0xf5ecd0, 1));
+        break;
+      case 'dao':
+        box(b.run, u + 6, v - 6, y0, y0 + 220, 70, D - 70, solid);
+        [0, 1, 2].forEach(k => box(b.run, u + 12, v - 12, y0 + 230, y0 + 520, 90 + k*140, 108 + k*140, mat(0xc9a66b, 1)));
+        break;
+      case 'giavi':
+        [0, 1, 2].forEach(t => { const yy = y0 + 20 + t*200; box(b.run, u + 4, v - 4, yy, yy + 6, 40, D - 40, solid);
+          for (let k = 0; k < 4; k++) cyl(b.run, mid, yy + 6, 160 - t*25, 90 + k * (D - 180) / 3, Math.min(34, w/2 - 6), mat([0x6d4c2f,0x2e7d32,0xc62828,0xf9a825][k], 1)); });
+        break;
+      case 'bat_xoong': case 'xoong2': {
+        const sp = drawerSplit(b), pr = Math.min(130, w * 0.2);
+        box(b.run, u + 4, v - 4, y0 + 6, y0 + 14, 40, D - 40, solid);
+        [0.27, 0.73].forEach(fx => cyl(b.run, u + w*fx, y0 + 14, 190, D/2, pr, mat(0x9ea4aa, 1)));
+        box(b.run, u + 4, v - 4, sp + 15, sp + 23, 40, D - 40, solid);
+        if (b.fn === 'xoong2') [0.27, 0.73].forEach(fx => cyl(b.run, u + w*fx, sp + 23, 110, D/2, pr * 0.9, mat(0x7d838a, 1)));
+        else for (let k = 0; k < 8; k++){
+          const m = add(new THREE.CylinderGeometry(105, 105, 8, 28), mat(0xfbfbfb, 1), P(b.run, u + 50 + k * (w - 100) / 7, sp + 23 + 108, D/2));
+          if (b.run === 'A') m.rotation.z = Math.PI/2; else m.rotation.x = Math.PI/2;   // đĩa dựng đứng
+        }
+        break;
+      }
+      case 'chau':
+        box(b.run, u, v, y0, y0 + 18, 30, D - 30, mat(0xc0c6cc, 0.9));                                     // khay chống tràn
+        cyl(b.run, u + Math.min(150, w*0.25), y0 + 18, 380, D - 190, Math.min(140, w*0.18), mat(0x37474f, 0.85)); // thùng rác
+        [[-60, 0x1e88e5], [-20, 0xe53935]].forEach(([o, c]) => cyl(b.run, mid + o, y0 + 18, y1 - y0 - 18, 70, 8, mat(c, 1))); // ống cấp
+        cyl(b.run, mid + 60, y0 + 18, y1 - y0 - 200, 110, 20, mat(0x9e9e9e, 1));                            // ống thoát
+        break;
+    }
+    // mặt trước: cánh / ngăn kéo
+    const yT = Y_TOP - 3;
+    if (F.front === '2drawer'){ const sp = drawerSplit(b); rect(b.run, u, v, sp + 2, yT, F.color); rect(b.run, u, v, Y_LEG, sp - 2, F.color); }
+    else rect(b.run, u, v, Y_LEG, yT, F.color);
+    label(`${F.icon} ${b.id}: ${F.name}\n${b.mod ? `phụ kiện tủ ${b.mod} · ` : ''}lọt lòng ${b.clear}`, P(b.run, mid, (Y_BR + Y_RED) / 2 + 40, D + 150), css);
+  });
+  // ô góc mù
+  if (state.corner === 'mu'){
+    const c0 = 40, c1 = D - 30, cm = (c0 + c1) / 2;
+    box('A', c0 + 2, c1 - 2, Y_BR + 2, Y_RED - 2, 22, D - 22, mat(0x5aa9e6, 0.1));
+    if (state.fnCorner === 'loc'){
+      box('A', cm - 190, cm + 190, Y_BR + 2, Y_BR + 432, D/2 - 125, D/2 + 125, mat(0xeef3f7, 0.95));
+      [-110, 0, 110].forEach(o => cyl('A', cm + o, Y_BR + 60, 340, D/2 + 140, 38, mat(0x5aa9e6, 0.95)));
+      label(`💧 Góc: máy lọc nước RO\nô góc ${D - 70} × ${D - 40} × ${Y_RED - Y_BR}`, P('A', cm, Y_RED - 60, D/2), '#1e6fb0');
+    } else label(`▫️ Góc mù: đồ ít dùng\n${D - 70} × ${D - 40}`, P('A', cm, Y_RED - 60, D/2), '#5d6b7a');
+  }
+}
+function renderFnPanel(bays){
+  let h = '';
+  if (state.corner === 'mu') h += `<div class="fnr"><b>Góc</b><span class="small">ô góc mù ${D - 70}×${D - 40}</span><span></span>
+    <select data-fc>${Object.entries(FN_CORNER).map(([k, t]) => `<option value="${k}"${k === state.fnCorner ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`;
+  bays.forEach(b => {
+    const allowed = FN_ALLOWED[b.kind], F = b.fn && FN[b.fn];
+    h += `<div class="fnr"><b>${b.id}</b><span class="small">lọt lòng ${b.clear}${KIND_TXT[b.kind] ? ' · ' + KIND_TXT[b.kind] : ''}</span>
+      <span class="fit ${F?.mods ? (b.mod ? 'ok' : 'bad') : ''}">${F?.mods ? (b.mod ? `tủ ${b.mod} ✓` : '✗ không vừa') : ''}</span>`;
+    h += allowed ? `<select data-b="${b.id}">${allowed.map(k => `<option value="${k}"${k === b.fn ? ' selected' : ''}>${FN[k].icon} ${FN[k].name}${k === b.auto ? ' – gợi ý' : ''}</option>`).join('')}</select>`
+                 : `<span class="small" style="grid-column:2/4">${b.kind === 'slot' ? 'Đặt thiết bị âm tủ' : 'Theo lựa chọn góc chữ L'}</span>`;
+    h += `</div>`;
+  });
+  $('fnList').innerHTML = h;
+  const notes = [];
+  if (bays.some(b => b.fn === 'chau')) notes.push('Gầm chậu: ổ điện chống nước (cho bơm máy lọc), van khoá tổng, khay inox chống tràn dưới đáy.');
+  if (state.corner === 'mu' && state.fnCorner === 'loc'){
+    const sinkNear = bays.some(b => b.kind === 'sink' && b.i === 0);
+    notes.push(sinkNear ? 'Máy lọc RO đặt trong ô góc mù, thông sang khoang chậu – ống ngắn, dễ thay lõi.' : '⚠ Chậu không nằm sát góc – ống từ máy lọc ở góc tới vòi sẽ dài; cân nhắc đặt máy lọc ngay dưới chậu.');
+    notes.push('Khoan thêm lỗ vòi nước lọc Ø14 trên đá cạnh vòi rửa (đã thêm vào bản vẽ đá).');
+  }
+  if (state.cook.type === 'tu') notes.push('Bếp từ: kéo dây riêng 4–6mm² + aptomat 32A, ổ cắm đặt ở khoang cạnh bếp; chừa khe thoáng ≥ 20mm dưới thân bếp.');
+  if (bays.some(b => FN[b.fn]?.rails)) notes.push('Các khoang ngăn kéo / kệ kéo đã thêm "Thanh bắt ray" vào bảng cắt (inox không có vách để bắt ray).');
+  if (bays.some(b => b.fn === 'bat_xoong')) notes.push('Không có tủ trên → ngăn trên dưới bếp làm giá bát đĩa, ngăn dưới để xoong nồi.');
+  $('fnNotes').innerHTML = notes.map(n => '• ' + n).join('<br>');
+}
+function fnTableHTML(bays){
+  let h = `<table><thead><tr><th>Khoang</th><th>Công năng</th><th class="n">Lọt lòng</th><th class="n">Phụ kiện</th></tr></thead><tbody>`;
+  if (state.corner === 'mu') h += `<tr><td>Góc</td><td>${FN_CORNER[state.fnCorner]}</td><td class="n">${D - 70}×${D - 40}</td><td class="n"></td></tr>`;
+  bays.forEach(b => { const F = b.fn && FN[b.fn];
+    h += `<tr><td>${b.id}</td><td>${F ? `${F.icon} ${F.name}` : (b.kind === 'slot' ? 'Thiết bị âm tủ' : KIND_TXT[b.kind])}</td><td class="n">${b.clear}</td><td class="n">${F?.mods ? (b.mod ? `tủ ${b.mod}` : 'không vừa') : ''}</td></tr>`; });
+  return h + `</tbody></table>`;
+}
+
 /* ======================= DỰNG TOÀN BỘ ======================= */
 function build(){
   clearSel();
@@ -1098,8 +1308,8 @@ function build(){
   members = []; pickables = []; labels = []; groups = []; groupByKey = new Map(); Q = {};
   world.scale.x = state.side === 'R' ? -1 : 1;
   gFrame = new THREE.Group(); gCodes = new THREE.Group(); gDims = new THREE.Group(); gStone = new THREE.Group();
-  gWalls = new THREE.Group(); gFinish = new THREE.Group(); gCutLines = new THREE.Group(); gSlots = new THREE.Group();
-  world.add(gFrame, gCodes, gDims, gStone, gWalls, gFinish, gCutLines, gSlots);
+  gWalls = new THREE.Group(); gFinish = new THREE.Group(); gCutLines = new THREE.Group(); gSlots = new THREE.Group(); gFn = new THREE.Group();
+  world.add(gFrame, gCodes, gDims, gStone, gWalls, gFinish, gCutLines, gSlots, gFn);
 
   const warn = [], apps = getApps(), slots = getSlots();
   LAY = {A:layoutRun('A', apps, slots, warn), B:layoutRun('B', apps, slots, warn)};
@@ -1115,7 +1325,9 @@ function build(){
   if (state.doors !== 'none' && OV_F < 20) warn.push(`Đá đua trước chỉ ${OV_F}mm – cánh dày 18 sẽ lồi ra khỏi mép đá. Nên ≥ 25.`);
   if (state.doors !== 'none' && OV_E < 18) warn.push(`Đá đua đầu hồi ${OV_E}mm < 18 – vách hồi sẽ lộ ra ngoài mép đá.`);
   Q.stone = stoneLayout(placed, warn);
-  buildFrame(LAY); if (WMAX > 0) buildReinf(LAY, warn); buildStone(LAY, placed); buildDims(LAY); buildWalls(); buildFinish(LAY); buildSlots(LAY);
+  Q.bays = computeBays(LAY, warn);
+  Q.taps = tapHoles(placed, warn);
+  buildFrame(LAY); buildRails(Q.bays); if (WMAX > 0) buildReinf(LAY, warn); buildStone(LAY, placed); buildDims(LAY); buildWalls(); buildFinish(LAY); buildSlots(LAY); buildFn(Q.bays);
   Q.apps = placed;
   Q.slots = [...LAY.A.slots, ...LAY.B.slots];
 
@@ -1141,6 +1353,7 @@ function build(){
     (WMAX > 0 ? ` · Tường B chéo lệch ${WMAX}` : '') + (Q.stone.seams.length ? ` · Đá ${Q.stone.pieces.length} tấm (${Q.stone.seams.length} mối nối)` : '');
   $('oReinf').disabled = WMAX <= 0;
   $('cornerDesc').textContent = CORNER[state.corner];
+  renderFnPanel(Q.bays);
   applyVis(); buildCutList(); buildCost(); writeHash();
 }
 // đồng bộ ô số + thanh trượt (vị trí theo chiều dài & theo chiều sâu)
@@ -1172,6 +1385,9 @@ function syncItem(kind){
 function applyVis(){
   gDims.visible = vis.dims; gWalls.visible = vis.wall; gCodes.visible = vis.code;
   gStone.visible = state.mode === 2;
+  gFn.visible = vis.fn;
+  // chế độ công năng: khung inox mờ đi để thấy rõ đồ bên trong
+  members.forEach(m => { if (m.material.userData.f) return; m.material.transparent = vis.fn; m.material.opacity = vis.fn ? 0.22 : 1; m.material.depthWrite = !vis.fn; m.material.needsUpdate = true; });
   members.forEach(m => { const on = vis.types[m.userData.type]; m.visible = on; m.userData.label.visible = on; });
 }
 
@@ -1213,6 +1429,20 @@ $('mbStone').onclick = () => setMode(state.mode === 2 ? 1 : 2);
 $('mbReset').onclick = () => goView('iso');
 const tg = (id, key, obj) => $(id).onclick = () => { if (key) { vis[key] = !vis[key]; $(id).classList.toggle('on', vis[key]); applyVis(); } else { obj.visible = !obj.visible; $(id).classList.toggle('on', obj.visible); } };
 tg('tDims','dims'); tg('tWall','wall'); tg('tCode','code'); tg('tGrid', null, grid);
+function setFnView(on){
+  vis.fn = on; clearSel();
+  $('tFn').classList.toggle('on', on); $('mbFn').classList.toggle('on', on);
+  $('tFn').textContent = on ? '👁 Đang xem công năng – bấm để tắt' : '👁 Xem công năng trên mô hình';
+  applyVis();
+}
+$('tFn').onclick = () => setFnView(!vis.fn);
+$('mbFn').onclick = () => { setFnView(!vis.fn); if (vis.fn) closeSheets(); };
+$('fnList').addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.b){ const b = Q.bays.find(b => b.id === t.dataset.b); if (t.value === b.auto) delete state.fn[b.id]; else state.fn[b.id] = t.value; }
+  else if ('fc' in t.dataset) state.fnCorner = t.value;
+  build();
+});
 document.querySelectorAll('.lc input[data-t]').forEach(cb => cb.onchange = () => { vis.types[cb.dataset.t] = cb.checked; applyVis(); });
 document.querySelectorAll('#views button').forEach(b => b.onclick = () => { goView(b.dataset.v); if (isMobile()) closeSheets(); });
 $('copyLink').onclick = async () => {
@@ -1454,22 +1684,24 @@ function stoneHTML(){
     <tr><td>Ghép góc L</td><td class="n">Cạnh ${ST.aFull ? 'A' : 'B'} chạy suốt qua góc</td></tr>`;
   ST.pieces.forEach(p => h += `<tr><td>${p.name}${p.corner ? ' (gồm ô góc)' : ''}</td><td class="n"><b>${p.len}</b> × ${p.w}</td></tr>`);
   if (ST.seams.length) h += `<tr><td>Mối nối thẳng</td><td class="n">${ST.seams.map(m => `cạnh ${m.run} cách góc ${m.s}`).join('<br>')}</td></tr>`;
+  Q.taps.forEach(t => h += `<tr><td>${t.name} – cạnh ${t.run}</td><td class="n">khoan <b>Ø${t.dia}</b><br>tâm cách góc tường ${t.s}, cách tường ${t.d}</td></tr>`);
   Q.apps.forEach(a => { const r = holeRect(a);
     h += `<tr><td><b>${a.name}</b> – cạnh ${a.run}<br><span class="small">${a.note ?? 'Góc lỗ bo R10 chống nứt.'}</span></td><td class="n">khoét <b>${a.W}×${a.D}</b> R${a.R}<br>tâm cách đầu hồi ${a.run} ${a.dEff}<br>mép lỗ cách mép trước ${r.f}</td></tr>`; });
   return h + `</tbody></table><div class="small">Khổ đá tối đa ${SLAB}mm. Mối nối đặt cách mép lỗ ≥ 150.</div>`;
 }
 function extrasHTML(){
-  let h = '';
+  let h = `<div class="lbl">Công năng từng khoang</div>` + fnTableHTML(Q.bays);
   if (Q.slots.length){
     h += `<div class="lbl">Khoang thiết bị</div><table><tbody>`;
     Q.slots.forEach(t => h += `<tr><td><b>${t.name}</b> – cạnh ${t.run}<br><span class="small">${SLOTS[t.kind].note}</span></td><td class="n">lọt lòng ${t.bay[1]-t.bay[0]-40}<br>tâm cách đầu hồi ${t.dEff}</td></tr>`);
     h += `</tbody></table>`;
   }
   h += `<div class="lbl">Góc chữ L</div><div class="small" style="margin-top:3px">${CORNER[state.corner]}</div>`;
-  if (Q.doorLeaves.length){
-    const dg = {}; Q.doorLeaves.forEach(d => { const k = `${d.W} × ${d.H}`; dg[k] = (dg[k] || 0) + 1; });
-    h += `<div class="lbl">Cánh tủ – ${DOORS[state.doors].name} (dày 18)</div><table><tbody>`;
-    Object.entries(dg).forEach(([k,n]) => h += `<tr><td>Cánh ${k}</td><td class="n">${n} cánh</td></tr>`);
+  if (Q.doorLeaves.length || Q.drawerFronts.length){
+    const grp = list => { const dg = {}; list.forEach(d => { const k = `${d.W} × ${d.H}`; dg[k] = (dg[k] || 0) + 1; }); return Object.entries(dg); };
+    h += `<div class="lbl">Cánh & mặt ngăn kéo – ${DOORS[state.doors].name} (dày 18)</div><table><tbody>`;
+    grp(Q.doorLeaves).forEach(([k,n]) => h += `<tr><td>Cánh ${k}</td><td class="n">${n} cánh</td></tr>`);
+    grp(Q.drawerFronts).forEach(([k,n]) => h += `<tr><td>Mặt ngăn kéo / kệ kéo ${k}</td><td class="n">${n} tấm</td></tr>`);
     h += `<tr><td>Vách hồi ${D + 18} × ${Y_TOP - 3}</td><td class="n">2 tấm</td></tr><tr><td>Len chân cao ${Y_LEG - 3}</td><td class="n">${Q.plinth.toFixed(2)} md</td></tr></tbody></table>`;
   }
   return h;
@@ -1526,13 +1758,22 @@ function costData(){
   row(s2, 'Gia công cạnh, mối ghép góc L, vận chuyển + lắp đá', PRICE.stone_fab, '% tiền đá', 'stone_fab', mdStone * PRICE.stone * PRICE.stone_fab / 100);
   if (Q.stone.seams.length) row(s2, 'Mối nối đá thẳng (dán keo màu, mài phẳng)', Q.stone.seams.length, 'mối', 'seam');
   Q.apps.forEach(a => row(s2, `Khoét lỗ ${a.name.toLowerCase()} ${a.W}×${a.D}`, 1, 'lỗ', a.kind === 'cook' ? 'hole_cook' : a.key === 'am' ? 'hole_am' : 'hole_ban'));
-  if (Q.doorLeaves.length || Object.keys(Q.splash).length || state.corner === 'lienhoan'){
-    const s3 = sec('3. Hoàn thiện & phụ kiện (tuỳ chọn)');
-    if (Q.doorLeaves.length){
-      const area = Q.doorLeaves.reduce((s,d) => s + d.W*d.H/1e6, 0) + Q.sideArea, k = 'door_' + state.doors;
-      row(s3, `Cánh + vách hồi – ${DOORS[state.doors].name}`, +area.toFixed(2), 'm²', k);
-      row(s3, 'Bản lề giảm chấn (2 cái/cánh)', Q.doorLeaves.length * 2, 'cái', 'hinge');
-      row(s3, 'Tay nắm', Q.doorLeaves.length, 'cái', 'handle');
+  if (Q.taps.length) row(s2, `Khoan lỗ vòi (${Q.taps.map(t => 'Ø' + t.dia).join(', ')})`, Q.taps.length, 'lỗ', 'hole_tap');
+  // phụ kiện theo công năng khoang (gộp cùng loại)
+  const acc = {};
+  Q.bays.forEach(b => (b.fn && FN[b.fn].price || []).forEach(k => acc[k] = (acc[k] || 0) + 1));
+  if (Object.keys(acc).length){
+    const s4 = sec('3. Phụ kiện công năng');
+    Object.entries(acc).forEach(([k, n]) => row(s4, PRICE_NAME[k], n, 'bộ', k));
+  }
+  if (Q.doorLeaves.length || Q.drawerFronts.length || Object.keys(Q.splash).length || state.corner === 'lienhoan'){
+    const s3 = sec(`${Object.keys(acc).length ? 4 : 3}. Hoàn thiện (tuỳ chọn)`);
+    if (Q.doorLeaves.length || Q.drawerFronts.length){
+      const ar = l => l.reduce((s,d) => s + d.W*d.H/1e6, 0);
+      const area = ar(Q.doorLeaves) + ar(Q.drawerFronts) + Q.sideArea, k = 'door_' + state.doors;
+      row(s3, `Cánh, mặt ngăn kéo + vách hồi – ${DOORS[state.doors].name}`, +area.toFixed(2), 'm²', k);
+      if (Q.doorLeaves.length) row(s3, 'Bản lề giảm chấn (2 cái/cánh)', Q.doorLeaves.length * 2, 'cái', 'hinge');
+      row(s3, 'Tay nắm', Q.doorLeaves.length + Q.drawerFronts.length, 'cái', 'handle');
       row(s3, 'Len chân nhôm/inox', +Q.plinth.toFixed(2), 'md', 'plinth');
     }
     if (state.corner === 'lienhoan') row(s3, 'Kệ góc liên hoàn (magic corner)', 1, 'bộ', 'corner_magic');
@@ -1562,6 +1803,7 @@ function buildCost(){
     • Đá: mặc định granite Kim Sa trung; dùng quartz thì sửa đơn giá md (2–6 triệu).<br>
     • Số cây inox đã tính bỏ ${state.bar.trim}mm mỗi đầu cây, mạch cắt 3mm, thanh cắt vát cộng ${ANGLE_ALLOW}mm.<br>
     ${Q.slots.length ? '• Chưa gồm giá máy rửa bát / lò nướng.<br>' : ''}
+    ${state.corner === 'mu' && state.fnCorner === 'loc' ? '• Chưa gồm giá máy lọc nước RO.<br>' : ''}
     • Khối lượng inox tính lý thuyết (khối lượng riêng 7.93 g/cm³). Hàng "0.8 li" ngoài thị trường thường mỏng hơn – nên cân/đo thực tế khi nhận hàng.</div>`;
   $('costBody').innerHTML = h;
   document.querySelectorAll('#costBody input.pr').forEach(inp => inp.onchange = () => {
@@ -1626,7 +1868,9 @@ function printReport(){
   const win = window.open('', '_blank');
   if (!win){ alert('Trình duyệt chặn cửa sổ mới – hãy cho phép popup để in.'); return; }
   clearSel(); tween = null;
-  const iso = capture('iso'), top = capture('top'), C = costData();
+  const iso = capture('iso'), top = capture('top');
+  const fnWas = vis.fn; vis.fn = true; applyVis(); const fnImg = capture('frontA'); vis.fn = fnWas; applyVis();
+  const C = costData();
   const opt = [
     `Cạnh A <b>${LA}</b> · Cạnh B <b>${LB}</b> · Sâu khung <b>${D}</b> → sâu tổng có đá <b>${SD}</b>`,
     `Chân ${Y_LEG} · Khung inox cao <b>${Y_TOP}</b> · Đá ${T_ST} → cao hoàn thiện <b>${Y_TOP + T_ST}</b> · Đá đua trước ${OV_F}, đầu hồi ${OV_E}`,
@@ -1647,6 +1891,7 @@ function printReport(){
     <div>${opt.join('<br>')}</div>
     ${warns ? `<div class="warn">${warns}</div>` : ''}
     <div class="imgs"><img src="${iso}"><img src="${top}"></div>
+    <h2>Công năng từng khoang</h2><img src="${fnImg}">
     <h2>Bảng cắt phôi</h2>${cutListHTML()}
     <h2 class="pb">Vật tư mua (cây ${state.bar.L/1000}m, bỏ ${state.bar.trim}mm mỗi đầu)</h2>${stockHTML(C.plans)}
     <h2>Sơ đồ cắt từng cây</h2>${plansHTML(C.plans)}
