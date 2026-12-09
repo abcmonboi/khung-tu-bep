@@ -48,6 +48,13 @@
   .delta.dn{color:#1d7a3a;background:#e1f5e7}
   @keyframes dfade{0%,70%{opacity:1}100%{opacity:0}}
   .grab{display:none}
+  #presets{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px}
+  #presets button{text-align:left;padding:5px 7px;line-height:1.3;font-size:11.5px}
+  #presets button b{font-size:13px}
+  #presets button.on .pt{color:#dbe7ff}
+  .pt{color:#556;font-size:11px}
+  .prep{font-size:12px;border-radius:6px;padding:5px 7px;margin-top:6px}
+  .prep.bad{background:#fff4e0;color:#8a4500}.prep.ok{background:#e7f6ec;color:#1d6b35}.prep.good{background:#e3f0ff;color:#1f4f99}
   .fnr{display:grid;grid-template-columns:34px 1fr auto;gap:3px 6px;align-items:center;margin-top:7px;font-size:12px}
   .fnr select{grid-column:2/4;width:100%}
   .fit{font-size:11px;font-weight:600}.fit.ok{color:#1d7a3a}.fit.bad{color:#b3261e}
@@ -153,6 +160,9 @@ setTimeout(() => { const l = document.getElementById('loading');
   <div class="small" style="margin-top:4px">Bấm chip để ẩn/hiện · nét đứt cam = lỗ khoét bếp/chậu</div>
 
   <details class="sec" open><summary>Kích thước tủ (mm)</summary>
+    <div class="small" style="margin-top:4px">Chọn nhanh phương án (tự dời chậu & bếp cho rộng chỗ sơ chế, công năng tự chia lại):</div>
+    <div id="presets"></div>
+    <div id="prepInfo" class="prep"></div>
     <div class="dimg">
       <span>Dài cạnh A (phủ bì từ góc tường)</span><input id="dLA" type="number" step="10">
       <span>Dài cạnh B (phủ bì từ góc tường)</span><input id="dLB" type="number" step="10">
@@ -210,6 +220,7 @@ setTimeout(() => { const l = document.getElementById('loading');
       <select id="oCook"><option value="none">Không</option><option value="gas">Gas – cắt 650×350</option><option value="tu">Từ – cắt 685×385</option></select>
       <select id="oCookRun"><option value="A">Cạnh A</option><option value="B">Cạnh B</option></select>
     </div>
+    <div class="row"><button id="optPos">⚡ Tối ưu vị trí chậu & bếp (rộng chỗ sơ chế)</button></div>
     <div class="slid" id="cookSl"><span>Tâm cách đầu hồi</span><input id="oCookR" type="range" step="10"><input id="oCookD" type="number" step="10" min="0"><span></span></div>
     <div class="slid" id="cookFSl"><span>Mép lỗ cách mép trước</span><input id="oCookFR" type="range" step="5"><input id="oCookF" type="number" step="5"><button class="mini" id="oCookF0" title="Về giữa chiều sâu">giữa</button></div>
     <div class="opt"><b>Chậu</b>
@@ -1136,8 +1147,9 @@ const FN = {
   bat_xoong:{name:'Ngăn bát đĩa (trên) + xoong nồi (dưới)', icon:'🍽️', color:0x5fb08a, front:'2drawer', rails:['low','mid'], mods:[600,700,800,900], price:['acc_bat','acc_xoong']},
   xoong2:   {name:'2 ngăn kéo xoong nồi', icon:'🍲', color:0xa27cc8, front:'2drawer', rails:['low','mid'], mods:[600,700,800,900], price:['acc_xoong','acc_xoong']},
   chau:     {name:'Gầm chậu: ống nước + thùng rác', icon:'🚰', color:0x4fa3d9, front:'door', price:['acc_khay','acc_rac']},
+  kho:      {name:'Cánh mở: lối vào ô góc (thay lõi lọc) + đồ khô', icon:'🚪', color:0x7f93a8, front:'door'},
 };
-const FN_ALLOWED = { sink:['chau','trong'], cook:['xoong2','trong'], normal:['trong','gao','dao','giavi','bat_xoong','xoong2'] };
+const FN_ALLOWED = { sink:['chau','trong'], cook:['xoong2','trong'], normal:['trong','kho','gao','dao','giavi','bat_xoong','xoong2'] };
 const FN_CORNER = { loc:'💧 Máy lọc nước RO', trong:'▫️ Đồ ít dùng' };
 const PRICE_NAME = {acc_gao:'Thùng gạo âm tủ', acc_dao:'Kệ dao thớt kéo', acc_giavi:'Kệ gia vị – chai lọ kéo', acc_bat:'Giá bát đĩa ngăn kéo',
   acc_xoong:'Giá xoong nồi ngăn kéo', acc_khay:'Khay inox chống tràn đáy chậu', acc_rac:'Thùng rác âm tủ', acc_giabat:'Giá bát treo tường inox 304, 2 tầng, ~80cm (kèm khay hứng)'};
@@ -1167,6 +1179,8 @@ function computeBays(lay, warn){
   const norm = r => bays.filter(b => b.run === r && b.kind === 'normal' && !auto[b.id]);
   const pick = (list, fn, min) => { const b = list.find(b => b.clear >= min); if (b) auto[b.id] = fn; };
   bays.forEach(b => { if (b.kind === 'sink') auto[b.id] = 'chau'; if (b.kind === 'cook') auto[b.id] = 'xoong2'; });
+  // khoang thường nằm giữa ô góc và chậu (khi cạnh A dài): cánh mở để với vào ô góc / máy lọc
+  if (state.corner === 'mu'){ const a1 = bays.find(b => b.run === 'A' && b.i === 0 && b.kind === 'normal'); if (a1 && a1.clear >= 250 && norm('A').length > 1) auto[a1.id] = 'kho'; }
   pick(norm('A').reverse(), 'gao', 164);
   pick(norm(runCook), 'dao', 114);
   pick(norm(runCook).reverse(), 'giavi', 114);
@@ -1245,6 +1259,10 @@ function buildFn(bays){
         }
         break;
       }
+      case 'kho':
+        [0, 1].forEach(t => { const yy = y0 + 20 + t * 290; box(b.run, u + 4, v - 4, yy, yy + 8, 40, D - 40, solid);
+          for (let k = 0; k < Math.max(1, Math.floor(w / 130)); k++) box(b.run, u + 15 + k * 130, u + 115 + k * 130, yy + 8, yy + 170, 60, 200, mat([0xd7ccc8,0xbcaaa4,0xffe0b2][k % 3], 1)); });
+        break;
       case 'chau':
         box(b.run, u, v, y0, y0 + 18, 30, D - 30, mat(0xc0c6cc, 0.9));                                     // khay chống tràn
         cyl(b.run, u + Math.min(150, w*0.25), y0 + 18, 380, D - 190, Math.min(140, w*0.18), mat(0x37474f, 0.85)); // thùng rác
@@ -1302,8 +1320,10 @@ function renderFnPanel(bays){
   const notes = [];
   if (bays.some(b => b.fn === 'chau')) notes.push('Gầm chậu: ổ điện chống nước (cho bơm máy lọc), van khoá tổng, khay inox chống tràn dưới đáy.');
   if (state.corner === 'mu' && state.fnCorner === 'loc'){
-    const sinkNear = bays.some(b => b.kind === 'sink' && b.i === 0);
-    notes.push(sinkNear ? 'Máy lọc RO đặt trong ô góc mù, thông sang khoang chậu – ống ngắn, dễ thay lõi.' : '⚠ Chậu không nằm sát góc – ống từ máy lọc ở góc tới vòi sẽ dài; cân nhắc đặt máy lọc ngay dưới chậu.');
+    const sinkNear = bays.some(b => b.kind === 'sink' && b.i === 0), door = bays.find(b => b.run === 'A' && b.i === 0 && b.fn === 'kho');
+    notes.push(sinkNear ? 'Máy lọc RO đặt trong ô góc mù, thông sang khoang chậu – ống ngắn, dễ thay lõi.'
+      : door ? `Máy lọc RO ở ô góc, mở cánh khoang ${door.id} để thay lõi; ống tới vòi dài thêm ~${door.s1 - door.s0}mm (vẫn ổn).`
+      : '⚠ Chậu không nằm sát góc – ống từ máy lọc ở góc tới vòi sẽ dài; cân nhắc đặt máy lọc ngay dưới chậu.');
     notes.push('Khoan thêm lỗ vòi nước lọc Ø14 trên đá cạnh vòi rửa (đã thêm vào bản vẽ đá).');
   }
   if (state.cook.type === 'tu') notes.push('Bếp từ: kéo dây riêng 4–6mm² + aptomat 32A, ổ cắm đặt ở khoang cạnh bếp; chừa khe thoáng ≥ 20mm dưới thân bếp.');
@@ -1373,6 +1393,7 @@ function build(){
   w.style.display = warn.length ? 'block' : 'none'; w.innerHTML = warn.map(s => '⚠ ' + s).join('<br>');
   ITEM_KEYS.forEach(syncItem);
   $('dSD').textContent = SD; $('dFH').textContent = Y_TOP;
+  renderPresets();
   $('sub').innerHTML = `Cạnh A ${LA} · Cạnh B ${LB} · Sâu khung ${D} → <b>sâu tổng ${SD}</b> khi lắp đá · Khung cao ${Y_TOP} (chân ${Y_LEG} + thân ${Y_TOP - Y_LEG}) · Đá ${T_ST} → cao hoàn thiện <b>${Y_TOP + T_ST}</b>` +
     (WMAX > 0 ? ` · Tường B chéo lệch ${WMAX}` : '') + (Q.stone.seams.length ? ` · Đá ${Q.stone.pieces.length} tấm (${Q.stone.seams.length} mối nối)` : '');
   $('oReinf').disabled = WMAX <= 0;
@@ -1490,6 +1511,52 @@ for (const [id, k] of Object.entries(DIM_IDS)) $(id).onchange = e => {
   build(); goView(curView);
 };
 $('dReset').onclick = () => { state.dim = {...DIM_DEF}; bindDims(); build(); goView(curView); };
+// Phương án kích thước nhanh (kết quả thử nghiệm: dồn chiều dài vào cạnh A trước)
+const PRESETS = [
+  {id:'S1', A:2000, B:2000, tag:'tối thiểu'},
+  {id:'S2', A:2200, B:2000, tag:'đạt chuẩn'},
+  {id:'S3', A:2400, B:2000, tag:'đề xuất ⭐'},
+  {id:'S4', A:2400, B:2200, tag:'rộng'},
+];
+// Khoang đầu hồi cần giữ: cạnh A → thùng gạo tủ 400 (lọt lòng 364), cạnh khác → kệ tủ 250 (214); + 15mm dung sai hàn
+const endNeed = run => (run === 'A' ? 364 : 214) + 15;
+function optimalD(kind, run, A = LA, B = LB){
+  const spec = (kind === 'sink' ? SINK : COOK)[state[kind].type]; if (!spec) return null;
+  const L = run === 'A' ? A : B, s1 = L - 20, end = L + OV_E;
+  return Math.ceil((end - (s1 - endNeed(run) - 40 - spec.W/2 - G)) / 10) * 10;
+}
+function optimizePositions(){
+  recalc();
+  ['sink','cook'].forEach(k => { const d = optimalD(k, state[k].run); if (d !== null) state[k].d = d; });
+}
+// chỗ sơ chế = mặt đá từ mép chậu qua góc tới mép bếp (cùng cạnh: khoảng giữa 2 lỗ)
+function prepOf(sk, ck){
+  if (!sk || !ck) return null;
+  if (sk.run !== ck.run) return Math.round((sk.c - sk.W/2 - SD) + (ck.c - ck.W/2 - SD));
+  const [p, q] = sk.c < ck.c ? [sk, ck] : [ck, sk]; return Math.round(q.c - q.W/2 - (p.c + p.W/2));
+}
+function presetPrep(P0){
+  const sp = SINK[state.sink.type], cp = COOK[state.cook.type]; if (!sp || !cp) return null;
+  const c = (kind, spec) => { const run = state[kind].run, L = run === 'A' ? P0.A : P0.B; return {run, W:spec.W, c:L + OV_E - optimalD(kind, run, P0.A, P0.B)}; };
+  return prepOf(c('sink', sp), c('cook', cp));
+}
+const prepClass = v => v === null ? '' : v < 600 ? 'bad' : v <= 900 ? 'ok' : 'good';
+function renderPresets(){
+  $('presets').innerHTML = PRESETS.map(P0 => { const pr = presetPrep(P0), on = LA === P0.A && LB === P0.B;
+    return `<button data-p="${P0.id}" class="${on ? 'on' : ''}"><b>${P0.A} × ${P0.B}</b><br><span class="pt">${P0.id} · ${P0.tag}${pr !== null ? ` · sơ chế ~${pr}` : ''}</span></button>`; }).join('');
+  const pr = prepOf(Q.apps.find(a => a.kind === 'sink'), Q.apps.find(a => a.kind === 'cook'));
+  const el = $('prepInfo'); el.className = 'prep ' + prepClass(pr);
+  el.innerHTML = pr === null ? 'Chưa có cả chậu và bếp để tính chỗ sơ chế.'
+    : `Chỗ sơ chế (mép chậu → góc → mép bếp): <b>${pr}mm</b> – ${pr < 600 ? 'chật, nên 600–900' : pr <= 900 ? 'đạt (600–900)' : 'rộng rãi'}`;
+}
+$('presets').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-p]'); if (!btn) return;
+  const P0 = PRESETS.find(x => x.id === btn.dataset.p);
+  Object.assign(state.dim, {A:P0.A, B:P0.B}); clampDims(state.dim); bindDims();
+  state.fn = {};                 // khoang thay đổi → dùng lại gợi ý công năng
+  optimizePositions(); build(); goView(curView);
+});
+$('optPos').onclick = () => { optimizePositions(); build(); };
 bind();
 // build lại tối đa 1 lần / khung hình khi kéo thanh trượt
 let rbPending = false;
@@ -1951,7 +2018,7 @@ addEventListener('resize', () => {
 });
 renderer.setAnimationLoop(now => {
   if (tween){
-    let k = Math.min(1, (now - tween.s) / 750); k = k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2)/2;
+    let k = Math.min(1, Math.max(0, (performance.now() - tween.s) / 750));   // cùng đồng hồ với tween.s k = k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2)/2;
     camera.position.lerpVectors(tween.p0, tween.p1, k);
     controls.target.lerpVectors(tween.t0, tween.t1, k);
     if (k >= 1) tween = null;
