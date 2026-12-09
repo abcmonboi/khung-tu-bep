@@ -149,6 +149,7 @@ setTimeout(() => { const l = document.getElementById('loading');
       <span>Dài cạnh A (phủ bì từ góc tường)</span><input id="dLA" type="number" step="10">
       <span>Dài cạnh B (phủ bì từ góc tường)</span><input id="dLB" type="number" step="10">
       <span>Sâu khung</span><input id="dD" type="number" step="10">
+      <span style="color:#556">→ Sâu tổng khi lắp đá (khung + đua 30)</span><b id="dSD" style="text-align:right;padding-right:6px"></b>
       <span>Tường B lệch tối đa (0 = tường thẳng)</span><input id="dW" type="number" step="10">
       <span>Tường B bắt đầu chéo từ góc</span><input id="dWS" type="number" step="10">
     </div>
@@ -255,7 +256,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const Y_LEG = 100, Y_BR = 140, Y_RED = 765, Y_TOP = 825, T_ST = 20;
 const OV_F = 30, OV_E = 20;
 const G = 60;                                         // mép lỗ → tim đố ngang (mặt đố cách mép lỗ 50)
-const DIM_DEF = {A:2400, B:2000, D:580, w:150, ws:580};
+const DIM_DEF = {A:2000, B:2000, D:580, w:150, ws:580};
 // Kích thước động – tính lại bởi recalc() mỗi lần build()
 let LA, LB, D, SD, ZS, ZW, WMAX, BRACKETS, RUN;
 const xw = z => (WMAX <= 0 || z <= ZS) ? 0 : -WMAX * (z - ZS) / (ZW - ZS);   // tường chéo: lệch 0 → WMAX từ ZS đến đầu đá
@@ -348,12 +349,13 @@ let initView = 'iso', initSel = '', initTab = '';
 (function readHash(){
   const h = decodeURIComponent(location.hash.slice(1));
   if (!h) return;
-  if (!h.includes('=')) { const [m,v,c] = h.split(','); if (m === '2') state.mode = 2; if (v) initView = v; if (c) initSel = c; return; }
+  if (!h.includes('=')) { state.dim.A = 2400; const [m,v,c] = h.split(','); if (m === '2') state.mode = 2; if (v) initView = v; if (c) initSel = c; return; }
   const q = new URLSearchParams(h);
   const app = (str, dict, tgt) => { if (!str) return; const [t,r,d] = str.split(','); if (t === 'none' || dict[t]) tgt.type = t; if (r === 'A' || r === 'B') tgt.run = r; if (+d >= 0) tgt.d = +d; };
   if (q.get('m') === '2') state.mode = 2;
   if (['L','R'].includes(q.get('L'))) state.side = q.get('L');
   if (REINF[q.get('g')]) state.reinf = q.get('g');
+  if (!q.get('kt')) state.dim.A = 2400;   // link cũ (trước khi có kt) luôn là cạnh A 2400
   if (q.get('kt')){ const [a,b,d,w,ws] = q.get('kt').split(',').map(Number); Object.assign(state.dim, {A:a, B:b, D:d, w, ws}); clampDims(state.dim); }
   app(q.get('bep'), COOK, state.cook); app(q.get('chau'), SINK, state.sink);
   if (DOORS[q.get('canh')]) state.doors = q.get('canh');
@@ -719,6 +721,11 @@ function buildDims(lay){
   dim(gDims, V(0,Y_TOP,0), V(0,Y_TOP,LB), V(0,1180,0), V(0,1180,LB), `${LB} – phủ bì cạnh B`, {h:60, off:V(0,45,0)});
   dim(gDims, V(LA,Y_TOP,0), V(LA,Y_TOP,D), V(LA,1020,0), V(LA,1020,D), `sâu ${D}`, {h:50, off:V(0,40,0)});
   dim(gDims, V(0,Y_TOP,LB), V(D,Y_TOP,LB), V(0,1020,LB), V(D,1020,LB), `sâu ${D}`, {h:50, off:V(0,40,0)});
+  // sâu tổng sau khi lắp đá (khung + đua trước 30)
+  const so = {h:50, color:0x0b7a75, textColor:'#0b6b66', border:'#0b7a75', off:V(0,40,0)};
+  dim(gDims, V(LA+OV_E,Y_TOP+T_ST,0), V(LA+OV_E,Y_TOP+T_ST,SD), V(LA+OV_E,1300,0), V(LA+OV_E,1300,SD), `sâu tổng có đá ${SD}`, so);
+  dim(gDims, V(xw(ZW),Y_TOP+T_ST,ZW), V(SD,Y_TOP+T_ST,ZW), V(xw(ZW),1300,ZW), V(SD,1300,ZW),
+    WMAX > 0 ? `sâu tổng đầu hồi B ${Math.round(SD - xw(ZW))}\n(${SD} + vát tường ${WMAX})` : `sâu tổng có đá ${SD}`, so);
   const hx = LA + 40, hz = SD + 10;
   dim(gDims, V(LA,0,hz), V(LA,Y_LEG,hz), V(hx+170,0,hz), V(hx+170,Y_LEG,hz), 'chân 100', {h:42, arrow:30, off:V(150,0,0)});
   dim(gDims, V(LA,Y_LEG,hz), V(LA,Y_TOP,hz), V(hx+170,Y_LEG,hz), V(hx+170,Y_TOP,hz), 'thân 725', {h:46, off:V(150,0,0)});
@@ -879,7 +886,8 @@ function build(){
   const w = document.getElementById('warn');
   w.style.display = warn.length ? 'block' : 'none'; w.innerHTML = warn.map(s => '⚠ ' + s).join('<br>');
   syncHole('cook', COOK); syncHole('sink', SINK);
-  $('sub').innerHTML = `Cạnh A ${LA} × sâu ${D} · Cạnh B ${LB} × sâu ${D} · Khung cao 825 (chân 100 + thân 725) · Đá 20 → hoàn thiện <b>845</b>` +
+  $('dSD').textContent = SD;
+  $('sub').innerHTML = `Cạnh A ${LA} · Cạnh B ${LB} · Sâu khung ${D} → <b>sâu tổng ${SD}</b> khi lắp đá · Khung cao 825 (chân 100 + thân 725) · Đá 20 → cao hoàn thiện <b>845</b>` +
     (WMAX > 0 ? ` · Tường B chéo lệch ${WMAX}` : '');
   $('oReinf').disabled = WMAX <= 0;
   applyVis(); buildCutList(); buildCost(); writeHash();
@@ -904,7 +912,7 @@ function applyVis(){
 }
 
 /* ======================= GÓC NHÌN ======================= */
-// Góc nhìn tính theo kích thước hiện tại (mặc định 2400 × 2000 × 580 cho đúng các góc cũ)
+// Góc nhìn tính theo kích thước hiện tại (hệ số chỉnh theo bản gốc 2400 × 2000 × 580)
 const VIEW_KEYS = ['iso','top','frontA','frontB','corner','outer','slant','leg'];
 function viewDef(k){
   const R = Math.max(LA, LB), cx = LA/2, cz = LB/2;
