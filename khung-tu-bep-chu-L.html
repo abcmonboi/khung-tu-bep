@@ -48,6 +48,15 @@
   .delta.dn{color:#1d7a3a;background:#e1f5e7}
   @keyframes dfade{0%,70%{opacity:1}100%{opacity:0}}
   .grab{display:none}
+  .rules{border:2px solid #1f5fd6;background:#f3f7ff;border-radius:8px;padding:5px 9px;margin:2px 0 8px}
+  .rules.bad{border-color:#c62828;background:#fff3f2}
+  .rules>summary{cursor:pointer;font-weight:700;font-size:12.5px;color:#1f4f99;list-style:none}
+  .rules.bad>summary{color:#b3261e}
+  .rk{font-size:11.5px;line-height:1.4;padding:3px 0;border-top:1px dashed #c9d6ea}
+  .rk:first-child{border-top:none}
+  .rk b{font-size:12px}.rk .v{color:#556}.rk .why{color:#5b6573}
+  .rk.ok>i{color:#1d7a3a;font-style:normal;font-weight:700}.rk.bad>i{color:#c62828;font-style:normal;font-weight:700}
+  .rk.bad b{color:#b3261e}
   #presets{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px}
   #presets button{text-align:left;padding:5px 7px;line-height:1.3;font-size:11.5px}
   #presets button b{font-size:13px}
@@ -146,6 +155,7 @@ setTimeout(() => { const l = document.getElementById('loading');
   <div class="grab"></div>
   <h1>KHUNG XƯƠNG TỦ BẾP DƯỚI CHỮ L – INOX 304 HỘP 0.8mm</h1>
   <div class="sub" id="sub"></div>
+  <details class="rules" id="rulesBox" open><summary id="rulesHead">📐 Nguyên tắc thiết kế</summary><div id="rules"></div></details>
   <div class="modes">
     <button id="m1" class="on">1. Chỉ xem Khung Inox</button>
     <button id="m2">2. Khung + Mặt Đá</button>
@@ -160,7 +170,7 @@ setTimeout(() => { const l = document.getElementById('loading');
   <div class="small" style="margin-top:4px">Bấm chip để ẩn/hiện · nét đứt cam = lỗ khoét bếp/chậu</div>
 
   <details class="sec" open><summary>Kích thước tủ (mm)</summary>
-    <div class="small" style="margin-top:4px">Chọn nhanh phương án (tự dời chậu & bếp cho rộng chỗ sơ chế, công năng tự chia lại):</div>
+    <div class="small" style="margin-top:4px">Chọn nhanh phương án (tự dời chậu & bếp cho rộng khu sơ chế, công năng tự chia lại). Kéo dài A (cạnh chậu) hay B (cạnh bếp) đều tăng khu sơ chế như nhau; B có tường chéo nên dài B tốn thêm gia cố & đá vát.</div>
     <div id="presets"></div>
     <div id="prepInfo" class="prep"></div>
     <div class="dimg">
@@ -170,6 +180,8 @@ setTimeout(() => { const l = document.getElementById('loading');
       <span>Tường B lệch tối đa (0 = tường thẳng)</span><input id="dW" type="number" step="10">
       <span>Tường B bắt đầu chéo từ góc</span><input id="dWS" type="number" step="10">
       <span class="dh">Chiều cao & mặt đá</span><span class="dh"></span>
+      <select id="oStone" style="grid-column:1/3"></select>
+      <div id="stoneInfo" class="desc" style="grid-column:1/3;margin-top:0"></div>
       <span>Cao hoàn thiện (mặt đá)</span><input id="dH" type="number" step="5">
       <span>Chân đế (cách sàn)</span><input id="dLeg" type="number" step="10">
       <span>Đá dày</span><input id="dT" type="number" step="1">
@@ -256,6 +268,8 @@ setTimeout(() => { const l = document.getElementById('loading');
       <select id="oSpA"><option value="none">Không</option><option value="kinh">Kính cường lực 8mm sơn màu</option><option value="gach">Gạch ốp 300×600</option><option value="decal">Decal dán chống dầu mỡ</option></select></div>
     <div class="opt2"><span>Ốp tường B</span>
       <select id="oSpB"><option value="none">Không</option><option value="kinh">Kính cường lực 8mm sơn màu</option><option value="gach">Gạch ốp 300×600</option><option value="decal">Decal dán chống dầu mỡ</option></select></div>
+    <div class="opt2"><span>Gầm tủ</span>
+      <select id="oPlinth"><option value="ho">Để hở bằng chiều cao chân đế – dễ quét dọn, robot hút bụi chui được</option><option value="lui">Len chân lùi vào 78mm (chừa hốc để chân)</option></select></div>
     <div class="opt2"><span>Cao ốp trên đá</span><input id="oSpH" type="number" step="50" min="100" max="1500"></div>
     <div class="desc">Cánh dày 18 nằm trong 20mm chừa sẵn ở mép trước, kèm vách hồi 18 và len chân. Chi phí cộng vào tab <b>Dự toán</b>.</div>
   </details>
@@ -327,7 +341,7 @@ function clampDims(d){
   d.B    = n(d.B, d.D + 400, 6000, DIM_DEF.B);
   d.w    = n(d.w, 0, 400, DIM_DEF.w);
   d.ws   = n(d.ws, 0, d.B - 300, DIM_DEF.ws);
-  d.leg  = n(d.leg, 60, 200, DIM_DEF.leg);
+  d.leg  = n(d.leg, 100, 200, DIM_DEF.leg);   // nguyên tắc: cánh tủ cách sàn ≥ 100
   d.t    = n(d.t, 12, 40, DIM_DEF.t);
   d.H    = n(d.H, d.leg + d.t + 560, 1000, DIM_DEF.H);
   d.ovF  = n(d.ovF, 10, 80, DIM_DEF.ovF);
@@ -379,24 +393,53 @@ const DOORS = {
 };
 const SPLASH = { kinh:'Kính cường lực 8mm sơn màu', gach:'Gạch ốp 300×600', decal:'Decal dán chống dầu mỡ' };
 
+/* ======================= LOẠI ĐÁ MẶT BẾP ======================= */
+// md = giá tiền đá đ/mét dài khổ 600 (lấy từ trang bán – tools/cap-nhat-gia-da.mjs cập nhật gia-da.json)
+// fab = % gia công cạnh + khoét + vận chuyển + lắp; slab = dài tấm tối đa; t = độ dày thường dùng
+const SRC_TK = 'https://tongkhodamienbac.com/gia-da-ban-bep/', SRC_GA = 'https://greenadacaocap.com/bang-gia/', SRC_LX = 'https://gachluxcasa.vn/bang-gia-da-op-ban-bep/';
+const STONES = {
+  g_trongnuoc: {group:'Granite tự nhiên', name:'Granite trong nước (Bình Định, trắng suối lau…)', md:450000, fab:30, slab:2600, t:20, color:0xd9d4cc, src:SRC_TK, note:'Rẻ nhất. Nhiều lỗ li ti, dễ thấm dầu – nên phủ chống thấm định kỳ.'},
+  g_kimsacam:  {group:'Granite tự nhiên', name:'Granite kim sa cám (đen hạt nhỏ)', md:600000, fab:30, slab:2700, t:20, color:0x2a2a2c, src:SRC_TK, note:'Nền đen hạt nhỏ, giấu bẩn tốt, bền.'},
+  g_denando:   {group:'Granite tự nhiên', name:'Granite đen Ấn Độ (đen tuyền)', md:850000, fab:30, slab:2800, t:20, color:0x1b1b1d, src:SRC_TK, note:'Đen tuyền, rất cứng, chịu nhiệt tốt; mặt bóng dễ thấy vết nước.'},
+  g_kimsatrung:{group:'Granite tự nhiên', name:'Granite đen kim sa trung', md:950000, fab:30, slab:2800, t:20, color:0x262628, src:SRC_TK, note:'Phổ biến nhất cho bếp: nền đen ánh kim, bền, chịu nhiệt, giấu bẩn.'},
+  g_titanium:  {group:'Granite tự nhiên', name:'Granite Titanium Brazil (vân sóng nâu đen)', md:950000, fab:30, slab:3000, t:20, color:0x4a4038, src:SRC_TK, note:'Vân sóng lớn – mối nối khó trùng vân.'},
+  g_alaska:    {group:'Granite tự nhiên', name:'Granite trắng Alaska White (Brazil)', md:1450000, fab:30, slab:3000, t:20, color:0xe4e0da, src:SRC_TK, note:'Sáng bếp; nền trắng dễ thấy vết dầu – nên phủ chống thấm.'},
+  g_snow:      {group:'Granite tự nhiên', name:'Granite Snow White / Azul White (Brazil)', md:1650000, fab:30, slab:3000, t:20, color:0xeeeeec, src:SRC_TK, note:'Trắng sáng cao cấp; cần chống thấm.'},
+  m_rosso:     {group:'Marble (cẩm thạch)', name:'Marble Rosso Levanto / Dark Emperador', md:950000, fab:30, slab:2600, t:20, color:0x6b2f2a, src:SRC_TK, note:'⚠ Marble mềm, dễ ố với chanh/giấm/nước tương – không khuyên dùng cho bếp nấu nhiều.'},
+  m_vanmay:    {group:'Marble (cẩm thạch)', name:'Marble trắng vân mây', md:1150000, fab:30, slab:2600, t:20, color:0xf1efeb, src:SRC_TK, note:'⚠ Đẹp nhưng dễ ố, dễ trầy – hợp quầy bar hơn mặt bếp nấu.'},
+  nt_vanmay:   {group:'Đá nhân tạo / thạch anh', name:'Đá nhân tạo trắng vân mây (gốc đá xay)', md:750000, fab:30, slab:3000, t:20, color:0xf3f1ee, src:SRC_TK, note:'Rẻ, màu đều; chịu nhiệt kém hơn granite – luôn dùng lót nồi.'},
+  q_vq1000:    {group:'Đá nhân tạo / thạch anh', name:'Thạch anh Vina Quartz VQ1000', md:1250000, fab:30, slab:3000, t:20, color:0xefede8, src:SRC_TK, note:'Thạch anh nội địa, không thấm, vân marble.'},
+  q_italia:    {group:'Đá nhân tạo / thạch anh', name:'Thạch anh 80% nhập khẩu Italia', md:1950000, fab:30, slab:3050, t:20, color:0xf4f2ee, src:SRC_TK, note:'Không thấm, dễ lau; tránh đặt nồi nóng trực tiếp.'},
+  q_casla:     {group:'Đá nhân tạo / thạch anh', name:'Thạch anh Caslaquartz (C4001, C5000…)', md:2180000, fab:10, slab:3050, t:20, color:0xeae7e1, src:SRC_GA, note:'Giá đã gồm gia công + khoét lỗ chậu dương; chỉ còn lắp đặt (~400k/m²).'},
+  q_vico_a:    {group:'Đá nhân tạo / thạch anh', name:'Thạch anh Vicostone nhóm A (BC190, BQ8220…)', md:2520000, fab:10, slab:3050, t:20, color:0xf2f0ec, src:SRC_GA, note:'Chính hãng, giá đã gồm gia công; chỉ còn lắp đặt (~400k/m²).'},
+  q_vico_c:    {group:'Đá nhân tạo / thạch anh', name:'Thạch anh Vicostone nhóm C (BQ206 Thasos…)', md:4260000, fab:10, slab:3050, t:20, color:0xf7f6f3, src:SRC_GA, note:'Chính hãng, giá đã gồm gia công.'},
+  q_vico_e:    {group:'Đá nhân tạo / thạch anh', name:'Thạch anh Vicostone nhóm E (BQ8270 Calacatta…)', md:6300000, fab:10, slab:3050, t:20, color:0xf8f7f4, src:SRC_GA, note:'Cao cấp nhất, vân Calacatta; giá đã gồm gia công.'},
+  s_invisible: {group:'Đá nung kết (sintered)', name:'Đá nung kết Invisible White (phổ thông)', md:1150000, fab:30, slab:3200, t:12, color:0xf5f5f3, src:SRC_TK, note:'Chịu nhiệt & trầy tốt nhất, không thấm. Thường dày 12mm, cạnh giòn – cần thợ có kinh nghiệm.'},
+  s_chauau:    {group:'Đá nung kết (sintered)', name:'Đá nung kết châu Âu (Dekton, Neolith, Laminam)', md:8000000, fab:15, slab:3200, t:12, color:0xe8e6e2, src:SRC_LX, note:'6,5–12+ tr/md tuỳ mã (giá nhập tay, chưa có nguồn đọc tự động).'},
+};
+const STONE_DEF = 'g_kimsatrung';
+let STONE_DATE = 'tổng hợp 12/2026';
+
 /* ======================= GIÁ THAM KHẢO (sửa được trong tab Dự toán) ======================= */
 const PRICE_DEF = {
   inox_3060: 470000, inox_2040: 310000, inox_2020: 205000,      // ~70.000 đ/kg × kg/cây
   foot: 55000, consum: 7, labor_kg: 60000, install: 500000,
-  stone: 1100000, stone_fab: 25, hole_cook: 250000, hole_ban: 250000, hole_am: 300000,
+  hole_cook: 250000, hole_ban: 250000, hole_am: 300000,
   door_acrylic: 1500000, door_laminate: 1100000, door_inox: 1800000, door_nhomkinh: 1800000,
   hinge: 45000, handle: 50000, plinth: 180000,
   sp_kinh: 950000, sp_gach: 330000, sp_decal: 35000,
   seam: 200000, corner_magic: 4500000, hole_tap: 100000,
   acc_gao: 2000000, acc_dao: 1800000, acc_giavi: 1800000, acc_bat: 2500000, acc_xoong: 2200000, acc_khay: 400000, acc_rac: 700000, acc_giabat: 1000000,
 };
+// mỗi loại đá 2 đơn giá: da_<key> (đ/md) và gc_<key> (% gia công + lắp)
+for (const [k, S] of Object.entries(STONES)){ PRICE_DEF['da_' + k] = S.md; PRICE_DEF['gc_' + k] = S.fab; }
 const PRICE_SRC = [
   'Inox 304 hộp 0.8: 63–73k/kg → 20×40 ≈ 280–325k/cây, 30×60 ≈ 425–490k/cây, 20×20 ≈ 185–215k/cây (thepnd.com.vn 09/2026; thepmanhhungphat.com.vn 02/2026)',
   'Gia công inox thành phẩm (gồm vật tư) 121–137,5k/kg (giaconginox.info 11/2026) → công thuần ước ~50–70k/kg',
   'Khung tủ bếp inox 304 trọn gói (vật tư + công) 2,5–4,5 tr/md (vietkithome.vn) – dùng để đối chiếu',
   'Đế tăng chỉnh inox 304 M10 50–80k/cái; loại nhựa/201: 7–25k (hoangliemminh.com, inoxmart.vn)',
-  'Granite Kim Sa trung ~0,95–1,4 tr/md; đen Ấn Độ ~0,85–1,2 tr/md; gia công cạnh + lắp +25–30% (tongkhodamienbac.com 10/2026)',
-  'Quartz Vicostone 2,0–6,3 tr/md; khoét lỗ bếp/chậu 250–300k; chậu âm hạ bậc 250–500k (greenadacaocap.com, hoanmydecor.vn 2026)',
+  'Đá mặt bếp theo mét dài khổ 600: granite / marble / nhân tạo / nung kết phổ thông lấy tự động từ tongkhodamienbac.com/gia-da-ban-bep (tiền đá, gia công + lắp +25–30%); Vicostone & Caslaquartz từ greenadacaocap.com/bang-gia (đã gồm gia công, còn lắp ~400k/m²); nung kết châu Âu 6,5–12 tr/md (gachluxcasa.vn)',
+  'Khoét lỗ bếp/chậu 250–300k; chậu âm hạ bậc 250–500k (greenadacaocap.com, hoanmydecor.vn 2026)',
   'Cánh Acrylic 1,4–2,0 tr/m² (picomat.vn); nhôm kính 1,2–2,05 tr/m² (namtienwindow.vn 2026); Laminate, inox: ƯỚC TÍNH',
   'Bản lề giảm chấn 15–110k; tay nắm inox 30–150k (duraval.vn, flexhouse.vn)',
   'Kính cường lực 8mm ốp bếp 550k–1,2 tr/m² gồm lắp (tubepdomino.vn 2026, minhthuglass.com)',
@@ -411,6 +454,7 @@ let PRICE = {...PRICE_DEF};
 const PRICE_KEY = 'kb_price_v2';
 try { Object.assign(PRICE, JSON.parse(localStorage.getItem(PRICE_KEY) || localStorage.getItem('kb_price_v1') || '{}')); } catch(e) {}
 let priceFromLink = 0;   // số đơn giá lấy từ link chia sẻ
+const linkPriceKeys = new Set();
 
 /* ======================= TRẠNG THÁI & LINK ======================= */
 const state = {
@@ -419,7 +463,7 @@ const state = {
   dw:{type:'none', run:'A', d:1500}, oven:{type:'none', run:'B', d:730},
   doors:'none', spA:'none', spB:'none', spH:600,
   bar:{L:6000, trim:20},
-  fn:{}, fnCorner:'loc', dish:'treo',   // công năng: chỉ lưu khoang người dùng đổi khác gợi ý
+  fn:{}, fnCorner:'loc', dish:'treo', stone:STONE_DEF, plinth:'ho',   // công năng: chỉ lưu khoang người dùng đổi khác gợi ý
 };
 const CORNER = {
   mu:'Ô góc 580×580 thông với khoang đầu cạnh A (và B) – cất đồ ít dùng, với tay vào. Rẻ nhất, không cần phụ kiện.',
@@ -441,13 +485,15 @@ let initView = 'iso', initSel = '', initTab = '';
   if (q.get('cn')) q.get('cn').split(',').forEach(p => { const [k, v] = p.split(':'); if (/^[AB]\d+$/.test(k) && v) state.fn[k] = v; });
   if (['loc','trong'].includes(q.get('cng'))) state.fnCorner = q.get('cng');
   if (['treo','none'].includes(q.get('bat'))) state.dish = q.get('bat');
+  if (STONES[q.get('da')]) state.stone = q.get('da');
   if (!q.get('kt')) state.dim.A = 2400;   // link cũ (trước khi có kt) luôn là cạnh A 2400
   if (q.get('kt')){ q.get('kt').split(',').forEach((v, i) => { if (DIM_KEYS[i] && v !== '') state.dim[DIM_KEYS[i]] = +v; }); clampDims(state.dim); }
   app(q.get('bep'), COOK, state.cook); app(q.get('chau'), SINK, state.sink);
   app(q.get('mrb'), {on:1}, state.dw); app(q.get('lo'), {on:1}, state.oven);
   if (q.get('cay')){ const [L, t] = q.get('cay').split(',').map(Number); if (L >= 2000) state.bar.L = L; if (t >= 0) state.bar.trim = t; }
-  if (q.get('gia')){ q.get('gia').split(',').forEach(p => { const [k, v] = p.split(':'); if (k in PRICE_DEF && +v >= 0){ PRICE[k] = +v; priceFromLink++; } }); }
+  if (q.get('gia')){ q.get('gia').split(',').forEach(p => { const [k, v] = p.split(':'); if (k in PRICE_DEF && +v >= 0){ PRICE[k] = +v; priceFromLink++; linkPriceKeys.add(k); } }); }
   if (DOORS[q.get('canh')]) state.doors = q.get('canh');
+  if (['ho','lui'].includes(q.get('lc'))) state.plinth = q.get('lc');
   if (SPLASH[q.get('opA')]) state.spA = q.get('opA');
   if (SPLASH[q.get('opB')]) state.spB = q.get('opB');
   if (+q.get('h') > 0) state.spH = +q.get('h');
@@ -461,7 +507,7 @@ function hashStr(){
   const gia = Object.keys(PRICE_DEF).filter(k => PRICE[k] !== PRICE_DEF[k]).map(k => `${k}:${PRICE[k]}`).join(',');
   return `#m=${s.mode}&L=${s.side}&kt=${DIM_KEYS.map(k => s.dim[k]).join(',')}&g=${s.reinf}&goc=${s.corner}` +
     `&bep=${it(s.cook)}&chau=${it(s.sink)}&mrb=${it(s.dw)}&lo=${it(s.oven)}` +
-    `&canh=${s.doors}&opA=${s.spA}&opB=${s.spB}&h=${s.spH}&cay=${s.bar.L},${s.bar.trim}&cng=${s.fnCorner}&bat=${s.dish}` +
+    `&canh=${s.doors}&opA=${s.spA}&opB=${s.spB}&h=${s.spH}&cay=${s.bar.L},${s.bar.trim}&cng=${s.fnCorner}&bat=${s.dish}&da=${s.stone}&lc=${s.plinth}` +
     (Object.keys(s.fn).length ? `&cn=${Object.entries(s.fn).map(([k, v]) => `${k}:${v}`).join(',')}` : '') + (gia ? `&gia=${gia}` : '');
 }
 const writeHash = () => history.replaceState(null, '', hashStr());
@@ -910,7 +956,7 @@ function buildStone(lay, apps){
   });
   const sg = new THREE.ExtrudeGeometry(sh, {depth:T_ST, bevelEnabled:false, curveSegments:10});
   sg.rotateX(Math.PI/2); sg.translate(0, H0, 0);   // (x,s) → (x, Y_TOP..H0, z=s)
-  const stone = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({color:0xe9e4d8, roughness:0.35, metalness:0.05, transparent:true, opacity:0.42, depthWrite:false, side:THREE.DoubleSide}));
+  const stone = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({color:STONES[state.stone].color, roughness:0.3, metalness:0.08, transparent:true, opacity:0.55, depthWrite:false, side:THREE.DoubleSide}));
   stone.renderOrder = 2; stone.raycast = () => {};
   gStone.add(stone);
   gStone.add(new THREE.LineSegments(new THREE.EdgesGeometry(sg, 20), new THREE.LineBasicMaterial({color:0x5b5348})));
@@ -1098,8 +1144,10 @@ function buildFinish(lay){
         }
       }
       const p0 = D + 21;
-      box(run, p0, R.len, 0, Y_LEG - 3, D + 2, D + 16, new THREE.MeshStandardMaterial({color:0xb9bfc5, metalness:0.8, roughness:0.35}), {title:'Len chân', spec:`${R.len - p0} × ${Y_LEG - 3}mm`, mat:'Nhôm/inox', loc:`Cạnh ${run}`});
-      Q.plinth += (R.len - p0) / 1000;
+      if (state.plinth === 'lui'){   // lùi sau chân đế → hốc để chân ~78mm tính từ mặt cánh
+        box(run, p0, R.len, 0, Y_LEG - 3, D - 60, D - 45, new THREE.MeshStandardMaterial({color:0xb9bfc5, metalness:0.8, roughness:0.35}), {title:'Len chân (lùi 78mm)', spec:`${R.len - p0} × ${Y_LEG - 3}mm`, mat:'Nhôm/inox', loc:`Cạnh ${run}, sau hàng chân đế`});
+        Q.plinth += (R.len - p0) / 1000;
+      }
       // vách hồi
       box(run, R.len, R.len + 18, 0, yDt, 0, D + 18, mk(), {title:'Vách hồi', spec:`${D + 18} × ${yDt} × 18mm`, mat:M.name, loc:`Đầu hồi cạnh ${run}`});
       Q.sideArea += (D + 18) / 1000 * yDt / 1000;
@@ -1291,6 +1339,34 @@ function buildFn(bays){
     label(`🍽️ Giá bát treo tường 80cm
 (nước nhỏ xuống chậu)`, P(sink.run, c, H0 + 900, 200), '#3d7a5c');
   }
+  // ===== các khu trên mặt đá: để đồ chờ rửa → rửa → SƠ CHẾ → nấu → bày món =====
+  Q.zones = [];
+  const sk = Q.apps.find(a => a.kind === 'sink'), ck = Q.apps.find(a => a.kind === 'cook');
+  if (sk && ck){
+    const yz = Y_TOP + T_ST + 2;
+    const flat = (run, s0, s1, color) => { if (s1 - s0 < 5) return; const a = P(run, s0, yz, 0), b = P(run, s1, yz + 3, SD);
+      add(new THREE.BoxGeometry(Math.abs(b.x-a.x), 3, Math.abs(b.z-a.z)), new THREE.MeshBasicMaterial({color, transparent:true, opacity:0.55, depthWrite:false}), a.clone().add(b).multiplyScalar(0.5)); };
+    const zone = (key, name, icon, color, parts, len, rec) => {
+      parts.forEach(([run, s0, s1]) => flat(run, s0, s1, color));
+      Q.zones.push({key, name, icon, len, rec, color});
+      const [run, s0, s1] = parts.reduce((m, q) => q[2] - q[1] > m[2] - m[1] ? q : m);
+      const l = makeLabel(`${icon} ${name}\n${len}mm${rec ? ' (nên ' + rec + ')' : ''}`, {h:36, color:hexCss(color), border:hexCss(color), pri:2.8});
+      l.position.copy(P(run, (s0 + s1) / 2, yz + 150, SD / 2)); gFn.add(l);
+    };
+    const near = a => a.c - a.W/2, far = a => a.c + a.W/2, endOf = run => RUN[run].end, base = run => run === 'A' ? 0 : SD;
+    zone('rua', 'Rửa', '🚰', 0x2f80d1, [[sk.run, near(sk), far(sk)]], sk.W);
+    zone('nau', 'Nấu', '🔥', 0xe0522f, [[ck.run, near(ck), far(ck)]], ck.W);
+    if (sk.run !== ck.run){
+      zone('soche', 'Khu sơ chế', '🔪', 0x2e9e4f, [[sk.run, base(sk.run), near(sk)], [ck.run, base(ck.run), near(ck)]], prepOf(sk, ck), '600–900');
+      zone('rao', 'Để đồ chờ rửa / để ráo', '🧺', 0x7cc4e8, [[sk.run, far(sk), endOf(sk.run)]], Math.round(endOf(sk.run) - far(sk)), '≥ 400');
+      zone('bay', 'Đặt nồi / bày món', '🍳', 0xf2b134, [[ck.run, far(ck), endOf(ck.run)]], Math.round(endOf(ck.run) - far(ck)), '≥ 300');
+    } else {
+      const [p0, q0] = sk.c < ck.c ? [sk, ck] : [ck, sk], other = sk.run === 'A' ? 'B' : 'A';
+      zone('soche', 'Khu sơ chế', '🔪', 0x2e9e4f, [[sk.run, far(p0), near(q0)]], prepOf(sk, ck), '600–900');
+      zone('phu', 'Mặt đá phụ (góc + cạnh kia)', '📦', 0xa0a8b0, [[sk.run, base(sk.run), near(p0)], [other, base(other), endOf(other)]], Math.round(near(p0) - SD + endOf(other) - SD));
+      zone(q0 === sk ? 'rao' : 'bay', q0 === sk ? 'Để ráo' : 'Đặt nồi / bày món', q0 === sk ? '🧺' : '🍳', q0 === sk ? 0x7cc4e8 : 0xf2b134, [[sk.run, far(q0), endOf(sk.run)]], Math.round(endOf(sk.run) - far(q0)), q0 === sk ? '≥ 400' : '≥ 300');
+    }
+  }
   // ô góc mù
   if (state.corner === 'mu'){
     const c0 = 40, c1 = D - 30, cm = (c0 + c1) / 2;
@@ -1328,16 +1404,57 @@ function renderFnPanel(bays){
   }
   if (state.cook.type === 'tu') notes.push('Bếp từ: kéo dây riêng 4–6mm² + aptomat 32A, ổ cắm đặt ở khoang cạnh bếp; chừa khe thoáng ≥ 20mm dưới thân bếp.');
   if (bays.some(b => FN[b.fn]?.rails)) notes.push('Các khoang ngăn kéo / kệ kéo đã thêm "Thanh bắt ray" vào bảng cắt (inox không có vách để bắt ray).');
+  zoneNotes(notes);
   if (bays.some(b => b.kind === 'cook')) notes.push('Dưới bếp từ chỉ để xoong nồi (kim loại, chịu nhiệt). Không để bát đĩa / gia vị / đồ nhựa: khoang này ấm lên do quạt tản nhiệt, và hơi ẩm từ bát vừa rửa bị quạt hút vào mạch bếp.');
   if (dishRack()) notes.push(`Bát đĩa: giá treo tường inox trên chậu – rửa xong úp luôn, nước nhỏ xuống chậu. ${state['sp' + Q.apps.find(a => a.kind === 'sink').run] === 'kinh' ? '⚠ Tường đang ốp kính cường lực: phải khoan lỗ bắt giá TRƯỚC khi tôi kính.' : 'Bắt vít nở vào tường (nếu ốp gạch thì khoan qua ron/gạch bằng mũi kính).'}`);
   if (bays.some(b => b.fn === 'bat_xoong' && b.kind !== 'cook')) notes.push('Đã chọn ngăn bát đĩa ở khoang thường – bát nên để ráo trước khi cất vào ngăn kéo.');
   $('fnNotes').innerHTML = notes.map(n => '• ' + n).join('<br>');
+}
+// Nguyên tắc thiết kế – tự kiểm tra mỗi lần dựng lại
+function rulesData(){
+  const z = k => (Q.zones || []).find(x => x.key === k), H0 = Y_TOP + T_ST, R = [];
+  const add = (ok, title, why, val) => R.push({ok, title, why, val});
+  add(Y_LEG >= 100, 'Cánh tủ cách sàn ≥ 100mm', 'Mở cánh không vấp chân; chổi, cây lau, robot hút bụi vào gầm không vướng.', `${Y_LEG}mm`);
+  add(true, 'Gầm tủ để hở, hoặc len chân lùi ≥ 50mm', 'Chừa chỗ mũi chân khi đứng sát mặt bếp, không đá vào cánh.', state.plinth === 'ho' ? `để hở ${Y_LEG}mm` : 'len chân lùi 78mm');
+  add(H0 >= 800 && H0 <= 900, 'Cao mặt đá 800–900mm', '≈ chiều cao người nấu ÷ 2 + 5–10cm: thấp quá mỏi lưng, cao quá mỏi vai.', `${H0}mm`);
+  if (z('soche')) add(z('soche').len >= 600, 'Khu sơ chế 600–900mm, giữa chậu và bếp', 'Rửa → sơ chế → nấu đi một chiều, không bê đồ vòng qua chậu.', `${z('soche').len}mm`);
+  if (z('rao')) add(z('rao').len >= 400, 'Cạnh chậu còn ≥ 400mm mặt đá', 'Để rổ đồ chờ rửa, để ráo.', `${z('rao').len}mm`);
+  if (z('bay')) add(z('bay').len >= 300, 'Cạnh bếp còn ≥ 300mm mặt đá', 'Đặt nồi; tay cầm nồi không thò ra lối đi.', `${z('bay').len}mm`);
+  add(OV_F >= 25, 'Đá đua trước ≥ 25mm', 'Che kín mép cánh 18mm, nước chảy xuống không thấm vào cánh.', `${OV_F}mm`);
+  if (Q.apps.length) add(Q.apps.every(a => a.f >= OV_F + 30), 'Lỗ khoét không đè xà, cách mép đá ≥ 60mm', 'Tránh nứt đá ở dải mỏng phía trước lỗ.', Q.apps.map(a => `${a.name.toLowerCase()} ${a.f}`).join(', '));
+  if (Q.bays.some(b => b.kind === 'cook')) add(Q.bays.filter(b => b.kind === 'cook').every(b => b.fn === 'xoong2' || b.fn === 'trong'), 'Dưới bếp từ chỉ để xoong nồi', 'Khoang ấm do quạt tản nhiệt; hơi ẩm bát ướt hại mạch bếp.', '');
+  return R;
+}
+function rulesHTML(R){
+  return R.map(r => `<div class="rk ${r.ok ? 'ok' : 'bad'}"><i>${r.ok ? '✓' : '✗'}</i> <b>${r.title}</b>${r.val ? ` <span class="v">– hiện ${r.val}</span>` : ''}<br><span class="why">${r.why}</span></div>`).join('');
+}
+function renderRules(){
+  const R = rulesData(), bad = R.filter(r => !r.ok).length;
+  $('rules').innerHTML = rulesHTML(R);
+  $('rulesBox').classList.toggle('bad', bad > 0);
+  $('rulesHead').textContent = `📐 Nguyên tắc thiết kế – ${bad ? `✗ ${bad} điều chưa đạt` : `✓ đạt ${R.length}/${R.length}`}`;
+  if (bad) $('rulesBox').open = true;
+}
+function zoneNotes(notes){
+  const z = k => Q.zones.find(x => x.key === k), sk = Q.apps.find(a => a.kind === 'sink'), ck = Q.apps.find(a => a.kind === 'cook');
+  if (!z('soche')) return;
+  if (sk.run !== ck.run){
+    // "Cạnh B bên PHẢI cạnh A": đứng nhìn vào tường A thì góc nằm bên phải
+    const cs = (sk.run === 'A') === (state.side === 'R') ? 'phải' : 'trái', os = cs === 'phải' ? 'trái' : 'phải';
+    notes.push(`🔪 Khu sơ chế ở bên ${cs.toUpperCase()} chậu (phía về góc, nằm giữa chậu và bếp): rửa xong đặt sang thớt, thái xong đưa thẳng vào nồi – không phải bê đồ vòng qua chậu. Bên ${os} chậu (${z('rao').len}mm) dùng để rổ đồ chờ rửa / để ráo.`);
+  } else notes.push('🔪 Chậu và bếp cùng cạnh: khu sơ chế là đoạn giữa 2 lỗ.');
+  const w = [];
+  if (z('soche').len < 600) w.push(`khu sơ chế chỉ ${z('soche').len}mm (nên 600–900 – chọn phương án dài hơn)`);
+  if (z('rao') && z('rao').len < 400) w.push(`chỗ để ráo chỉ ${z('rao').len}mm (nên ≥ 400)`);
+  if (z('bay') && z('bay').len < 300) w.push(`cạnh bếp chỉ ${z('bay').len}mm để đặt nồi (nên ≥ 300 để tay cầm nồi không thò ra ngoài)`);
+  if (w.length) notes.push('⚠ ' + w.join('; ') + '.');
 }
 function fnTableHTML(bays){
   let h = `<table><thead><tr><th>Khoang</th><th>Công năng</th><th class="n">Lọt lòng</th><th class="n">Phụ kiện</th></tr></thead><tbody>`;
   if (state.corner === 'mu') h += `<tr><td>Góc</td><td>${FN_CORNER[state.fnCorner]}</td><td class="n">${D - 70}×${D - 40}</td><td class="n"></td></tr>`;
   bays.forEach(b => { const F = b.fn && FN[b.fn];
     h += `<tr><td>${b.id}</td><td>${F ? `${F.icon} ${F.name}` : (b.kind === 'slot' ? 'Thiết bị âm tủ' : KIND_TXT[b.kind])}</td><td class="n">${b.clear}</td><td class="n">${F?.mods ? (b.mod ? `tủ ${b.mod}` : 'không vừa') : ''}</td></tr>`; });
+  (Q.zones || []).forEach(z => h += `<tr><td>Mặt đá</td><td>${z.icon} ${z.name}</td><td class="n">${z.len}</td><td class="n">${z.rec ? 'nên ' + z.rec : ''}</td></tr>`);
   if (dishRack()) h += `<tr><td>Tường</td><td>${DISH.treo} (80cm, 2 tầng)</td><td class="n"></td><td class="n"></td></tr>`;
   return h + `</tbody></table>`;
 }
@@ -1393,7 +1510,8 @@ function build(){
   w.style.display = warn.length ? 'block' : 'none'; w.innerHTML = warn.map(s => '⚠ ' + s).join('<br>');
   ITEM_KEYS.forEach(syncItem);
   $('dSD').textContent = SD; $('dFH').textContent = Y_TOP;
-  renderPresets();
+  renderStoneInfo();
+  renderPresets(); renderRules();
   $('sub').innerHTML = `Cạnh A ${LA} · Cạnh B ${LB} · Sâu khung ${D} → <b>sâu tổng ${SD}</b> khi lắp đá · Khung cao ${Y_TOP} (chân ${Y_LEG} + thân ${Y_TOP - Y_LEG}) · Đá ${T_ST} → cao hoàn thiện <b>${Y_TOP + T_ST}</b>` +
     (WMAX > 0 ? ` · Tường B chéo lệch ${WMAX}` : '') + (Q.stone.seams.length ? ` · Đá ${Q.stone.pieces.length} tấm (${Q.stone.seams.length} mối nối)` : '');
   $('oReinf').disabled = WMAX <= 0;
@@ -1501,7 +1619,7 @@ const bind = () => {
   $('oSide').value = state.side; $('oReinf').value = state.reinf; $('reinfDesc').textContent = REINF[state.reinf];
   $('oCorner').value = state.corner;
   ITEM_KEYS.forEach(k => { const P0 = 'o' + ITEM_ID[k]; $(P0).value = state[k].type; $(P0 + 'Run').value = state[k].run; $(P0 + 'D').value = state[k].d; });
-  $('oDoor').value = state.doors; $('oSpA').value = state.spA; $('oSpB').value = state.spB; $('oSpH').value = state.spH;
+  $('oDoor').value = state.doors; $('oPlinth').value = state.plinth; $('oSpA').value = state.spA; $('oSpB').value = state.spB; $('oSpH').value = state.spH;
   bindDims();
 };
 const DIM_IDS = {dLA:'A', dLB:'B', dD:'D', dW:'w', dWS:'ws', dH:'H', dLeg:'leg', dT:'t', dOvF:'ovF', dOvE:'ovE', dSlab:'slab'};
@@ -1510,13 +1628,28 @@ for (const [id, k] of Object.entries(DIM_IDS)) $(id).onchange = e => {
   state.dim[k] = e.target.value === '' ? DIM_DEF[k] : +e.target.value; clampDims(state.dim); bindDims();
   build(); goView(curView);
 };
+// chọn loại đá: đổi giá, khổ tấm & độ dày thường dùng
+$('oStone').innerHTML = [...new Set(Object.values(STONES).map(S => S.group))].map(g => `<optgroup label="${g}">` +
+  Object.entries(STONES).filter(([, S]) => S.group === g).map(([k, S]) => `<option value="${k}">${S.name}</option>`).join('') + '</optgroup>').join('');
+$('oStone').onchange = e => {
+  state.stone = e.target.value; const S = STONES[state.stone];
+  Object.assign(state.dim, {slab:S.slab, t:S.t}); clampDims(state.dim); bindDims(); build();
+};
+function renderStoneInfo(){
+  const k = state.stone, S = STONES[k], md = PRICE['da_' + k], gc = PRICE['gc_' + k];
+  $('oStone').value = k;
+  $('stoneInfo').innerHTML = `<b>${vnd(md)}/md</b> tiền đá (khổ 600) + ${gc}% ${S.fab <= 10 ? 'lắp đặt' : 'gia công & lắp'} · khổ tấm tới ${S.slab} · thường dày ${S.t}mm<br>${S.note}<br>` +
+    `<span class="small">Nguồn: <a href="${S.src}" target="_blank" rel="noopener">${new URL(S.src).hostname}</a> · ${S.crawled ? 'lấy tự động ' + S.crawled : STONE_DATE}</span>`;
+}
 $('dReset').onclick = () => { state.dim = {...DIM_DEF}; bindDims(); build(); goView(curView); };
 // Phương án kích thước nhanh (kết quả thử nghiệm: dồn chiều dài vào cạnh A trước)
 const PRESETS = [
   {id:'S1', A:2000, B:2000, tag:'tối thiểu'},
-  {id:'S2', A:2200, B:2000, tag:'đạt chuẩn'},
-  {id:'S3', A:2400, B:2000, tag:'đề xuất ⭐'},
   {id:'S4', A:2400, B:2200, tag:'rộng'},
+  {id:'S2', A:2200, B:2000, tag:'dài A'},
+  {id:'S2b', A:2000, B:2200, tag:'dài B'},
+  {id:'S3', A:2400, B:2000, tag:'dài A ⭐'},
+  {id:'S3b', A:2000, B:2400, tag:'dài B'},
 ];
 // Khoang đầu hồi cần giữ: cạnh A → thùng gạo tủ 400 (lọt lòng 364), cạnh khác → kệ tủ 250 (214); + 15mm dung sai hàn
 const endNeed = run => (run === 'A' ? 364 : 214) + 15;
@@ -1580,6 +1713,7 @@ ITEM_KEYS.forEach(k => {
 $('oSide').onchange = e => { state.side = e.target.value; camera.position.x *= -1; controls.target.x *= -1; build(); };
 $('oReinf').onchange = e => { state.reinf = e.target.value; $('reinfDesc').textContent = REINF[state.reinf]; build(); };
 $('oCorner').onchange = e => { state.corner = e.target.value; build(); };
+$('oPlinth').onchange = e => { state.plinth = e.target.value; build(); };
 $('oDoor').onchange = e => { state.doors = e.target.value; build(); };
 $('oSpA').onchange = e => { state.spA = e.target.value; build(); };
 $('oSpB').onchange = e => { state.spB = e.target.value; build(); };
@@ -1770,6 +1904,7 @@ function plansHTML(plans){
 function stoneHTML(){
   const ST = Q.stone;
   let h = `<table><tbody>
+    <tr><td>Loại đá</td><td class="n"><b>${STONES[state.stone].name}</b></td></tr>
     <tr><td>Phủ bì cạnh A</td><td class="n">${LA+OV_E} × ${SD}</td></tr>
     <tr><td>Phủ bì cạnh B</td><td class="n">${ZW} (đầu hồi rộng ${Math.round(SD - xw(ZW))})</td></tr>
     <tr><td>Diện tích / quy đổi md (sâu ${SD})</td><td class="n">${Q.stoneArea.toFixed(2)} m² ≈ ${(Q.stoneArea/(SD/1000)).toFixed(2)} md</td></tr>
@@ -1794,7 +1929,7 @@ function extrasHTML(){
     h += `<div class="lbl">Cánh & mặt ngăn kéo – ${DOORS[state.doors].name} (dày 18)</div><table><tbody>`;
     grp(Q.doorLeaves).forEach(([k,n]) => h += `<tr><td>Cánh ${k}</td><td class="n">${n} cánh</td></tr>`);
     grp(Q.drawerFronts).forEach(([k,n]) => h += `<tr><td>Mặt ngăn kéo / kệ kéo ${k}</td><td class="n">${n} tấm</td></tr>`);
-    h += `<tr><td>Vách hồi ${D + 18} × ${Y_TOP - 3}</td><td class="n">2 tấm</td></tr><tr><td>Len chân cao ${Y_LEG - 3}</td><td class="n">${Q.plinth.toFixed(2)} md</td></tr></tbody></table>`;
+    h += `<tr><td>Vách hồi ${D + 18} × ${Y_TOP - 3}</td><td class="n">2 tấm</td></tr>${Q.plinth ? `<tr><td>Len chân cao ${Y_LEG - 3} (lùi 78mm)</td><td class="n">${Q.plinth.toFixed(2)} md</td></tr>` : `<tr><td>Gầm tủ</td><td class="n">để hở ${Y_LEG}mm</td></tr>`}</tbody></table>`;
   }
   return h;
 }
@@ -1846,8 +1981,9 @@ function costData(){
   row(s1, 'Công gia công khung (cắt, hàn TIG, mài, đánh bóng)', +kg.toFixed(1), 'kg thành phẩm', 'labor_kg');
   row(s1, 'Vận chuyển + lắp đặt khung', 1, 'gói', 'install');
   const s2 = sec(`2. Mặt đá ${T_ST}mm`);
-  row(s2, `Đá mặt bếp (${Q.stoneArea.toFixed(2)} m², quy đổi sâu ${SD})`, +mdStone.toFixed(2), 'md', 'stone');
-  row(s2, 'Gia công cạnh, mối ghép góc L, vận chuyển + lắp đá', PRICE.stone_fab, '% tiền đá', 'stone_fab', mdStone * PRICE.stone * PRICE.stone_fab / 100);
+  const SK = state.stone, ST0 = STONES[SK], kDa = 'da_' + SK, kGc = 'gc_' + SK;
+  row(s2, `${ST0.name} (${Q.stoneArea.toFixed(2)} m², quy đổi sâu ${SD})`, +mdStone.toFixed(2), 'md', kDa);
+  row(s2, ST0.fab <= 10 ? 'Lắp đặt, vận chuyển (giá đá đã gồm gia công)' : 'Gia công cạnh, mối ghép góc L, vận chuyển + lắp đá', PRICE[kGc], '% tiền đá', kGc, mdStone * PRICE[kDa] * PRICE[kGc] / 100);
   if (Q.stone.seams.length) row(s2, 'Mối nối đá thẳng (dán keo màu, mài phẳng)', Q.stone.seams.length, 'mối', 'seam');
   Q.apps.forEach(a => row(s2, `Khoét lỗ ${a.name.toLowerCase()} ${a.W}×${a.D}`, 1, 'lỗ', a.kind === 'cook' ? 'hole_cook' : a.key === 'am' ? 'hole_am' : 'hole_ban'));
   if (Q.taps.length) row(s2, `Khoan lỗ vòi (${Q.taps.map(t => 'Ø' + t.dia).join(', ')})`, Q.taps.length, 'lỗ', 'hole_tap');
@@ -1867,7 +2003,7 @@ function costData(){
       row(s3, `Cánh, mặt ngăn kéo + vách hồi – ${DOORS[state.doors].name}`, +area.toFixed(2), 'm²', k);
       if (Q.doorLeaves.length) row(s3, 'Bản lề giảm chấn (2 cái/cánh)', Q.doorLeaves.length * 2, 'cái', 'hinge');
       row(s3, 'Tay nắm', Q.doorLeaves.length + Q.drawerFronts.length, 'cái', 'handle');
-      row(s3, 'Len chân nhôm/inox', +Q.plinth.toFixed(2), 'md', 'plinth');
+      if (Q.plinth) row(s3, 'Len chân nhôm/inox (lùi 78mm)', +Q.plinth.toFixed(2), 'md', 'plinth');
     }
     if (state.corner === 'lienhoan') row(s3, 'Kệ góc liên hoàn (magic corner)', 1, 'bộ', 'corner_magic');
     for (const [w, sp] of Object.entries(Q.splash)) row(s3, `Ốp tường ${w}: ${SPLASH[sp.type]}`, +sp.area.toFixed(2), 'm²', 'sp_' + sp.type);
@@ -1893,7 +2029,7 @@ function buildCost(){
   h += `<div class="row"><button id="priceReset">Khôi phục giá mặc định</button></div>`;
   if (PRICE_SRC.length) h += `<details class="cut"><summary>Nguồn giá tham khảo</summary>${PRICE_SRC.map(s => `<div class="bar">${s}</div>`).join('')}</details>`;
   h += `<div class="small">• Đối chiếu: khung inox 304 trọn gói ngoài thị trường 2,5–4,5 tr/md × ${mdFrame.toFixed(2)} md tủ (${LA/1000} + ${LB/1000} − ${D/1000} góc) ≈ ${(2.5*mdFrame).toFixed(1)}–${(4.5*mdFrame).toFixed(1)} triệu.<br>
-    • Đá: mặc định granite Kim Sa trung; dùng quartz thì sửa đơn giá md (2–6 triệu).<br>
+    • Đá: chọn loại ở mục "Chiều cao & mặt đá" – giá tham khảo lấy từ trang bán (${STONE_DATE}).<br>
     • Số cây inox đã tính bỏ ${state.bar.trim}mm mỗi đầu cây, mạch cắt 3mm, thanh cắt vát cộng ${ANGLE_ALLOW}mm.<br>
     ${Q.slots.length ? '• Chưa gồm giá máy rửa bát / lò nướng.<br>' : ''}
     ${state.corner === 'mu' && state.fnCorner === 'loc' ? '• Chưa gồm giá máy lọc nước RO.<br>' : ''}
@@ -1968,7 +2104,7 @@ function printReport(){
     `Cạnh A <b>${LA}</b> · Cạnh B <b>${LB}</b> · Sâu khung <b>${D}</b> → sâu tổng có đá <b>${SD}</b>`,
     `Chân ${Y_LEG} · Khung inox cao <b>${Y_TOP}</b> · Đá ${T_ST} → cao hoàn thiện <b>${Y_TOP + T_ST}</b> · Đá đua trước ${OV_F}, đầu hồi ${OV_E}`,
     `Hướng: cạnh B bên ${state.side === 'R' ? 'phải' : 'trái'} cạnh A` + (WMAX > 0 ? ` · Tường B chéo lệch ${WMAX} (từ ${ZS}) · Gia cố: ${$('oReinf').selectedOptions[0].text}` : ''),
-    `Góc chữ L: ${$('oCorner').selectedOptions[0].text}`,
+    `Góc chữ L: ${$('oCorner').selectedOptions[0].text} · Mặt đá: <b>${STONES[state.stone].name}</b>`,
   ];
   const warns = $('warn').innerHTML;
   const costRows = C.secs.map(s => `<tr><td>${s.t}</td><td class="n">${vnd(s.sub)}</td></tr>`).join('') +
@@ -1983,6 +2119,7 @@ function printReport(){
     <h1>KHUNG TỦ BẾP DƯỚI CHỮ L – INOX 304 HỘP 0.8mm</h1>
     <div>${opt.join('<br>')}</div>
     ${warns ? `<div class="warn">${warns}</div>` : ''}
+    <h2>Nguyên tắc thiết kế (kiểm tra trước khi làm)</h2>${rulesHTML(rulesData())}
     <div class="imgs"><img src="${iso}"><img src="${top}"></div>
     <h2>Công năng từng khoang</h2><img src="${fnImg}">
     <h2>Bảng cắt phôi</h2>${cutListHTML()}
@@ -2000,6 +2137,17 @@ $('printBtn').onclick = printReport;
 
 /* ======================= KHỞI ĐỘNG ======================= */
 build();
+// giá đá lấy tự động (tools/cap-nhat-gia-da.mjs) – chỉ thay các giá người dùng chưa tự sửa
+fetch('gia-da.json', {cache:'no-cache'}).then(r => r.ok ? r.json() : null).then(j => {
+  if (!j?.items) return;
+  STONE_DATE = 'lấy tự động ' + j.updated;
+  for (const [k, it] of Object.entries(j.items)){
+    const S = STONES[k], key = 'da_' + k; if (!S || !(it.md > 0)) continue;
+    if (PRICE[key] === PRICE_DEF[key] && !linkPriceKeys.has(key)) PRICE[key] = it.md;
+    PRICE_DEF[key] = S.md = it.md; S.crawled = it.at;
+  }
+  renderStoneInfo(); buildCost(); writeHash();
+}).catch(() => {});
 setMode(state.mode);
 setTab('cut');
 if (innerWidth <= 1100 && innerWidth > 820) { $('right').classList.add('min'); $('cutMin').textContent = 'Mở rộng'; }
