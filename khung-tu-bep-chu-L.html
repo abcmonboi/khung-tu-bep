@@ -421,6 +421,10 @@ setTimeout(() => { const l = document.getElementById('loading');
       <span class="dh">Máy hút mùi</span><span class="dh"></span>
       <select id="oHood" style="grid-column:1/3"><option value="shb6118b">Sunhouse SHB6118B (âm tủ, 2 motor)</option><option value="kinh70">Hút mùi kính cong / ống khói 70cm (gắn tường)</option><option value="none">Không lắp máy hút mùi</option></select>
     </div>
+    <div class="dimg" id="tmRow" style="margin-top:6px">
+      <span>Cách treo máy (không tủ trên)</span><span></span>
+      <select id="oTm" style="grid-column:1/3"><option value="lung">Vít lưng máy vào tường + nêm bù tường chéo</option><option value="eke">2 eke chữ L có gân</option><option value="gia">Giá treo inox hàn</option><option value="hop">Hộp ốp kín tới trần</option></select>
+    </div>
     <div id="hbRow">
       <div class="dimg" style="margin-top:6px">
         <span>Vật liệu hộp ốp</span><span></span>
@@ -613,7 +617,15 @@ const HOOD_BOX = {
   go:  {name:'Ván chống ẩm phủ laminate / acrylic (đồng bộ cánh)', price:'hb_go', note:'Đẹp đồng bộ với cánh tủ; dán chỉ kín mép, tránh hơi nóng hắt trực tiếp vào mép ván.'},
   tc:  {name:'Khung xương + thạch cao chịu ẩm (sơn)', price:'hb_tc', note:'Rẻ nhất, nhưng máy phải bắt vào khung thép riêng (thạch cao không chịu vít); dễ ố dầu mỡ.'},
 };
-const HB_IN = 700, HB_DEPTH = 500;   // lòng hộp rộng 700 (máy 695), sâu theo mặt tủ 500 (máy 470)   // chừa phía trên để rút / thay lõi
+const HB_IN = 710, HB_DEPTH = 500;   // lòng 710: web Sunhouse ghi máy rộng 700 – đo máy thật trước khi đóng
+// Cách treo máy hút mùi âm tủ khi không có tủ trên
+const HOOD_MOUNT = {
+  lung:{name:'Vít lưng máy vào tường + nêm bù tường chéo', price:'tm_lung', note:'Gọn, rẻ nhất. Nêm làm mặt phẳng song song mặt tủ → máy thẳng hàng bếp. Cần lưng máy có lỗ vít (kiểm tra máy thật).'},
+  eke: {name:'2 eke chữ L (inox / sắt mạ dày ≥ 3mm) có gân', price:'tm_eke', note:'Máy treo dưới cạnh ngang eke, bắt 4 lỗ vít mặt trên máy. Bù tường chéo bằng 2 eke dài khác nhau.'},
+  gia: {name:'Giá treo inox hàn (2 tay đỡ + thanh chéo)', price:'tm_gia', note:'Chắc nhất, không rung; thợ inox hàn cùng lúc làm khung tủ.'},
+  hop: {name:'Hộp ốp kín tới trần', price:null, note:'Che kín máy, dây, ống; tốn hơn và làm lâu hơn.'},
+};
+const WEDGE_MIN = 10;   // nêm mỏng nhất ở đầu sát tường   // lòng hộp rộng 700 (máy 695), sâu theo mặt tủ 500 (máy 470)   // chừa phía trên để rút / thay lõi
 const SPLASH = { kinh:'Kính cường lực 8mm sơn màu', gach:'Gạch ốp 300×600', gachthe75:'Gạch thẻ 75×150', gachthe300:'Gạch thẻ 75×300', decal:'Decal dán chống dầu mỡ' };
 const TILE = { gach:[600, 300], gachthe75:[150, 75], gachthe300:[300, 75] };   // viên gạch: ngang × cao (mm)
 
@@ -653,7 +665,7 @@ const PRICE_DEF = {
   hinge: 45000, handle: 50000, plinth: 180000,
   sp_kinh: 950000, sp_gach: 330000, sp_gachthe75: 450000, sp_gachthe300: 420000, sp_decal: 35000,
   seam: 200000, corner_magic: 4500000, hole_tap: 100000,
-  acc_gao: 2000000, acc_dao: 1800000, acc_giavi: 1800000, acc_bat: 2500000, acc_xoong: 2200000, acc_khay: 400000, acc_rac: 700000, acc_giabat: 1000000, reinf_plate: 90000, hb_inox: 2200000, hb_go: 1500000, hb_tc: 1000000,
+  acc_gao: 2000000, acc_dao: 1800000, acc_giavi: 1800000, acc_bat: 2500000, acc_xoong: 2200000, acc_khay: 400000, acc_rac: 700000, acc_giabat: 1000000, reinf_plate: 90000, hb_inox: 2200000, tm_lung: 150000, tm_eke: 300000, tm_gia: 600000, hb_go: 1500000, hb_tc: 1000000,
   base_inox: 700000, base_alu: 350000,
 };
 // mỗi loại đá 2 đơn giá: da_<key> (đ/md) và gc_<key> (% gia công + lắp)
@@ -671,6 +683,7 @@ const PRICE_SRC = [
   'Gạch ốp 30×60 115–250k/m² + công ốp 100–200k/m² (hobivietnam.vn, kth-electric.com 2026); gạch thẻ 75×150 / 75×300 ~200–350k/m² + công ốp 150–250k/m² (viên nhỏ, công cao hơn): ƯỚC TÍNH',
   'Decal/giấy bạc chống dầu mỡ 19–55k/m², cuộn 0,6×3m ~35–85k (tecki.vn, thitruongsi.com 2026)',
   'Vận chuyển/lắp đặt, vật tư phụ, len chân: ƯỚC TÍNH',
+  'Treo máy hút mùi: nêm gỗ nhựa WPC / PVC + bulông nở inox ~100–200k; 2 eke inox có gân + nở ~250–350k; giá treo inox hàn ~0,5–0,7 tr: ƯỚC TÍNH',
   'Hộp ốp cho hút mùi âm tủ (không có tủ trên), rộng ~736, cao tới trần: khung inox + tấm ~2–2,5 tr; ván chống ẩm phủ laminate ~1,2–1,8 tr; thạch cao chịu ẩm ~0,8–1,2 tr (gồm công): ƯỚC TÍNH',
   'Tấm inox 304 dày 3mm (23,8 kg/m²) cắt laser theo dưỡng + gân: ~80–100k/kg gồm cắt: ƯỚC TÍNH',
   'Tấm đáy khoang: inox 304 1.0mm ~7,9 kg/m² × 70–80k/kg + cắt ≈ 650–750k/m²; nhôm Alu 3mm ~250–400k/m² (cắt sẵn): ƯỚC TÍNH',
@@ -692,7 +705,7 @@ const state = {
   dw:{type:'none', run:'A', d:1500}, oven:{type:'none', run:'B', d:730},
   doors:'none', spA:'none', spB:'none', spH:600,
   bar:{L:6000, trim:20},
-  fn:{}, fnCorner:'trong', dish:'treo', stone:STONE_DEF, plinth:'ho', doorCfg:{}, done:[], base:{mode:'none', mat:'inox'}, hood:'shb6118b', hb:{mat:'inox', ceil:2700}, ro:{model:'karofi_u95pro', loc:'chau', W:300, Dp:250, H:450},   // công năng: chỉ lưu khoang người dùng đổi khác gợi ý
+  fn:{}, fnCorner:'trong', dish:'treo', stone:STONE_DEF, plinth:'ho', doorCfg:{}, done:[], base:{mode:'none', mat:'inox'}, hood:'shb6118b', hb:{mat:'inox', ceil:2700}, hoodMount:'lung', ro:{model:'karofi_u95pro', loc:'chau', W:300, Dp:250, H:450},   // công năng: chỉ lưu khoang người dùng đổi khác gợi ý
 };
 const CORNER = {
   mu:'Ô góc 580×580 thông với khoang đầu cạnh A (và B) – cất đồ ít dùng, với tay vào. Rẻ nhất, không cần phụ kiện.',
@@ -729,6 +742,7 @@ let initView = 'iso', initSel = '', initTab = '';
   if (['ho','lui'].includes(q.get('lc'))) state.plinth = q.get('lc');
   if (q.get('ro')){ const [m, l, w, dp, h] = q.get('ro').split(','); if (RO_MODELS[m]) state.ro.model = m; if (['goc','chau'].includes(l)) state.ro.loc = l; if (+w) Object.assign(state.ro, {W:+w, Dp:+dp, H:+h}); }
   if (HOODS[q.get('hm')]) state.hood = q.get('hm');
+  if (HOOD_MOUNT[q.get('tm')]) state.hoodMount = q.get('tm');
   if (q.get('hb')){ const [m, c] = q.get('hb').split(','); if (['inox','go','tc'].includes(m)) state.hb.mat = m; if (+c >= 2200 && +c <= 4000) state.hb.ceil = +c; }
   if (q.get('day')){ const [m, mt] = q.get('day').split(','); if (['am','noi','none'].includes(m)) state.base.mode = m; if (['inox','alu'].includes(mt)) state.base.mat = mt; }
   if (q.get('xong')) state.done = q.get('xong').split(',').filter(Boolean);
@@ -747,7 +761,7 @@ function hashStr(){
   return `#m=${s.mode}&L=${s.side}&kt=${DIM_KEYS.map(k => s.dim[k]).join(',')}&g=${s.reinf}&goc=${s.corner}` +
     `&bep=${it(s.cook)}&chau=${it(s.sink)}&mrb=${it(s.dw)}&lo=${it(s.oven)}` +
     `&canh=${s.doors}&opA=${s.spA}&opB=${s.spB}&h=${s.spH}&cay=${s.bar.L},${s.bar.trim}&cng=${s.fnCorner}&bat=${s.dish}&da=${s.stone}` + (s.cook.model ? `&tb=${encodeURIComponent(s.cook.model)}` : '') + (s.sink.model ? `&tc=${encodeURIComponent(s.sink.model)}` : '') +
-    (s.cook.type === 'custom' ? `&kb=${s.cook.cw},${s.cook.cd},${s.cook.fuel}` : '') + (s.sink.type === 'custom' ? `&kc=${s.sink.cw},${s.sink.cd},${s.sink.cr},${s.sink.mount}` : '') + `&lc=${s.plinth}&day=${s.base.mode},${s.base.mat}&hm=${s.hood}&hb=${s.hb.mat},${s.hb.ceil}&ro=${s.ro.model},${s.ro.loc},${s.ro.W},${s.ro.Dp},${s.ro.H}` + (s.done.length ? `&xong=${s.done.join(',')}` : '') + (Object.keys(s.doorCfg).length ? `&cc=${Object.entries(s.doorCfg).map(([k, v]) => `${k}:${v}`).join(',')}` : '') +
+    (s.cook.type === 'custom' ? `&kb=${s.cook.cw},${s.cook.cd},${s.cook.fuel}` : '') + (s.sink.type === 'custom' ? `&kc=${s.sink.cw},${s.sink.cd},${s.sink.cr},${s.sink.mount}` : '') + `&lc=${s.plinth}&day=${s.base.mode},${s.base.mat}&hm=${s.hood}&hb=${s.hb.mat},${s.hb.ceil}&tm=${s.hoodMount}&ro=${s.ro.model},${s.ro.loc},${s.ro.W},${s.ro.Dp},${s.ro.H}` + (s.done.length ? `&xong=${s.done.join(',')}` : '') + (Object.keys(s.doorCfg).length ? `&cc=${Object.entries(s.doorCfg).map(([k, v]) => `${k}:${v}`).join(',')}` : '') +
     (Object.keys(s.fn).length ? `&cn=${Object.entries(s.fn).map(([k, v]) => `${k}:${v}`).join(',')}` : '') + (gia ? `&gia=${gia}` : '');
 }
 const writeHash = () => history.replaceState(null, '', hashStr());
@@ -1725,7 +1739,20 @@ function buildFn(bays){
 }
 // Hướng dẫn thi công hộp ốp cho máy hút mùi âm tủ (không có tủ trên)
 function hoodSteps(h){
-  const B = h.box, duct = Q.mep.find(m => m.key === 'ong_hut'), sock = Q.mep.find(m => m.key === 'dien_hut');
+  const B = h.box, duct = Q.mep.find(m => m.key === 'ong_hut'), sock = Q.mep.find(m => m.key === 'dien_hut'), M = h.hang;
+  const common = `<li><b>Ốp tường sau bếp trước</b> (gạch / kính) lên quá đáy máy – đáy máy cao ${h.y} từ sàn (= ${h.gap} trên mặt đá).</li>
+    <li><b>Khoan lỗ thoát khí Ø${(HOODS[state.hood].duct ?? 150) + 10}</b> tâm trùng tâm bếp, cao ~${duct?.y} (ngay trên nóc máy); van một chiều + chụp chắn mưa phía ngoài. Không khoan được tường → chạy chế độ khử bằng than hoạt tính.</li>
+    <li><b>Ổ cắm</b> cao ~${sock?.y}, lệch ${sock ? Math.abs(sock.s - h.s) : 200}mm khỏi tâm máy.</li>`;
+  const tail = `<li><b>Nối ống Ø${HOODS[state.hood].duct}</b> nhôm/inox cứng, ngắn (≤ 2–3m), ít co, dốc ra ngoài, trám silicone; chạy thử 3 tốc độ, kiểm tra máy không rung.</li>`;
+  if (M?.mount === 'lung') return `<br><b>Thi công – ${HOOD_MOUNT.lung.name}:</b><ol class="steps">${common}
+    <li><b>Kiểm tra lưng máy có lỗ vít</b>. Không có → chuyển sang eke chữ L (vẫn dùng 4 lỗ trên nóc máy).</li>
+    <li><b>Làm nêm</b> bằng gỗ nhựa WPC / PVC foam / inox hộp (không dùng MDF thường – ngấm dầu, phồng): dài ${h.w}, cao ${h.h}, <b>dày ${M.tL}mm ở đầu ${M.tL < M.tR ? 'gần góc' : 'xa góc'} → ${M.tR}mm ở đầu kia</b>. Đo tường thật bằng thước + nivo, mặt ngoài nêm phải song song mép đá (đo từ mép đá tới mặt nêm bằng nhau 2 đầu).</li>
+    <li><b>Vít</b>: bulông / vít inox xuyên lưng máy + nêm vào tắc kê M6–M8 trong tường, dài ~${M.screws[0]}mm và ~${M.screws[1]}mm. Tường gạch lỗ → nở sắt hoặc keo cấy.</li>
+    ${tail}</ol>`;
+  if (M) return `<br><b>Thi công – ${HOOD_MOUNT[M.mount].name}:</b><ol class="steps">${common}
+    <li><b>${M.mount === 'gia' ? 'Hàn giá' : 'Chọn 2 eke'}</b>: cạnh ngang dài <b>${M.arms[0]} và ${M.arms[1]}mm</b> (khác nhau do tường chéo), dày ≥ 3mm, ${M.mount === 'gia' ? 'thêm thanh chéo 45° + thanh ngang trước, bản mã 3mm bắt tường' : 'loại có gân để không võng / rung'}. Bắt tường bằng nở M8 (2 vít / eke), cân nivo.</li>
+    <li><b>Treo máy</b>: vít đi qua cạnh ngang xuống 4 lỗ trên nóc máy; mặt trước máy song song mép đá.</li>
+    ${tail}</ol>`;
   return `<br><b>Thi công hộp ốp (máy âm tủ, không có tủ trên) – ${HOOD_BOX[state.hb.mat].name}:</b><ol class="steps">
     <li><b>Ốp tường sau bếp trước</b> (gạch / kính) lên tới đáy hộp – cao ${h.y} từ sàn (= ${h.gap} trên mặt đá).</li>
     <li><b>Khoan lỗ thoát khí Ø${(HOODS[state.hood].duct ?? 150) + 10}</b> tâm trùng tâm bếp, cao ~${duct?.y} từ sàn (nằm trong hộp, ngay trên thân máy); lắp van một chiều + chụp chắn mưa phía ngoài.</li>
@@ -1774,7 +1801,7 @@ function renderFnPanel(bays){
   $('fnNotes').innerHTML = notes.map(n => '• ' + n).join('<br>');
 }
 // ---------- điện nước & hút mùi: vị trí đầu chờ gợi ý (đo từ góc tường, cao từ sàn) ----------
-const hoodGap = () => cookIsGas() ? 750 : 700;   // đáy hút mùi → mặt đá
+const hoodGap = () => cookIsGas() ? 700 : 650;   // đáy hút mùi → mặt đá (khuyến nghị 65–70cm)
 const wallD = (run, s) => run === 'A' ? 0 : xw(s);
 // Kiểm tra máy lọc vừa chỗ đặt: thân + bình áp xếp cạnh nhau hoặc trước–sau, chừa 100 phía trên để thay lõi
 function roSpec(){ const M = RO_MODELS[state.ro.model]; if (!M || state.ro.model === 'none') return null;
@@ -1894,7 +1921,33 @@ function buildMep(mep){
   const h = mep.hood; if (!h) return;
   const d0 = wallD(h.run, h.s) + 2, body = (s0, s1, y0, y1, dd0, dd1, m) => { const a = P(h.run, s0, y0, dd0), b = P(h.run, s1, y1, dd1);
     const me = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(b.x-a.x), Math.abs(b.y-a.y), Math.abs(b.z-a.z)), m); me.position.copy(a).add(b).multiplyScalar(0.5); me.raycast = () => {}; gHood.add(me); };
-  if (h.amtu){
+  h.mount = h.amtu ? state.hoodMount : null;
+  if (h.amtu && h.mount !== 'hop'){
+    // máy treo hở: mặt sau máy song song mặt tủ, cách điểm tường gần nhất WEDGE_MIN
+    const sL = h.s - h.w/2, sR = h.s + h.w/2, wL = wallD(h.run, sL), wR = wallD(h.run, sR);
+    const dBack = Math.max(wL, wR) + WEDGE_MIN, dF = dBack + h.d, tL = Math.round(dBack - wL), tR = Math.round(dBack - wR);
+    body(sL, sR, h.y, h.y + h.h, dBack, dF, mat(0x2a2d31, 0.95));                                      // máy
+    const steel = mat(0xc9cfd5), M = {mount:h.mount, tL, tR};
+    if (h.mount === 'lung'){
+      // nêm hình thang: 1 mặt theo tường chéo, 1 mặt phẳng song song mặt tủ
+      const pts = [P(h.run, sL, 0, wL), P(h.run, sR, 0, wR), P(h.run, sR, 0, dBack), P(h.run, sL, 0, dBack)].map(v => [v.x, v.z]);
+      const sh = new THREE.Shape(); sh.moveTo(...pts[0]); pts.slice(1).forEach(q => sh.lineTo(...q)); sh.closePath();
+      const g = new THREE.ExtrudeGeometry(sh, {depth:h.h, bevelEnabled:false}); g.rotateX(Math.PI / 2); g.translate(0, h.y + h.h, 0);
+      const me = new THREE.Mesh(g, mat(0xd7c4a3)); me.raycast = () => {}; gHood.add(me);
+      M.screws = [tL, tR].map(t => Math.ceil((t + 60) / 10) * 10);   // vít dài = nêm + ~60 (lưng máy + tắc kê vào tường)
+    } else {
+      // 2 eke / tay đỡ cách mép máy 60, cạnh ngang trên nóc máy tới gần mặt trước
+      const arms = [sL + 60, sR - 60].map(sa => { const wa = wallD(h.run, sa), L = Math.round(dF - 30 - wa);
+        body(sa - 15, sa + 15, h.y + h.h, h.y + h.h + 40, wa, dF - 30, steel);                          // cạnh ngang
+        body(sa - 15, sa + 15, h.y + h.h, h.y + h.h + 220, wa, wa + 4, steel);                          // cạnh đứng áp tường
+        if (h.mount === 'gia'){ const a = P(h.run, sa, h.y + h.h + 220, wa + 4), b = P(h.run, sa, h.y + h.h + 40, wa + 4 + 180), dv = b.clone().sub(a);
+          const br = new THREE.Mesh(new THREE.BoxGeometry(20, dv.length(), 20), steel); br.position.copy(a).add(b).multiplyScalar(0.5); br.quaternion.setFromUnitVectors(V(0,1,0), dv.normalize()); br.raycast = () => {}; gHood.add(br); }
+        return L; });
+      if (h.mount === 'gia') body(sL + 45, sR - 45, h.y + h.h, h.y + h.h + 20, dF - 50, dF - 30, steel);  // thanh ngang trước
+      M.arms = arms;
+    }
+    h.box = null; h.hang = M;
+  } else if (h.amtu){
     // hút mùi âm tủ: thân máy nằm lọt trong hộp ốp (không có tủ trên nên làm hộp riêng)
     // mặt trước hộp song song mặt tủ; lưng tựa điểm tường gần nhất; 2 vách bên cắt theo tường (tường B chéo)
     const bw = HB_IN + 2 * BOX_T, top = state.hb.ceil, sL = h.s - bw/2, sR = h.s + bw/2;
@@ -1910,7 +1963,7 @@ function buildMep(mep){
     body(h.s - h.w/2, h.s + h.w/2, h.y, h.y + h.h, d0, d0 + h.d, mat(0xb0b7bf, 0.85));             // thân hút mùi
     body(h.s - 140, h.s + 140, h.y + h.h, h.y + 950, d0, d0 + 260, mat(0xc5cbd2, 0.45));          // ống che
   }
-  const lb = makeLabel(`🌀 ${h.name.split(' (')[0]} – rộng ${h.w}\nđáy cách mặt đá ${h.gap} (cao ${h.y} từ sàn)${h.amtu ? `\nhộp ốp ${h.box.w} × sâu ${h.box.d}` : ''}`, {h:32, color:'#455a64', border:'#455a64', pri:2.5});
+  const lb = makeLabel(`🌀 ${h.name.split(' (')[0]} – rộng ${h.w}\nđáy cách mặt đá ${h.gap} (cao ${h.y} từ sàn)${h.box ? `\nhộp ốp ${h.box.w} × sâu ${h.box.d}` : h.hang ? `\n${h.hang.mount === 'lung' ? `nêm ${h.hang.tL} → ${h.hang.tR}` : `tay đỡ ${h.hang.arms.join(' / ')}`}` : ''}`, {h:32, color:'#455a64', border:'#455a64', pri:2.5});
   lb.position.copy(P(h.run, h.s, h.y - 70, d0 + 300)); gMep.add(lb);
   dim(gMep, P(h.run, h.s - h.w/2 - 40, Y_TOP + T_ST, d0 + 250), P(h.run, h.s - h.w/2 - 40, h.y, d0 + 250), P(h.run, h.s - h.w/2 - 90, Y_TOP + T_ST, d0 + 250), P(h.run, h.s - h.w/2 - 90, h.y, d0 + 250),
     `${h.gap}`, {h:34, arrow:24, color:0x455a64, textColor:'#455a64', pri:2.5});
@@ -1928,6 +1981,7 @@ function checksData(){
     const pts = (c.mep || []).map(k => Q.mep.find(m => m.key === k)).filter(Boolean), lines = pts.map(m => `${m.icon} ${m.name}: cạnh ${m.run}, cách góc ${m.s}, cao ${m.y} từ sàn`);
     if (c.hood && Q.mep.hood){ const hh = Q.mep.hood;
       lines.unshift(`🌀 ${hh.name}, rộng ${hh.w}, tâm trùng tâm bếp, đáy cao ${hh.y} từ sàn (cách mặt đá ${hh.gap})`);
+      if (hh.hang) lines.splice(1, 0, `🔩 ${HOOD_MOUNT[hh.hang.mount].name}: ${hh.hang.mount === 'lung' ? `nêm dày ${hh.hang.tL} → ${hh.hang.tR}mm, vít ~${hh.hang.screws.join(' / ')}mm` : `cạnh ngang ${hh.hang.arms.join(' / ')}mm`}`);
       if (hh.amtu && hh.box) lines.splice(1, 0, `🧰 Hộp ốp (${HOOD_BOX[state.hb.mat].name}): rộng ngoài ${hh.box.w} (lòng ${HB_IN}), sâu ${hh.box.d} theo mặt tủ – vách 2 bên sâu ${hh.box.sideL} / ${hh.box.sideR} cắt theo tường chéo, cao ${hh.box.H} (từ ${hh.y} tới trần ${hh.box.top})`); }
     if (c.splash){ const sp = Object.entries(Q.splash); lines.push(...(sp.length ? sp.map(([w, x]) => `Tường ${w}: ${SPLASH[x.type]} ${Math.round(x.len)} × ${x.H} = ${x.area.toFixed(2)} m²${x.tiles ? `, ~${x.tiles} viên` : ''}`) : ['Chưa chọn vật liệu ốp (tab Hoàn thiện).'])); }
     if (!lines.length) return null;
@@ -2131,10 +2185,11 @@ function build(){
   $('cornerDesc').textContent = CORNER[state.corner];
   mdlSync();
   { $('oHood').value = state.hood; const HM = HOODS[state.hood], h = Q.mep?.hood, ck0 = Q.apps.find(a => a.kind === 'cook'), CK = ck0 && COOK[ck0.key];
-    $('hbRow').style.display = HM?.type === 'amtu' ? '' : 'none'; $('oHb').value = state.hb.mat; $('oCeil').value = state.hb.ceil;
+    $('tmRow').style.display = HM?.type === 'amtu' ? '' : 'none'; $('oTm').value = state.hoodMount;
+    $('hbRow').style.display = HM?.type === 'amtu' && state.hoodMount === 'hop' ? '' : 'none'; $('oHb').value = state.hb.mat; $('oCeil').value = state.hb.ceil;
     $('hoodInfo').innerHTML = state.hood === 'none' ? 'Không lắp máy hút mùi.' :
-      `${HM.note ?? ''}${HM.type === 'amtu' && h?.box ? hoodSteps(h) : ''}` +
-      (h ? `<br>Lắp đáy máy cách mặt đá ${h.gap} (bếp ${cookIsGas() ? 'gas 750' : 'từ 700'}); lỗ thoát khí Ø${(HM.duct ?? 150) + 10}.` : '') +
+      `${HM.note ?? ''}${HM.type === 'amtu' && h ? hoodSteps(h) : ''}` +
+      (h ? `<br>Đáy máy cách mặt đá ${h.gap} (khuyến nghị 65–70cm); lỗ thoát khí Ø${(HM.duct ?? 150) + 10}.` : '') +
       (CK?.face && HM.W ? `<br>Rộng máy ${HM.W} so với mặt bếp ${CK.face[0]}: ${HM.W >= CK.face[0] ? 'trùm hết' : `hẹp hơn ${CK.face[0] - HM.W}mm – ${CK.face[0] - HM.W <= 30 ? 'chấp nhận được với bếp 2 lò' : 'nên chọn máy rộng hơn'}`}.` : '') +
       (HM.src ? `<br><span class="small">Nguồn thông số: <a href="${HM.src}" target="_blank" rel="noopener">${new URL(HM.src).hostname}</a></span>` : ''); }
   { const CK = COOK[state.cook.type]; if (CK?.src) $('oCookName').placeholder = CK.note; }
@@ -2372,6 +2427,7 @@ $('oReinf').onchange = e => { state.reinf = e.target.value; $('reinfDesc').textC
 $('oCorner').onchange = e => { state.corner = e.target.value; build(); };
 $('goFin').onclick = () => setMode(5);
 $('oHood').onchange = e => { state.hood = e.target.value; build(); };
+$('oTm').onchange = e => { state.hoodMount = e.target.value; build(); };
 $('oHb').onchange = e => { state.hb.mat = e.target.value; build(); };
 $('oCeil').onchange = e => { state.hb.ceil = Math.min(4000, Math.max(2200, +e.target.value || 2700)); build(); };
 $('oRo').onchange = e => { state.ro.model = e.target.value; build(); };
@@ -2615,7 +2671,7 @@ function baseHTML(){
 function mepHTML(){
   if (!Q.mep.length && !Object.keys(Q.splash).length) return '';
   let h = `<div class="lbl">Điện nước & hút mùi (vị trí gợi ý)</div><table><thead><tr><th>Đầu chờ</th><th class="n">Cạnh</th><th class="n">Cách góc</th><th class="n">Cao từ sàn</th></tr></thead><tbody>`;
-  if (Q.mep.hood) h += `<tr><td>🌀 ${Q.mep.hood.name} (đáy)${Q.mep.hood.amtu ? `<br><span class="small">hộp ốp ${Q.mep.hood.box?.w} × sâu ${Q.mep.hood.box?.d}, cao tới trần</span>` : ''}</td><td class="n">${Q.mep.hood.run}</td><td class="n">tâm ${Q.mep.hood.s}</td><td class="n">${Q.mep.hood.y}</td></tr>`;
+  if (Q.mep.hood) h += `<tr><td>🌀 ${Q.mep.hood.name} (đáy)${Q.mep.hood.hang ? `<br><span class="small">${HOOD_MOUNT[Q.mep.hood.hang.mount].name}${Q.mep.hood.hang.mount === 'lung' ? ` – nêm ${Q.mep.hood.hang.tL} → ${Q.mep.hood.hang.tR}` : ` – tay đỡ ${Q.mep.hood.hang.arms.join(' / ')}`}</span>` : ''}${Q.mep.hood.box ? `<br><span class="small">hộp ốp ${Q.mep.hood.box?.w} × sâu ${Q.mep.hood.box?.d}, cao tới trần</span>` : ''}</td><td class="n">${Q.mep.hood.run}</td><td class="n">tâm ${Q.mep.hood.s}</td><td class="n">${Q.mep.hood.y}</td></tr>`;
   Q.mep.forEach(m => h += `<tr><td>${m.icon} ${m.name}<br><span class="small">${m.note}</span></td><td class="n">${m.run}</td><td class="n">${m.s}</td><td class="n">${m.y}</td></tr>`);
   h += `</tbody></table>`;
   const sp = Object.entries(Q.splash);
@@ -2719,7 +2775,8 @@ function costData(){
       if (Q.plinth) row(s3, 'Len chân nhôm/inox (lùi 78mm)', +Q.plinth.toFixed(2), 'md', 'plinth');
     }
     if (state.corner === 'lienhoan') row(s3, 'Kệ góc liên hoàn (magic corner)', 1, 'bộ', 'corner_magic');
-    if (Q.mep.hood?.amtu) row(s3, `Hộp ốp máy hút mùi âm tủ – ${HOOD_BOX[state.hb.mat].name}`, 1, 'bộ', HOOD_BOX[state.hb.mat].price);
+    if (Q.mep.hood?.box) row(s3, `Hộp ốp máy hút mùi âm tủ – ${HOOD_BOX[state.hb.mat].name}`, 1, 'bộ', HOOD_BOX[state.hb.mat].price);
+    if (Q.mep.hood?.hang) row(s3, `Treo máy hút mùi – ${HOOD_MOUNT[Q.mep.hood.hang.mount].name}`, 1, 'bộ', HOOD_MOUNT[Q.mep.hood.hang.mount].price);
     for (const [w, sp] of Object.entries(Q.splash)) row(s3, `Ốp tường ${w}: ${SPLASH[sp.type]}`, +sp.area.toFixed(2), 'm²', 'sp_' + sp.type);
   }
   let total = 0;
