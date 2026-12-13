@@ -72,6 +72,8 @@
   #ruleCard .rch span{font-weight:700;color:#1d6b35}
   #ruleCard.bad .rch span{color:#b3261e}
   #ruleCard .rcb{padding:0 10px 8px}
+  #ruleCard .ovs{background:#f7f9fc;border-radius:10px;padding:2px 6px;margin-bottom:4px}
+  #ovSvg{background:#f7f9fc;border-radius:10px;padding:2px 8px}
   #ruleCard.shut .rcb{display:none}
   #ruleCard .rk{font-size:11.5px}
   #ruleCard.bad{box-shadow:0 0 0 2px #f0b4ad, var(--md-shadow, 0 4px 18px rgba(0,0,0,.12))}
@@ -304,6 +306,7 @@ setTimeout(() => { const l = document.getElementById('loading');
       <span>Đá dày</span><input id="dT" type="number" step="1">
       <span>Lợi đá trước (từ mặt khung, nên 60–70)</span><input id="dOvF" type="number" step="5">
       <span>Lợi đá hông / đầu hồi (nên 30–50)</span><input id="dOvE" type="number" step="5">
+      <div id="ovSvg" style="grid-column:1/3"></div>
       <span>Dài tấm đá tối đa (khổ đá)</span><input id="dSlab" type="number" step="100">
       <span style="color:#556">→ Sâu tổng khi lắp đá</span><b id="dSD" class="dv"></b>
       <span style="color:#556">→ Khung inox cao</span><b id="dFH" class="dv"></b>
@@ -1133,14 +1136,18 @@ function buildStone(lay, apps){
   if (WMAX > 0) addLine(gStone, [V(0,Y_TOP+1,ZS), V(xw(LB),Y_TOP+1,LB)], 0xb08a00, true);
   const OC = 0x7b1fa2, ov = {h:38, arrow:22, color:OC, textColor:'#6a1b9a', border:'#7b1fa2', off:V(0,95,0), dashedExt:true, pri:0.9};
   const yO = H0 + 135;
-  const sA = lay.A.st[0].s + 140, sB = lay.B.st[0].s + 140;
-  const fTxt = `Lợi đá trước ${OV_F}mm` + (OV_F > 18 ? `\n(cánh 18 + lợi ra ngoài cánh ${OV_F - 18})` : '');
-  dim(gStone, V(sA,Y_TOP,D), V(sA,H0,SD), V(sA,yO,D), V(sA,yO,SD), fTxt, ov);
-  dim(gStone, V(D,Y_TOP,sB), V(SD,H0,sB), V(D,yO,sB), V(SD,yO,sB), fTxt, ov);
+  // lợi đá so với mặt khung: đặt giữa mỗi cạnh + 2 đầu hồi, ưu tiên cao nhất để không bị nhãn khác che
+  const okF = OV_F >= 60 && OV_F <= 70, okE = OV_E >= 30 && OV_E <= 50;
+  const ovS = ok => ({h:46, arrow:26, color:ok ? 0x1b7f3b : 0xc62828, textColor:ok ? '#1b6b35' : '#b3261e', border:ok ? '#1b7f3b' : '#c62828', off:V(0,105,0), dashedExt:true, pri:3.5});
+  const sA = Math.round((D + LA) / 2), sB = Math.round((D + LB) / 2);
+  const fTxt = `↔ Lợi đá trước ${OV_F}mm ${okF ? '✓' : '✗'} (nên 60–70)` + (OV_F > 18 ? `\ncánh 18 + lợi ra ngoài cánh ${OV_F - 18}` : '');
+  dim(gStone, V(sA,Y_TOP,D), V(sA,H0,SD), V(sA,yO,D), V(sA,yO,SD), fTxt, ovS(okF));
+  dim(gStone, V(D,Y_TOP,sB), V(SD,H0,sB), V(D,yO,sB), V(SD,yO,sB), fTxt, ovS(okF));
   const hd = Math.round(D / 2);
   if (OV_E > 0){
-    dim(gStone, V(LA,Y_TOP,hd), V(LA+OV_E,H0,hd), V(LA,yO,hd), V(LA+OV_E,yO,hd), `Lợi đá hông A ${OV_E}mm\n(vách hồi 18 + ${Math.max(0, OV_E - 18)})`, ov);
-    dim(gStone, V(hd,Y_TOP,LB), V(hd,H0,ZW), V(hd,yO,LB), V(hd,yO,ZW), `Lợi đá hông B ${OV_E}mm\n(vách hồi 18 + ${Math.max(0, OV_E - 18)})`, ov);
+    const eTxt = w => `↔ Lợi đá hông ${w} ${OV_E}mm ${okE ? '✓' : '✗'} (nên 30–50)\nvách hồi 18 + ${Math.max(0, OV_E - 18)}`;
+    dim(gStone, V(LA,Y_TOP,hd), V(LA+OV_E,H0,hd), V(LA,yO,hd), V(LA+OV_E,yO,hd), eTxt('A'), ovS(okE));
+    dim(gStone, V(hd,Y_TOP,LB), V(hd,H0,ZW), V(hd,yO,LB), V(hd,yO,ZW), eTxt('B'), ovS(okE));
   }
   if (WMAX > 0) dim(gStone, V(0,H0,ZW), V(xw(ZW),H0,ZW), V(0,H0+155,ZW), V(xw(ZW),H0+155,ZW), `Đá vát theo tường: ${WMAX}mm`, {...ov, off:V(-40,75,0)});
   dim(gStone, V(LA+OV_E,Y_TOP,SD), V(LA+OV_E,H0,SD), V(LA+OV_E+110,Y_TOP,SD), V(LA+OV_E+110,H0,SD), `Đá dày ${T_ST}`, {...ov, off:V(120,0,0)});
@@ -1733,6 +1740,30 @@ function rulesHTML(R, groups = Object.keys(RULE_GROUPS)){
       L.map(r => `<div class="rk ${r.ok ? 'ok' : 'bad'}"><i>${r.ok ? '✓' : '✗'}</i> <b>${r.title}</b>${r.val ? ` <span class="v">– hiện ${r.val}</span>` : ''}<br><span class="why">${r.why}</span></div>`).join('') + `</div>`;
   }).join('');
 }
+// Mặt cắt 2D: lợi đá phía trước & bên hông so với mặt khung (SVG, không phụ thuộc thư viện)
+function overhangSVG(){
+  const okF = OV_F >= 60 && OV_F <= 70, okE = OV_E >= 30 && OV_E <= 50, k = 1.0;
+  const stone = '#' + STONES[state.stone].color.toString(16).padStart(6, '0');
+  const one = (x0, label, ov, ok, panel, rng) => {
+    const fx = x0 + 66, top = 42, th = Math.max(8, T_ST * 0.9), ex = fx + ov * k, col = ok ? '#1b7f3b' : '#c62828';
+    return `<g font-family="Roboto,Segoe UI,Arial" font-size="10.5">
+      <text x="${x0 + 4}" y="12" font-weight="700" fill="#1f3b66">${label} <tspan font-weight="400" fill="#5b6573" font-size="9.5">(nên ${rng})</tspan></text>
+      <rect x="${x0 + 4}" y="${top + th}" width="${fx - x0 - 4}" height="40" fill="#d7262e" opacity=".85"/><text x="${x0 + 8}" y="${top + th + 26}" fill="#fff" font-size="9.5">khung inox</text>
+      <rect x="${fx}" y="${top + th + 2}" width="${18 * k}" height="62" fill="#cfd8e3" stroke="#7b8794"/><text x="${fx + 2}" y="${top + th + 74}" fill="#44474f" font-size="9">${panel} 18</text>
+      <rect x="${x0 + 4}" y="${top}" width="${ex - x0 - 4}" height="${th}" fill="${stone}" stroke="#333" stroke-width=".6"/>
+      <line x1="${fx}" y1="${top - 14}" x2="${fx}" y2="${top + th + 70}" stroke="#555" stroke-dasharray="3 2"/>
+      <line x1="${ex}" y1="${top - 14}" x2="${ex}" y2="${top + th}" stroke="${col}"/>
+      <line x1="${fx}" y1="${top - 8}" x2="${ex}" y2="${top - 8}" stroke="${col}" stroke-width="1.4" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <text x="${(fx + ex) / 2}" y="${top - 12}" text-anchor="middle" fill="${col}" font-weight="700" font-size="12">${ov} ${ok ? '✓' : '✗'}</text>
+            <text x="${fx - 3}" y="${top + th + 84}" text-anchor="end" fill="#555" font-size="9">mặt khung</text>
+    </g>`;
+  };
+  return `<svg viewBox="0 0 300 150" width="100%" style="max-width:340px;display:block;margin:4px 0 2px">
+    <defs><marker id="ar" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 z" fill="context-stroke"/></marker></defs>
+    ${one(0, 'Mặt cắt trước', OV_F, okF, 'cánh', '60–70')}
+    ${one(158, 'Mặt cắt hông', OV_E, okE, 'vách hồi', '30–50')}
+  </svg>`;
+}
 // thẻ nguyên tắc nổi theo chế độ xem (Mặt đá → nhóm mặt đá…)
 let ruleCardOpen = true;
 function renderRuleCard(){
@@ -1741,7 +1772,7 @@ function renderRuleCard(){
   const title = gs.map(g => RULE_GROUPS[g].icon + ' ' + RULE_GROUPS[g].name).join(' + ');
   el.className = 'panel' + (bad ? ' bad' : '') + (ruleCardOpen ? '' : ' shut');
   el.innerHTML = `<div class="rch"><b>📐 Nguyên tắc ${title.toLowerCase()}</b><span>${bad ? `✗ ${bad}` : `✓ ${R.length}/${R.length}`}</span><button class="mini" title="Thu gọn / mở">${ruleCardOpen ? '–' : '+'}</button></div>` +
-    `<div class="rcb">${R.map(r => `<div class="rk ${r.ok ? 'ok' : 'bad'}"><i>${r.ok ? '✓' : '✗'}</i> ${r.title}${r.val ? ` <span class="v">– ${r.val}</span>` : ''}</div>`).join('')}</div>`;
+    `<div class="rcb">${gs.includes('da') ? `<div class="ovs">${overhangSVG()}</div>` : ''}${R.map(r => `<div class="rk ${r.ok ? 'ok' : 'bad'}"><i>${r.ok ? '✓' : '✗'}</i> ${r.title}${r.val ? ` <span class="v">– ${r.val}</span>` : ''}</div>`).join('')}</div>`;
   el.querySelector('.rch').onclick = () => { ruleCardOpen = !ruleCardOpen; renderRuleCard(); };
 }
 function renderRules(){
@@ -1834,7 +1865,7 @@ function build(){
   ITEM_KEYS.forEach(syncItem);
   $('dSD').textContent = SD; $('dFH').textContent = Y_TOP;
   renderStoneInfo();
-  renderPresets(); renderRules();
+  renderPresets(); renderRules(); $('ovSvg').innerHTML = overhangSVG();
   $('sub').innerHTML = `Cạnh A ${LA} · Cạnh B ${LB} · Sâu khung ${D} → <b>sâu tổng ${SD}</b> khi lắp đá · Khung cao ${Y_TOP} (chân ${Y_LEG} + thân ${Y_TOP - Y_LEG}) · Đá ${T_ST} → cao hoàn thiện <b>${Y_TOP + T_ST}</b>` +
     (WMAX > 0 ? ` · Tường B chéo lệch ${WMAX}` : '') + (Q.stone.seams.length ? ` · Đá ${Q.stone.pieces.length} tấm (${Q.stone.seams.length} mối nối)` : '');
   $('oReinf').disabled = WMAX <= 0;
