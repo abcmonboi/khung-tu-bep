@@ -61,6 +61,23 @@
   .rk.bad b{color:#b3261e}
   #rulesBadge.warnb{background:#fff4e0;color:#8a4500;border-color:#f3c27a}
   #checks{margin-top:10px}
+  .rg{margin-top:8px;border-radius:10px;background:#fff;border:1px solid #d6e2f5;padding:2px 8px 4px}
+  .rg.bad{border-color:#f0b4ad;background:#fffafa}
+  .rgh{font-weight:700;font-size:12px;padding:5px 0 3px;display:flex;justify-content:space-between;gap:6px;color:#1f3b66}
+  .rg.bad .rgh{color:#8c1d18}
+  .rgh span{font-weight:600;font-size:11.5px}
+  #ruleCard{right:494px;bottom:12px;width:330px;max-height:42vh;overflow:auto;padding:0;font-size:12px;z-index:2}
+  #ruleCard .rch{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer;position:sticky;top:0;background:inherit;border-radius:16px}
+  #ruleCard .rch b{flex:1;font-size:12px}
+  #ruleCard .rch span{font-weight:700;color:#1d6b35}
+  #ruleCard.bad .rch span{color:#b3261e}
+  #ruleCard .rcb{padding:0 10px 8px}
+  #ruleCard.shut .rcb{display:none}
+  #ruleCard .rk{font-size:11.5px}
+  #ruleCard.bad{box-shadow:0 0 0 2px #f0b4ad, var(--md-shadow, 0 4px 18px rgba(0,0,0,.12))}
+  @media (max-width:1380px){ #ruleCard{right:444px} }
+  @media (max-width:1100px){ #ruleCard{right:404px;width:280px} }
+  @media (max-width:820px){ #ruleCard{display:none} }
   .chk-h{font-size:12.5px;margin-bottom:4px}
   .chk{display:flex;gap:8px;align-items:flex-start;font-size:11.5px;line-height:1.45;padding:6px 8px;margin-top:5px;border-radius:10px;background:#fff8ec;border:1px solid #f3d9a8;cursor:pointer}
   .chk.ok{background:#eef8f1;border-color:#b6dfc2}
@@ -402,6 +419,8 @@ setTimeout(() => { const l = document.getElementById('loading');
   </select>
   <button id="rulesBadge" title="Nguyên tắc thiết kế">📐</button>
 </div>
+
+<div id="ruleCard" class="panel"></div>
 
 <div id="hint" class="panel">Chuột trái: xoay 360° · Lăn: zoom theo con trỏ · Chuột phải: kéo · <b>Click vào thanh</b> để xem thông số</div>
 
@@ -1661,31 +1680,74 @@ function renderChecks(){
     C.map(c => `<label class="chk ${c.done ? 'ok' : ''}"><input type="checkbox" data-chk="${c.key}"${c.done ? ' checked' : ''}><span><b>${c.title}</b><br>${c.lines.map(l => `<span class="why">${l}</span>`).join('<br>')}</span></label>`).join('');
   return left;
 }
-// Nguyên tắc thiết kế – tự kiểm tra mỗi lần dựng lại
+// Nguyên tắc thiết kế – tự kiểm tra mỗi lần dựng lại. Chia nhóm: chung / khung inox / mặt đá
+const RULE_GROUPS = {
+  chung:{icon:'🧭', name:'Chung – công năng & an toàn'},
+  khung:{icon:'🔩', name:'Khung inox'},
+  da:   {icon:'🪨', name:'Mặt đá'},
+};
+// chế độ xem nào thì nhóm nào được đưa lên trước & hiện thẻ nổi trên khung 3D
+const MODE_GROUPS = {1:['khung'], 2:['da','khung'], 3:['da'], 4:['chung']};
 function rulesData(){
   const z = k => (Q.zones || []).find(x => x.key === k), H0 = Y_TOP + T_ST, R = [];
-  const add = (ok, title, why, val) => R.push({ok, title, why, val});
-  add(Y_LEG >= 100, 'Cánh tủ cách sàn ≥ 100mm', 'Mở cánh không vấp chân; chổi, cây lau, robot hút bụi vào gầm không vướng.', `${Y_LEG}mm`);
-  add(true, 'Gầm tủ để hở, hoặc len chân lùi ≥ 50mm', 'Chừa chỗ mũi chân khi đứng sát mặt bếp, không đá vào cánh.', state.plinth === 'ho' ? `để hở ${Y_LEG}mm` : 'len chân lùi 78mm');
-  add(H0 >= 800 && H0 <= 900, 'Cao mặt đá 800–900mm', '≈ chiều cao người nấu ÷ 2 + 5–10cm: thấp quá mỏi lưng, cao quá mỏi vai.', `${H0}mm`);
-  if (z('soche')) add(z('soche').len >= 600, 'Khu sơ chế 600–900mm, giữa chậu và bếp', 'Rửa → sơ chế → nấu đi một chiều, không bê đồ vòng qua chậu.', `${z('soche').len}mm`);
-  if (z('rao')) add(z('rao').len >= 400, 'Cạnh chậu còn ≥ 400mm mặt đá', 'Để rổ đồ chờ rửa, để ráo.', `${z('rao').len}mm`);
-  if (z('bay')) add(z('bay').len >= 300, 'Cạnh bếp còn ≥ 300mm mặt đá', 'Đặt nồi; tay cầm nồi không thò ra lối đi.', `${z('bay').len}mm`);
-  add(OV_F >= 60 && OV_F <= 70, 'Lợi đá phía trước 60–70mm (từ mặt khung)', 'Trùm kín cánh 18mm, nước nhỏ giọt rơi xa mặt cánh; quá 70 dễ va đầu gối và dải đá đua dễ gãy.', `${OV_F}mm`);
-  add(OV_E >= 30 && OV_E <= 50, 'Lợi đá bên hông / đầu hồi 30–50mm', 'Trùm kín vách hồi 18mm, nước không chảy vào khe vách; không quá 50 để khỏi vướng hông khi đi qua.', `${OV_E}mm`);
-  if (Q.apps.length) add(Q.apps.every(a => a.f >= OV_F + 30), `Lỗ khoét không đè xà, cách mép đá ≥ ${OV_F + 30}mm`, 'Tránh nứt đá ở dải mỏng phía trước lỗ.', Q.apps.map(a => `${a.name.toLowerCase()} ${a.f}`).join(', '));
+  const add = (g, ok, title, why, val) => R.push({g, ok, title, why, val});
+  // ---- chung ----
+  add('chung', H0 >= 800 && H0 <= 900, 'Cao mặt đá 800–900mm', '≈ chiều cao người nấu ÷ 2 + 5–10cm: thấp quá mỏi lưng, cao quá mỏi vai.', `${H0}mm`);
+  if (z('soche')) add('chung', z('soche').len >= 600, 'Khu sơ chế 600–900mm, giữa chậu và bếp', 'Rửa → sơ chế → nấu đi một chiều, không bê đồ vòng qua chậu.', `${z('soche').len}mm`);
+  if (z('rao')) add('chung', z('rao').len >= 400, 'Cạnh chậu còn ≥ 400mm mặt đá', 'Để rổ đồ chờ rửa, để ráo.', `${z('rao').len}mm`);
+  if (z('bay')) add('chung', z('bay').len >= 300, 'Cạnh bếp còn ≥ 300mm mặt đá', 'Đặt nồi; tay cầm nồi không thò ra lối đi.', `${z('bay').len}mm`);
+  if (Q.bays.some(b => b.kind === 'cook')) add('chung', Q.bays.filter(b => b.kind === 'cook').every(b => b.fn === 'xoong2' || b.fn === 'trong'), 'Dưới bếp từ chỉ để xoong nồi', 'Khoang ấm do quạt tản nhiệt; hơi ẩm bát ướt hại mạch bếp.', '');
   const needWalls = [...new Set(Q.apps.map(a => a.run))];
-  if (needWalls.length) add(needWalls.every(w => state['sp' + w] !== 'none'), 'Tường sau chậu & bếp có ốp chống bẩn', 'Dầu mỡ, nước bắn lên tường; sau bếp ốp tới đáy hút mùi.',
+  if (needWalls.length) add('chung', needWalls.every(w => state['sp' + w] !== 'none'), 'Tường sau chậu & bếp có ốp chống bẩn', 'Dầu mỡ, nước bắn lên tường; sau bếp ốp tới đáy hút mùi.',
     needWalls.map(w => `tường ${w}: ${state['sp' + w] === 'none' ? 'chưa ốp' : SPLASH[state['sp' + w]]}`).join(', '));
-  if (Q.bays.some(b => b.kind === 'cook')) add(Q.bays.filter(b => b.kind === 'cook').every(b => b.fn === 'xoong2' || b.fn === 'trong'), 'Dưới bếp từ chỉ để xoong nồi', 'Khoang ấm do quạt tản nhiệt; hơi ẩm bát ướt hại mạch bếp.', '');
+  // ---- khung inox ----
+  add('khung', Y_LEG >= 100, 'Cánh tủ cách sàn ≥ 100mm', 'Mở cánh không vấp chân; chổi, cây lau, robot hút bụi vào gầm không vướng.', `${Y_LEG}mm`);
+  add('khung', true, 'Gầm tủ để hở, hoặc len chân lùi ≥ 50mm', 'Chừa chỗ mũi chân khi đứng sát mặt bếp, không đá vào cánh.', state.plinth === 'ho' ? `để hở ${Y_LEG}mm` : 'len chân lùi 78mm');
+  const wide = Q.bays.filter(b => b.kind === 'normal' && b.s1 - b.s0 > 820);
+  add('khung', !wide.length, 'Bước cột khoang thường ≤ 800mm', 'Xà đỏ 30×60×0.8 không võng dưới sức nặng đá; khoang dưới bếp/chậu đã có đố viền lỗ.', wide.length ? wide.map(b => `${b.id} ${b.s1 - b.s0}`).join(', ') : 'đạt');
+  if (Q.apps.length) add('khung', Q.apps.every(a => a.f >= OV_F + 30), 'Lỗ khoét không đè lên xà đỏ', `Mép lỗ phải nằm giữa 2 xà đỏ trước/sau (cách mép đá ≥ ${OV_F + 30}).`, Q.apps.map(a => `${a.name.toLowerCase()} ${a.f}`).join(', '));
+  if (WMAX > 0) add('khung', BRACKETS.length > 0, 'Phần đá trùm tường chéo có gia cố đỡ', 'Dải đá vát theo tường (tới ' + WMAX + 'mm) phải có thanh giằng + tay đỡ bên dưới.', `${BRACKETS.length} tay đỡ`);
+  // ---- mặt đá ----
+  add('da', OV_F >= 60 && OV_F <= 70, 'Lợi đá phía trước 60–70mm (từ mặt khung)', 'Trùm kín cánh 18mm, nước nhỏ giọt rơi xa mặt cánh; quá 70 dễ va đầu gối và dải đá đua dễ gãy.', `${OV_F}mm`);
+  add('da', OV_E >= 30 && OV_E <= 50, 'Lợi đá bên hông / đầu hồi 30–50mm', 'Trùm kín vách hồi 18mm, nước không chảy vào khe vách; không quá 50 để khỏi vướng hông khi đi qua.', `${OV_E}mm`);
+  const S0 = STONES[state.stone];
+  add('da', T_ST >= S0.t - 2, `Độ dày đá đúng loại (${S0.name.split(' (')[0]}: ${S0.t}mm)`, 'Đá mỏng hơn mức nhà sản xuất khuyên dễ nứt ở dải mỏng trước lỗ khoét.', `${T_ST}mm`);
+  if (Q.apps.length) add('da', Q.apps.every(a => a.f >= 60), 'Dải đá phía trước lỗ khoét ≥ 60mm', 'Dải mỏng phía trước lỗ là chỗ hay nứt nhất (va đập, sốc nhiệt).', Q.apps.map(a => `${a.name.toLowerCase()} ${a.f}`).join(', '));
+  const ck = Q.apps.find(a => a.kind === 'cook');
+  if (ck){ const back = Math.round(SD - ck.f - ck.D); add('da', back >= 50, 'Mép sau lỗ bếp cách tường ≥ 50mm', 'Chừa khe thoát nhiệt sau bếp, tường/ốp không bị nóng.', `${back}mm`); }
+  const ST = Q.stone;
+  if (ST){
+    const nearJ = Q.apps.filter(a => (a.run === 'B') === ST.aFull).map(a => ({a, g:Math.round(a.c - a.W/2 - SD)}));
+    if (nearJ.length) add('da', nearJ.every(x => x.g >= 100), 'Lỗ khoét cách mối ghép góc L ≥ 100mm', 'Mối ghép là chỗ yếu; lỗ sát mối dễ nứt khi vận chuyển & lắp.', nearJ.map(x => `${x.a.name.toLowerCase()} ${x.g}`).join(', '));
+    const seamGap = ST.seams.map(m => Math.min(...Q.apps.filter(a => a.run === m.run).map(a => Math.max(0, Math.abs(m.s - a.c) - a.W/2)), Infinity));
+    add('da', seamGap.every(g => g >= 150), 'Mối nối thẳng cách lỗ khoét ≥ 150mm', 'Không cắt nối đá đi qua hoặc sát lỗ khoét.', ST.seams.length ? seamGap.map(g => g === Infinity ? 'xa lỗ' : Math.round(g)).join(', ') : 'không có mối nối thẳng');
+    add('da', ST.seams.length <= 1, 'Hạn chế mối nối (≤ 1 mối thẳng)', `Khổ tấm ${SLAB}mm; nhiều mối nối thì mặt đá kém liền mạch, dễ bám bẩn.`, `${ST.seams.length} mối thẳng + 1 mối ghép góc`);
+  }
   return R;
 }
-function rulesHTML(R){
-  return R.map(r => `<div class="rk ${r.ok ? 'ok' : 'bad'}"><i>${r.ok ? '✓' : '✗'}</i> <b>${r.title}</b>${r.val ? ` <span class="v">– hiện ${r.val}</span>` : ''}<br><span class="why">${r.why}</span></div>`).join('');
+function rulesHTML(R, groups = Object.keys(RULE_GROUPS)){
+  return groups.map(g => {
+    const L = R.filter(r => r.g === g); if (!L.length) return '';
+    const bad = L.filter(r => !r.ok).length, G = RULE_GROUPS[g];
+    return `<div class="rg ${bad ? 'bad' : ''}"><div class="rgh">${G.icon} ${G.name} <span>${bad ? `✗ ${bad} chưa đạt` : `✓ ${L.length}/${L.length}`}</span></div>` +
+      L.map(r => `<div class="rk ${r.ok ? 'ok' : 'bad'}"><i>${r.ok ? '✓' : '✗'}</i> <b>${r.title}</b>${r.val ? ` <span class="v">– hiện ${r.val}</span>` : ''}<br><span class="why">${r.why}</span></div>`).join('') + `</div>`;
+  }).join('');
+}
+// thẻ nguyên tắc nổi theo chế độ xem (Mặt đá → nhóm mặt đá…)
+let ruleCardOpen = true;
+function renderRuleCard(){
+  const el = $('ruleCard'); if (!el || !Q.bays) return;
+  const gs = MODE_GROUPS[state.mode] || [], R = rulesData().filter(r => gs.includes(r.g)).sort((x, y) => gs.indexOf(x.g) - gs.indexOf(y.g)), bad = R.filter(r => !r.ok).length;
+  const title = gs.map(g => RULE_GROUPS[g].icon + ' ' + RULE_GROUPS[g].name).join(' + ');
+  el.className = 'panel' + (bad ? ' bad' : '') + (ruleCardOpen ? '' : ' shut');
+  el.innerHTML = `<div class="rch"><b>📐 Nguyên tắc ${title.toLowerCase()}</b><span>${bad ? `✗ ${bad}` : `✓ ${R.length}/${R.length}`}</span><button class="mini" title="Thu gọn / mở">${ruleCardOpen ? '–' : '+'}</button></div>` +
+    `<div class="rcb">${R.map(r => `<div class="rk ${r.ok ? 'ok' : 'bad'}"><i>${r.ok ? '✓' : '✗'}</i> ${r.title}${r.val ? ` <span class="v">– ${r.val}</span>` : ''}</div>`).join('')}</div>`;
+  el.querySelector('.rch').onclick = () => { ruleCardOpen = !ruleCardOpen; renderRuleCard(); };
 }
 function renderRules(){
-  const R = rulesData(), bad = R.filter(r => !r.ok).length;
-  $('rules').innerHTML = rulesHTML(R);
+  const R = rulesData(), bad = R.filter(r => !r.ok).length, gs = MODE_GROUPS[state.mode] || [];
+  // tab Nguyên tắc: nhóm đúng chế độ xem lên đầu
+  $('rules').innerHTML = rulesHTML(R, [...gs, ...Object.keys(RULE_GROUPS).filter(g => !gs.includes(g))]);
   $('rulesBox').classList.toggle('bad', bad > 0);
   $('rulesHead').textContent = `📐 Nguyên tắc thiết kế – ${bad ? `✗ ${bad} điều chưa đạt` : `✓ đạt ${R.length}/${R.length}`}`;
   const left = renderChecks(), bg = $('rulesBadge');
@@ -1694,6 +1756,7 @@ function renderRules(){
   bg.title = `${bad ? bad + ' nguyên tắc chưa đạt' : 'Đạt mọi nguyên tắc'}${left ? ` · ${left} mục điện nước / hoàn thiện chưa chốt` : ''} – bấm để xem`;
   tabbar.querySelector('[data-key="rules"]')?.classList.toggle('alert', bad > 0 || left > 0);
   if (bad) $('rulesBox').open = true;
+  renderRuleCard();
 }
 function zoneNotes(notes){
   const z = k => Q.zones.find(x => x.key === k), sk = Q.apps.find(a => a.kind === 'sink'), ck = Q.apps.find(a => a.kind === 'cook');
@@ -1853,7 +1916,7 @@ function setMode(n){
   document.querySelectorAll('#vmode button').forEach(b => b.classList.toggle('on', +b.dataset.m === n));
   $('tFn').classList.toggle('on', n === 4);
   $('tFn').textContent = n === 4 ? '👁 Đang xem công năng – bấm để tắt' : '👁 Xem công năng trên mô hình';
-  if (gStone) applyVis();
+  if (gStone){ applyVis(); renderRules(); }
   writeHash();
 }
 document.querySelectorAll('#vmode button').forEach(b => b.onclick = () => setMode(+b.dataset.m));
