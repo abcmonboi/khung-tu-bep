@@ -105,11 +105,31 @@
   #info .ih{font-size:14px;margin:0 22px 6px 0;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
   #info table td:first-child{color:#667;width:112px}
   #info .x{position:absolute;right:6px;top:4px;border:none;background:none;font-size:18px;padding:2px 8px}
-  #hint{left:50%;transform:translateX(-50%);top:12px;padding:5px 12px;font-size:12px;color:#444;white-space:nowrap}
+  #hint{left:50%;transform:translateX(-50%);bottom:12px;padding:5px 12px;font-size:12px;color:#444;white-space:nowrap;transition:opacity .6s}
+  #hint.gone{opacity:0;pointer-events:none}
+  #viewbar{left:50%;transform:translateX(-50%);top:12px;display:flex;gap:6px;align-items:center;padding:5px;border-radius:12px;z-index:3}
+  .seg{display:flex;background:#e9eef5;border-radius:9px;padding:3px;gap:2px}
+  .seg button{border:none;background:transparent;padding:6px 11px;border-radius:7px;font-weight:600;font-size:12.5px;color:#3a4553;white-space:nowrap}
+  .seg button:hover{background:#dde5ef}
+  .seg button.on{background:#fff;color:var(--blue);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+  #vcam{font-size:12.5px;padding:5px 4px;border-radius:7px}
+  #rulesBadge{font-weight:700;font-size:12px;padding:6px 9px;border-radius:8px;white-space:nowrap}
+  #rulesBadge.okb{background:#e7f6ec;color:#1d6b35;border-color:#9fd3b0}
+  #rulesBadge.badb{background:#fde7e4;color:#b3261e;border-color:#f0a59c}
+  #ltabs{display:flex;flex-wrap:wrap;gap:4px;position:sticky;top:-12px;margin:0 -14px;padding:8px 14px 8px;background:rgba(255,255,255,.98);z-index:2;border-bottom:1px solid #e1e6ec}
+  #ltabs button{padding:5px 9px;font-size:12px;border-radius:16px;border-color:#cfd6de;background:#fff}
+  #ltabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+  #ltabs button.alert{border-color:#e57368;color:#b3261e}
+  #ltabs button.alert.on{background:#c62828;color:#fff;border-color:#c62828}
+  #left details.sec{display:none;border-top:none;margin-top:6px;padding-top:0}
+  #left details.sec.act{display:block}
+  #left details.sec>summary{display:none}
+  #left .warn{margin:4px 0}
   #mbar{display:none}
   #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;color:#456;text-align:center;padding:20px}
 
   @media (max-width:1380px){ #hint{display:none} #right{width:420px} }
+  @media (max-width:1300px){ .seg button span{display:none} .seg button{padding:6px 10px;font-size:15px} }
   @media (max-width:1100px){ #left{width:330px} #info{left:354px} #right{width:380px} }
   /* ---------- Điện thoại / máy tính bảng dọc ---------- */
   @media (max-width:820px){
@@ -132,6 +152,12 @@
     #mbar{display:flex;position:fixed;left:0;right:0;bottom:0;height:var(--mbar);padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:5px;background:#fff;border-top:1px solid var(--bd);z-index:3}
     #mbar button{flex:1;font-size:12px;padding:3px 2px;line-height:1.15}
     #mtitle{display:block}
+    #viewbar{top:48px;left:8px;right:8px;transform:none;justify-content:center;padding:4px}
+    #vcam{display:none}
+    #ltabs{top:12px}
+    .seg button{padding:3px 9px;font-size:15px;line-height:1.15}
+    .seg button span{display:block;font-size:10px;font-weight:600}
+    #rulesBadge{padding:5px 7px;font-size:11px}
     .opt{grid-template-columns:66px 1fr 84px}
     .dimg{grid-template-columns:1fr 110px}
     select,input[type=number]{font-size:16px} /* tránh iOS tự zoom */
@@ -156,21 +182,10 @@ setTimeout(() => { const l = document.getElementById('loading');
   <div class="grab"></div>
   <h1>KHUNG XƯƠNG TỦ BẾP DƯỚI CHỮ L – INOX 304 HỘP 0.8mm</h1>
   <div class="sub" id="sub"></div>
-  <details class="rules" id="rulesBox" open><summary id="rulesHead">📐 Nguyên tắc thiết kế</summary><div id="rules"></div></details>
-  <div class="modes">
-    <button id="m1" class="on">1. Chỉ xem Khung Inox</button>
-    <button id="m2">2. Khung + Mặt Đá</button>
-  </div>
-  <div class="legend">
-    <label class="lc" title="Hộp 30×60×0.8 đặt đứng – xà trên trước & sau đỡ đá"><input type="checkbox" data-t="RED" checked><i style="background:#d7262e"></i>30×60 xà trên</label>
-    <label class="lc" title="Hộp 20×40×0.8 – chân, cột, xà đáy, đố chia khoang"><input type="checkbox" data-t="BLUE" checked><i style="background:#1f5fd6"></i>20×40 khung</label>
-    <label class="lc" title="Hộp 20×40×0.8 – gia cố tường chéo"><input type="checkbox" data-t="YEL" checked><i style="background:#f2c200"></i>Gia cố tường</label>
-    <label class="lc" title="Hộp 20×40×0.8 – khung đỡ chậu âm"><input type="checkbox" data-t="GREEN" checked><i style="background:#2e9e4f"></i>Đỡ chậu</label>
-    <label class="lc" title="Hộp 20×20×0.8 – giằng phụ đáy khoang"><input type="checkbox" data-t="GRAY" checked><i style="background:#b4bcc6"></i>20×20 giằng đáy</label>
-  </div>
-  <div class="small" style="margin-top:4px">Bấm chip để ẩn/hiện · nét đứt cam = lỗ khoét bếp/chậu</div>
+  <div class="warn" id="warn"></div>
 
-  <details class="sec" open><summary>Kích thước tủ (mm)</summary>
+
+  <details class="sec" open data-key="dim" data-tab="📏 Kích thước"><summary>Kích thước tủ (mm)</summary>
     <div class="small" style="margin-top:4px">Chọn nhanh phương án (tự dời chậu & bếp cho rộng khu sơ chế, công năng tự chia lại). Kéo dài A (cạnh chậu) hay B (cạnh bếp) đều tăng khu sơ chế như nhau; B có tường chéo nên dài B tốn thêm gia cố & đá vát.</div>
     <div id="presets"></div>
     <div id="prepInfo" class="prep"></div>
@@ -196,7 +211,15 @@ setTimeout(() => { const l = document.getElementById('loading');
     <div class="desc">Đổi bất kỳ số nào thì khung, mối nối đá, cắt phôi, sơ đồ cắt và dự toán tự tính lại. Khổ đá: granite thường 2,6–3m, quartz 3–3,2m.</div>
   </details>
 
-  <details class="sec" open><summary>Hiển thị & góc nhìn</summary>
+  <details class="sec" open data-key="view" data-tab="👁 Hiển thị"><summary>Hiển thị & góc nhìn</summary>
+  <div class="legend">
+    <label class="lc" title="Hộp 30×60×0.8 đặt đứng – xà trên trước & sau đỡ đá"><input type="checkbox" data-t="RED" checked><i style="background:#d7262e"></i>30×60 xà trên</label>
+    <label class="lc" title="Hộp 20×40×0.8 – chân, cột, xà đáy, đố chia khoang"><input type="checkbox" data-t="BLUE" checked><i style="background:#1f5fd6"></i>20×40 khung</label>
+    <label class="lc" title="Hộp 20×40×0.8 – gia cố tường chéo"><input type="checkbox" data-t="YEL" checked><i style="background:#f2c200"></i>Gia cố tường</label>
+    <label class="lc" title="Hộp 20×40×0.8 – khung đỡ chậu âm"><input type="checkbox" data-t="GREEN" checked><i style="background:#2e9e4f"></i>Đỡ chậu</label>
+    <label class="lc" title="Hộp 20×20×0.8 – giằng phụ đáy khoang"><input type="checkbox" data-t="GRAY" checked><i style="background:#b4bcc6"></i>20×20 giằng đáy</label>
+  </div>
+  <div class="small" style="margin-top:4px">Bấm chip để ẩn/hiện · nét đứt cam = lỗ khoét bếp/chậu</div>
     <div class="row">
       <button id="tDims" class="on">Kích thước</button>
       <button id="tWall" class="on">Tường</button>
@@ -217,7 +240,7 @@ setTimeout(() => { const l = document.getElementById('loading');
     </div>
   </details>
 
-  <details class="sec" open><summary>Kết cấu</summary>
+  <details class="sec" open data-key="struct" data-tab="🏗️ Kết cấu"><summary>Kết cấu</summary>
     <div class="opt2"><span>Hướng chữ L</span>
       <select id="oSide"><option value="R">Cạnh B bên PHẢI cạnh A</option><option value="L">Cạnh B bên TRÁI cạnh A</option></select></div>
     <div class="opt2"><span>Gia cố tường chéo</span>
@@ -228,7 +251,7 @@ setTimeout(() => { const l = document.getElementById('loading');
     <div class="desc" id="cornerDesc"></div>
   </details>
 
-  <details class="sec" open><summary>Bếp, chậu & thiết bị âm tủ</summary>
+  <details class="sec" open data-key="app" data-tab="🍳 Bếp & chậu"><summary>Bếp, chậu & thiết bị âm tủ</summary>
     <div class="opt"><b>Bếp</b>
       <select id="oCook"><option value="none">Không</option><option value="gas">Gas – cắt 650×350</option><option value="tu">Từ – cắt 685×385</option></select>
       <select id="oCookRun"><option value="A">Cạnh A</option><option value="B">Cạnh B</option></select>
@@ -252,17 +275,16 @@ setTimeout(() => { const l = document.getElementById('loading');
       <select id="oOvenRun"><option value="A">Cạnh A</option><option value="B">Cạnh B</option></select>
     </div>
     <div class="slid" id="ovenSl"><span>Tâm cách đầu hồi</span><input id="oOvenR" type="range" step="10"><input id="oOvenD" type="number" step="10" min="0"><span></span></div>
-    <div class="warn" id="warn"></div>
     <div class="desc">Kéo thanh trượt để dời, mô hình cập nhật ngay. Khung tự chia lại khoang: đố ngang trên cách mép lỗ ≥ 50mm, không thanh nào nằm dưới lỗ. Chậu âm toàn phần tự thêm <b style="color:#2e9e4f">khung đỡ chậu (xanh lá)</b>. Khoang thiết bị chừa lọt lòng 600: máy rửa bát bỏ xà đáy trước & giằng đáy; lò nướng có đố đỡ lò.</div>
   </details>
 
-  <details class="sec" open><summary>Công năng từng khoang</summary>
+  <details class="sec" open data-key="fn" data-tab="🏷️ Công năng"><summary>Công năng từng khoang</summary>
     <div class="row"><button id="tFn">👁 Xem công năng trên mô hình</button></div>
     <div id="fnList"></div>
     <div class="desc" id="fnNotes"></div>
   </details>
 
-  <details class="sec"><summary>Hoàn thiện (giai đoạn sau)</summary>
+  <details class="sec" data-key="finish" data-tab="🎨 Hoàn thiện"><summary>Hoàn thiện (giai đoạn sau)</summary>
     <div class="opt2"><span>Cánh tủ</span>
       <select id="oDoor"><option value="none">Không vẽ cánh</option><option value="acrylic">Acrylic bóng chống ẩm</option><option value="laminate">MDF/Picomat chống ẩm phủ Laminate</option><option value="inox">Cánh inox 304</option><option value="nhomkinh">Nhôm kính</option></select></div>
     <div class="opt2"><span>Ốp tường A</span>
@@ -275,6 +297,24 @@ setTimeout(() => { const l = document.getElementById('loading');
     <div class="desc">Cánh dày 18 nằm trong 20mm chừa sẵn ở mép trước, kèm vách hồi 18 và len chân. Chi phí cộng vào tab <b>Dự toán</b>.</div>
   </details>
 
+  <details class="sec" open data-key="rules" data-tab="📐 Nguyên tắc"><summary>Nguyên tắc thiết kế</summary>
+    <details class="rules" id="rulesBox" open><summary id="rulesHead">📐 Nguyên tắc thiết kế</summary><div id="rules"></div></details>
+  </details>
+
+</div>
+
+<div id="viewbar" class="panel">
+  <div class="seg" id="vmode">
+    <button data-m="1" title="Chỉ khung inox">🔩<span> Khung inox</span></button>
+    <button data-m="3" title="Chỉ mặt đá: mối nối, lỗ khoét, kích thước đá">🪨<span> Mặt đá</span></button>
+    <button data-m="2" title="Khung + mặt đá (đá trong suốt)">🧱<span> Khung + đá</span></button>
+    <button data-m="4" title="Công năng từng khoang & các khu trên mặt đá">🏷️<span> Công năng</span></button>
+  </div>
+  <select id="vcam" title="Góc nhìn">
+    <option value="iso">🎥 Phối cảnh</option><option value="top">🎥 Trên xuống</option><option value="frontA">🎥 Mặt trước A</option><option value="frontB">🎥 Mặt trước B</option>
+    <option value="corner">🎥 Góc giao L</option><option value="outer">🎥 Góc ngoài</option><option value="slant">🎥 Tường chéo</option><option value="leg">🎥 Chân đế</option>
+  </select>
+  <button id="rulesBadge" title="Nguyên tắc thiết kế">📐</button>
 </div>
 
 <div id="hint" class="panel">Chuột trái: xoay 360° · Lăn: zoom theo con trỏ · Chuột phải: kéo · <b>Click vào thanh</b> để xem thông số</div>
@@ -298,8 +338,6 @@ setTimeout(() => { const l = document.getElementById('loading');
   <button data-sheet="left">⚙️<br>Tùy chọn</button>
   <button data-sheet="cut">📋<br>Cắt phôi</button>
   <button data-sheet="cost">💰<br>Dự toán</button>
-  <button id="mbStone">🪨<br>Mặt đá</button>
-  <button id="mbFn">🏷️<br>Công năng</button>
   <button id="mbReset">🔄<br>Góc nhìn</button>
 </div>
 
@@ -479,7 +517,7 @@ let initView = 'iso', initSel = '', initTab = '';
   if (!h.includes('=')) { state.dim.A = 2400; const [m,v,c] = h.split(','); if (m === '2') state.mode = 2; if (v) initView = v; if (c) initSel = c; return; }
   const q = new URLSearchParams(h);
   const app = (str, dict, tgt) => { if (!str) return; const [t,r,d,f] = str.split(','); if (t === 'none' || dict[t]) tgt.type = t; if (r === 'A' || r === 'B') tgt.run = r; if (+d >= 0) tgt.d = +d; if ('f' in tgt) tgt.f = f ? +f : null; };
-  if (q.get('m') === '2') state.mode = 2;
+  if (['1','2','3','4'].includes(q.get('m'))) state.mode = +q.get('m');
   if (['L','R'].includes(q.get('L'))) state.side = q.get('L');
   if (REINF[q.get('g')]) state.reinf = q.get('g');
   if (CORNER[q.get('goc')]) state.corner = q.get('goc');
@@ -959,7 +997,7 @@ function buildStone(lay, apps){
   const sg = new THREE.ExtrudeGeometry(sh, {depth:T_ST, bevelEnabled:false, curveSegments:10});
   sg.rotateX(Math.PI/2); sg.translate(0, H0, 0);   // (x,s) → (x, Y_TOP..H0, z=s)
   const stone = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({color:STONES[state.stone].color, roughness:0.3, metalness:0.08, transparent:true, opacity:0.55, depthWrite:false, side:THREE.DoubleSide}));
-  stone.renderOrder = 2; stone.raycast = () => {};
+  stone.renderOrder = 2; stone.raycast = () => {}; Q.stoneMesh = stone;
   gStone.add(stone);
   gStone.add(new THREE.LineSegments(new THREE.EdgesGeometry(sg, 20), new THREE.LineBasicMaterial({color:0x5b5348})));
 
@@ -1473,6 +1511,8 @@ function renderRules(){
   $('rules').innerHTML = rulesHTML(R);
   $('rulesBox').classList.toggle('bad', bad > 0);
   $('rulesHead').textContent = `📐 Nguyên tắc thiết kế – ${bad ? `✗ ${bad} điều chưa đạt` : `✓ đạt ${R.length}/${R.length}`}`;
+  const bg = $('rulesBadge'); bg.className = bad ? 'badb' : 'okb'; bg.textContent = bad ? `📐 ✗ ${bad} chưa đạt` : `📐 ✓ ${R.length}/${R.length}`;
+  tabbar.querySelector('[data-key="rules"]')?.classList.toggle('alert', bad > 0);
   if (bad) $('rulesBox').open = true;
 }
 function zoneNotes(notes){
@@ -1585,9 +1625,13 @@ function syncItem(kind){
     $(P0 + 'F0').classList.toggle('on', s.f === null);
   }
 }
+// Chế độ xem: 1 = khung inox, 2 = khung + đá, 3 = chỉ mặt đá, 4 = công năng
 function applyVis(){
-  gDims.visible = vis.dims; gWalls.visible = vis.wall; gCodes.visible = vis.code;
-  gStone.visible = state.mode === 2;
+  const m = state.mode, frameOn = m !== 3;
+  gDims.visible = vis.dims; gWalls.visible = vis.wall; gCodes.visible = vis.code && frameOn;
+  gStone.visible = m === 2 || m === 3;
+  if (Q.stoneMesh){ const sm = Q.stoneMesh.material; sm.opacity = m === 3 ? 0.97 : 0.55; sm.depthWrite = m === 3; sm.needsUpdate = true; }
+  gFrame.visible = gFinish.visible = gSlots.visible = frameOn;
   gFn.visible = vis.fn;
   // chế độ công năng: khung inox mờ đi để thấy rõ đồ bên trong
   members.forEach(m => { if (m.material.userData.f) return; m.material.transparent = vis.fn; m.material.opacity = vis.fn ? 0.22 : 1; m.material.depthWrite = !vis.fn; m.material.needsUpdate = true; });
@@ -1616,30 +1660,45 @@ function viewOf(k){ const v = viewDef(k); const p = mir(v.p), t = mir(v.t);
   if (innerWidth < 820 && innerHeight > innerWidth) p.sub(t).multiplyScalar(1.45).add(t); // màn dọc: lùi xa hơn
   return {p, t}; }
 let tween = null;
-function goView(k){ curView = k; const v = viewOf(k); tween = {s:performance.now(), p0:camera.position.clone(), t0:controls.target.clone(), p1:v.p, t1:v.t}; }
+function goView(k){ curView = k; const vc = document.getElementById('vcam'); if (vc && vc.value !== k) vc.value = k; const v = viewOf(k); tween = {s:performance.now(), p0:camera.position.clone(), t0:controls.target.clone(), p1:v.p, t1:v.t}; }
 
 /* ======================= UI ======================= */
 const $ = id => document.getElementById(id);
 const isMobile = () => innerWidth <= 820;
+let lastMode = 1;
 function setMode(n){
-  state.mode = n; if (gStone) gStone.visible = n === 2;
-  $('m1').classList.toggle('on', n === 1); $('m2').classList.toggle('on', n === 2); $('mbStone').classList.toggle('on', n === 2);
+  if (n !== 4) lastMode = n;
+  state.mode = n; vis.fn = n === 4;
+  if (gStone) clearSel();
+  document.querySelectorAll('#vmode button').forEach(b => b.classList.toggle('on', +b.dataset.m === n));
+  $('tFn').classList.toggle('on', n === 4);
+  $('tFn').textContent = n === 4 ? '👁 Đang xem công năng – bấm để tắt' : '👁 Xem công năng trên mô hình';
+  if (gStone) applyVis();
   writeHash();
 }
-$('m1').onclick = () => setMode(1);
-$('m2').onclick = () => setMode(2);
-$('mbStone').onclick = () => setMode(state.mode === 2 ? 1 : 2);
+document.querySelectorAll('#vmode button').forEach(b => b.onclick = () => setMode(+b.dataset.m));
+$('vcam').onchange = e => { goView(e.target.value); e.target.blur(); };
 $('mbReset').onclick = () => goView('iso');
+// Menu tab của panel trái: mỗi lúc 1 mục
+const TAB_ORDER = ['dim','fn','app','struct','finish','view','rules'];
+const TABS = [...document.querySelectorAll('#left details.sec')].sort((a, b) => TAB_ORDER.indexOf(a.dataset.key) - TAB_ORDER.indexOf(b.dataset.key));
+const tabbar = document.createElement('div'); tabbar.id = 'ltabs';
+TABS.forEach(d => { d.open = true; const b = document.createElement('button'); b.textContent = d.dataset.tab; b.dataset.key = d.dataset.key; b.onclick = () => openTab(d.dataset.key); tabbar.appendChild(b); });
+$('sub').after(tabbar);
+function openTab(k){
+  if (!TABS.some(d => d.dataset.key === k)) k = 'dim';
+  TABS.forEach(d => d.classList.toggle('act', d.dataset.key === k));
+  tabbar.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.key === k));
+  try { localStorage.setItem('kb_tab', k); } catch(e) {}
+  $('left').scrollTop = 0;
+}
+openTab(localStorage.getItem('kb_tab') || 'dim');
+$('rulesBadge').onclick = () => { openTab('rules'); if (isMobile()) openSheet('left'); };
+setTimeout(() => $('hint').classList.add('gone'), 9000);
 const tg = (id, key, obj) => $(id).onclick = () => { if (key) { vis[key] = !vis[key]; $(id).classList.toggle('on', vis[key]); applyVis(); } else { obj.visible = !obj.visible; $(id).classList.toggle('on', obj.visible); } };
 tg('tDims','dims'); tg('tWall','wall'); tg('tCode','code'); tg('tGrid', null, grid);
-function setFnView(on){
-  vis.fn = on; clearSel();
-  $('tFn').classList.toggle('on', on); $('mbFn').classList.toggle('on', on);
-  $('tFn').textContent = on ? '👁 Đang xem công năng – bấm để tắt' : '👁 Xem công năng trên mô hình';
-  applyVis();
-}
-$('tFn').onclick = () => setFnView(!vis.fn);
-$('mbFn').onclick = () => { setFnView(!vis.fn); if (vis.fn) closeSheets(); };
+const setFnView = on => setMode(on ? 4 : lastMode);
+$('tFn').onclick = () => setFnView(state.mode !== 4);
 $('fnList').addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.b){ const b = Q.bays.find(b => b.id === t.dataset.b); if (t.value === b.auto) delete state.fn[b.id]; else state.fn[b.id] = t.value; }
