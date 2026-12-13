@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Khung tủ bếp dưới chữ L – Inox 304 hộp 0.8mm</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
 <style>
   :root{--blue:#1f5fd6;--bd:#c9d1db;--mbar:58px}
   *{box-sizing:border-box}
@@ -57,6 +59,13 @@
   .rk b{font-size:12px}.rk .v{color:#556}.rk .why{color:#5b6573}
   .rk.ok>i{color:#1d7a3a;font-style:normal;font-weight:700}.rk.bad>i{color:#c62828;font-style:normal;font-weight:700}
   .rk.bad b{color:#b3261e}
+  #rulesBadge.warnb{background:#fff4e0;color:#8a4500;border-color:#f3c27a}
+  #checks{margin-top:10px}
+  .chk-h{font-size:12.5px;margin-bottom:4px}
+  .chk{display:flex;gap:8px;align-items:flex-start;font-size:11.5px;line-height:1.45;padding:6px 8px;margin-top:5px;border-radius:10px;background:#fff8ec;border:1px solid #f3d9a8;cursor:pointer}
+  .chk.ok{background:#eef8f1;border-color:#b6dfc2}
+  .chk input{margin-top:3px}
+  .chk b{font-size:12px}
   #presets{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px}
   #presets button{text-align:left;padding:5px 7px;line-height:1.3;font-size:11.5px}
   #presets button b{font-size:13px}
@@ -129,7 +138,7 @@
   #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;color:#456;text-align:center;padding:20px}
 
   @media (max-width:1380px){ #hint{display:none} #right{width:420px} }
-  @media (max-width:1300px){ .seg button span{display:none} .seg button{padding:6px 10px;font-size:15px} }
+  @media (max-width:1450px){ .seg button span{display:none} .seg button{padding:6px 10px;font-size:15px} }
   @media (max-width:1100px){ #left{width:330px} #info{left:354px} #right{width:380px} }
   /* ---------- Điện thoại / máy tính bảng dọc ---------- */
   @media (max-width:820px){
@@ -166,6 +175,81 @@
   #mtitle{display:none;position:fixed;left:8px;right:8px;top:8px;padding:6px 10px;font-size:12px;z-index:2;border-radius:10px;cursor:pointer}
   #mtitle .delta{margin-left:4px}
   @media (max-width:820px){ #mtitle{display:block} }
+  /* ================= Material Design 3 (CSS thuần, không thư viện) ================= */
+  :root{
+    --blue:#0b57d0; --md-primary:#0b57d0; --md-on-primary:#fff;
+    --md-pc:#d3e3fd; --md-on-pc:#041e49;            /* primary container */
+    --md-sc:#e8eef7; --md-sc-hover:#dbe3f0;          /* secondary container (nút tonal) */
+    --md-surface:#f8f9fc; --md-s1:#ffffff; --md-s2:#f1f4f9;
+    --md-outline:#c4c7cf; --md-outline-v:#e1e4ea; --md-on-s:#1b1c1f; --md-on-sv:#44474f;
+    --md-shadow:0 1px 2px rgba(16,24,40,.08), 0 6px 20px rgba(16,24,40,.10);
+    --bd:var(--md-outline-v);
+  }
+  html,body{font-family:Roboto,"Segoe UI",Arial,sans-serif;background:#eef1f6;color:var(--md-on-s)}
+  .panel{background:rgba(255,255,255,.93);border:none;border-radius:16px;box-shadow:var(--md-shadow);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  h1{font-size:16px;font-weight:600;letter-spacing:.1px;color:var(--md-on-s)}
+  .sub{color:var(--md-on-sv)}
+  button{border:none;background:var(--md-sc);color:var(--md-on-s);border-radius:20px;padding:6px 14px;font-weight:500;transition:background .15s, box-shadow .15s}
+  button:hover{background:var(--md-sc-hover)}
+  button.on{background:var(--md-primary);color:var(--md-on-primary)}
+  button.on:hover{background:#0a4fbd}
+  .row button{padding:6px 12px;font-size:12.5px}
+  select,input[type=number]{border:1px solid var(--md-outline);border-radius:8px;padding:6px 8px;background:#fff;transition:border-color .15s, box-shadow .15s}
+  select:focus,input[type=number]:focus{outline:none;border-color:var(--md-primary);box-shadow:0 0 0 3px var(--md-pc)}
+  input[type=range],input[type=checkbox]{accent-color:var(--md-primary)}
+  .desc{background:var(--md-s2);border-radius:10px;color:var(--md-on-sv);padding:7px 9px}
+  .warn{border-radius:10px;padding:7px 9px}
+  .small{color:var(--md-on-sv)}
+  .lbl,.dimg .dh{color:var(--md-on-sv);letter-spacing:.06em}
+  a{color:var(--md-primary)}
+  /* tab trái = filter chips */
+  #ltabs{border-bottom:1px solid var(--md-outline-v)}
+  #ltabs button{border:1px solid var(--md-outline);background:#fff;border-radius:8px;padding:5px 10px;font-size:12px;color:var(--md-on-sv)}
+  #ltabs button:hover{background:var(--md-s2)}
+  #ltabs button.on{background:var(--md-pc);color:var(--md-on-pc);border-color:var(--md-pc);font-weight:600}
+  #ltabs button.alert{border-color:#e9a29a;color:#b3261e}
+  #ltabs button.alert.on{background:#f9dedc;color:#410e0b;border-color:#f9dedc}
+  /* chip chú thích màu */
+  .lc{border:1px solid var(--md-outline);border-radius:8px;background:#fff}
+  /* thanh chế độ xem = segmented button */
+  #viewbar{border-radius:28px;padding:6px;transform:none;left:394px;right:494px;margin:0 auto;width:max-content;max-width:calc(100vw - 900px)}
+  @media (max-width:1380px){ #viewbar{right:444px;max-width:calc(100vw - 850px)} }
+  @media (max-width:1100px){ #viewbar{left:354px;right:404px;max-width:calc(100vw - 770px)} }
+  @media (max-width:820px){ #viewbar{left:8px;right:8px;width:auto;max-width:none;margin:0} }
+  .seg{background:transparent;border:1px solid var(--md-outline);border-radius:20px;padding:0;gap:0;overflow:hidden}
+  .seg button{border-radius:0;background:transparent;border-right:1px solid var(--md-outline);color:var(--md-on-s);padding:7px 14px}
+  .seg button:last-child{border-right:none}
+  .seg button:hover{background:var(--md-s2)}
+  .seg button.on{background:var(--md-pc);color:var(--md-on-pc);box-shadow:none}
+  #vcam{border-radius:20px;padding:6px 10px}
+  #rulesBadge{border-radius:8px;border:1px solid transparent}
+  /* thẻ phương án */
+  #presets button{border:1px solid var(--md-outline-v);background:#fff;border-radius:12px;padding:7px 9px}
+  #presets button:hover{background:var(--md-s2)}
+  #presets button.on{background:var(--md-pc);color:var(--md-on-pc);border-color:var(--md-pc)}
+  #presets button.on .pt{color:#2b4a7d}
+  /* panel phải: tab + bảng */
+  #rHead{border-bottom:1px solid var(--md-outline-v);gap:2px}
+  #rHead .tab{background:transparent;border-radius:0;border-bottom:3px solid transparent;padding:8px 12px 6px;color:var(--md-on-sv)}
+  #rHead .tab:hover{background:var(--md-s2)}
+  #rHead .tab.on{color:var(--md-primary);border-bottom-color:var(--md-primary);background:transparent}
+  #sum{background:var(--md-s2);border-bottom:1px solid var(--md-outline-v)}
+  th{color:var(--md-on-sv);font-weight:500;background:#fff}
+  th,td{border-bottom:1px solid var(--md-outline-v)}
+  tr.grp td{background:#eef2f8;color:var(--md-on-s)}
+  tr.it:hover td{background:#f3f6fb}
+  tr.it.sel td{background:var(--md-pc)}
+  tr.tot td{background:#fdf1d6}
+  /* thông tin thanh được chọn */
+  #info .x{background:transparent;border-radius:50%}
+  /* thanh điều hướng điện thoại = navigation bar */
+  #mbar{background:#f3f6fb;border-top:none;box-shadow:0 -2px 10px rgba(16,24,40,.08)}
+  #mbar button{background:transparent;border-radius:16px}
+  #mbar button.on{background:var(--md-pc);color:var(--md-on-pc)}
+  /* thanh cuộn mảnh */
+  #left,#rBody{scrollbar-width:thin;scrollbar-color:#c4c7cf transparent}
+  #left::-webkit-scrollbar,#rBody::-webkit-scrollbar{width:8px}
+  #left::-webkit-scrollbar-thumb,#rBody::-webkit-scrollbar-thumb{background:#c4c7cf;border-radius:8px}
 </style>
 </head>
 <body>
@@ -225,6 +309,7 @@ setTimeout(() => { const l = document.getElementById('loading');
       <button id="tWall" class="on">Tường</button>
       <button id="tCode">Mã thanh</button>
       <button id="tGrid" class="on">Lưới sàn</button>
+      <button id="tMep">🔌 Điện nước & hút mùi</button>
       <button id="copyLink">🔗 Sao chép link</button>
       <button id="printBtn">🖨 In cho thợ</button>
     </div>
@@ -288,9 +373,9 @@ setTimeout(() => { const l = document.getElementById('loading');
     <div class="opt2"><span>Cánh tủ</span>
       <select id="oDoor"><option value="none">Không vẽ cánh</option><option value="acrylic">Acrylic bóng chống ẩm</option><option value="laminate">MDF/Picomat chống ẩm phủ Laminate</option><option value="inox">Cánh inox 304</option><option value="nhomkinh">Nhôm kính</option></select></div>
     <div class="opt2"><span>Ốp tường A</span>
-      <select id="oSpA"><option value="none">Không</option><option value="kinh">Kính cường lực 8mm sơn màu</option><option value="gach">Gạch ốp 300×600</option><option value="decal">Decal dán chống dầu mỡ</option></select></div>
+      <select id="oSpA"><option value="none">Không</option><option value="kinh">Kính cường lực 8mm sơn màu</option><option value="gach">Gạch ốp 300×600</option><option value="gachthe75">Gạch thẻ 75×150</option><option value="gachthe300">Gạch thẻ 75×300</option><option value="decal">Decal dán chống dầu mỡ</option></select></div>
     <div class="opt2"><span>Ốp tường B</span>
-      <select id="oSpB"><option value="none">Không</option><option value="kinh">Kính cường lực 8mm sơn màu</option><option value="gach">Gạch ốp 300×600</option><option value="decal">Decal dán chống dầu mỡ</option></select></div>
+      <select id="oSpB"><option value="none">Không</option><option value="kinh">Kính cường lực 8mm sơn màu</option><option value="gach">Gạch ốp 300×600</option><option value="gachthe75">Gạch thẻ 75×150</option><option value="gachthe300">Gạch thẻ 75×300</option><option value="decal">Decal dán chống dầu mỡ</option></select></div>
     <div class="opt2"><span>Gầm tủ</span>
       <select id="oPlinth"><option value="ho">Để hở bằng chiều cao chân đế – dễ quét dọn, robot hút bụi chui được</option><option value="lui">Len chân lùi vào 78mm (chừa hốc để chân)</option></select></div>
     <div class="opt2"><span>Cao ốp trên đá</span><input id="oSpH" type="number" step="50" min="100" max="1500"></div>
@@ -299,6 +384,7 @@ setTimeout(() => { const l = document.getElementById('loading');
 
   <details class="sec" open data-key="rules" data-tab="📐 Nguyên tắc"><summary>Nguyên tắc thiết kế</summary>
     <details class="rules" id="rulesBox" open><summary id="rulesHead">📐 Nguyên tắc thiết kế</summary><div id="rules"></div></details>
+    <div id="checks"></div>
   </details>
 
 </div>
@@ -430,7 +516,8 @@ const DOORS = {
   inox:    {name:'Cánh inox 304', color:0xcdd3d8, metalness:0.85, roughness:0.3},
   nhomkinh:{name:'Nhôm kính', color:0xa9c4cf, metalness:0.3, roughness:0.1, opacity:0.55},
 };
-const SPLASH = { kinh:'Kính cường lực 8mm sơn màu', gach:'Gạch ốp 300×600', decal:'Decal dán chống dầu mỡ' };
+const SPLASH = { kinh:'Kính cường lực 8mm sơn màu', gach:'Gạch ốp 300×600', gachthe75:'Gạch thẻ 75×150', gachthe300:'Gạch thẻ 75×300', decal:'Decal dán chống dầu mỡ' };
+const TILE = { gach:[600, 300], gachthe75:[150, 75], gachthe300:[300, 75] };   // viên gạch: ngang × cao (mm)
 
 /* ======================= LOẠI ĐÁ MẶT BẾP ======================= */
 // md = giá tiền đá đ/mét dài khổ 600 (lấy từ trang bán – tools/cap-nhat-gia-da.mjs cập nhật gia-da.json)
@@ -466,7 +553,7 @@ const PRICE_DEF = {
   hole_cook: 250000, hole_ban: 250000, hole_am: 300000,
   door_acrylic: 1500000, door_laminate: 1100000, door_inox: 1800000, door_nhomkinh: 1800000,
   hinge: 45000, handle: 50000, plinth: 180000,
-  sp_kinh: 950000, sp_gach: 330000, sp_decal: 35000,
+  sp_kinh: 950000, sp_gach: 330000, sp_gachthe75: 450000, sp_gachthe300: 420000, sp_decal: 35000,
   seam: 200000, corner_magic: 4500000, hole_tap: 100000,
   acc_gao: 2000000, acc_dao: 1800000, acc_giavi: 1800000, acc_bat: 2500000, acc_xoong: 2200000, acc_khay: 400000, acc_rac: 700000, acc_giabat: 1000000,
 };
@@ -482,7 +569,7 @@ const PRICE_SRC = [
   'Cánh Acrylic 1,4–2,0 tr/m² (picomat.vn); nhôm kính 1,2–2,05 tr/m² (namtienwindow.vn 2026); Laminate, inox: ƯỚC TÍNH',
   'Bản lề giảm chấn 15–110k; tay nắm inox 30–150k (duraval.vn, flexhouse.vn)',
   'Kính cường lực 8mm ốp bếp 550k–1,2 tr/m² gồm lắp (tubepdomino.vn 2026, minhthuglass.com)',
-  'Gạch ốp 30×60 115–250k/m² + công ốp 100–200k/m² (hobivietnam.vn, kth-electric.com 2026)',
+  'Gạch ốp 30×60 115–250k/m² + công ốp 100–200k/m² (hobivietnam.vn, kth-electric.com 2026); gạch thẻ 75×150 / 75×300 ~200–350k/m² + công ốp 150–250k/m² (viên nhỏ, công cao hơn): ƯỚC TÍNH',
   'Decal/giấy bạc chống dầu mỡ 19–55k/m², cuộn 0,6×3m ~35–85k (tecki.vn, thitruongsi.com 2026)',
   'Vận chuyển/lắp đặt, vật tư phụ, len chân: ƯỚC TÍNH',
   'Mối nối đá thẳng (dán keo màu, mài phẳng) ~150–300k/mối; kệ góc liên hoàn inox/Garis/Eurogold ~3,5–8 tr/bộ: ƯỚC TÍNH',
@@ -502,14 +589,14 @@ const state = {
   dw:{type:'none', run:'A', d:1500}, oven:{type:'none', run:'B', d:730},
   doors:'none', spA:'none', spB:'none', spH:600,
   bar:{L:6000, trim:20},
-  fn:{}, fnCorner:'loc', dish:'treo', stone:STONE_DEF, plinth:'ho', doorCfg:{},   // công năng: chỉ lưu khoang người dùng đổi khác gợi ý
+  fn:{}, fnCorner:'loc', dish:'treo', stone:STONE_DEF, plinth:'ho', doorCfg:{}, done:[],   // công năng: chỉ lưu khoang người dùng đổi khác gợi ý
 };
 const CORNER = {
   mu:'Ô góc 580×580 thông với khoang đầu cạnh A (và B) – cất đồ ít dùng, với tay vào. Rẻ nhất, không cần phụ kiện.',
   lienhoan:'Khung tự chừa khoang đầu cạnh A lọt lòng 500 cho bộ kệ góc liên hoàn (magic corner): kéo cánh ra là rổ trong góc trượt theo. Cộng giá phụ kiện vào dự toán.',
   kin:'Bịt kín ô góc bằng tấm chặn, không dùng. Khoang đầu A trở thành khoang thường.',
 };
-const vis = {fn:false, dims:true, wall:true, code:false, types:{RED:true,BLUE:true,YEL:true,GREEN:true,GRAY:true}};
+const vis = {mep:false, fn:false, dims:true, wall:true, code:false, types:{RED:true,BLUE:true,YEL:true,GREEN:true,GRAY:true}};
 let initView = 'iso', initSel = '', initTab = '';
 (function readHash(){
   const h = decodeURIComponent(location.hash.slice(1));
@@ -533,6 +620,7 @@ let initView = 'iso', initSel = '', initTab = '';
   if (q.get('gia')){ q.get('gia').split(',').forEach(p => { const [k, v] = p.split(':'); if (k in PRICE_DEF && +v >= 0){ PRICE[k] = +v; priceFromLink++; linkPriceKeys.add(k); } }); }
   if (DOORS[q.get('canh')]) state.doors = q.get('canh');
   if (['ho','lui'].includes(q.get('lc'))) state.plinth = q.get('lc');
+  if (q.get('xong')) state.done = q.get('xong').split(',').filter(Boolean);
   if (q.get('cc')) q.get('cc').split(',').forEach(p => { const [k, v] = p.split(':'); if (/^[AB]\d+$/.test(k) && ['double','near','far'].includes(v)) state.doorCfg[k] = v; });
   if (SPLASH[q.get('opA')]) state.spA = q.get('opA');
   if (SPLASH[q.get('opB')]) state.spB = q.get('opB');
@@ -547,7 +635,7 @@ function hashStr(){
   const gia = Object.keys(PRICE_DEF).filter(k => PRICE[k] !== PRICE_DEF[k]).map(k => `${k}:${PRICE[k]}`).join(',');
   return `#m=${s.mode}&L=${s.side}&kt=${DIM_KEYS.map(k => s.dim[k]).join(',')}&g=${s.reinf}&goc=${s.corner}` +
     `&bep=${it(s.cook)}&chau=${it(s.sink)}&mrb=${it(s.dw)}&lo=${it(s.oven)}` +
-    `&canh=${s.doors}&opA=${s.spA}&opB=${s.spB}&h=${s.spH}&cay=${s.bar.L},${s.bar.trim}&cng=${s.fnCorner}&bat=${s.dish}&da=${s.stone}&lc=${s.plinth}` + (Object.keys(s.doorCfg).length ? `&cc=${Object.entries(s.doorCfg).map(([k, v]) => `${k}:${v}`).join(',')}` : '') +
+    `&canh=${s.doors}&opA=${s.spA}&opB=${s.spB}&h=${s.spH}&cay=${s.bar.L},${s.bar.trim}&cng=${s.fnCorner}&bat=${s.dish}&da=${s.stone}&lc=${s.plinth}` + (s.done.length ? `&xong=${s.done.join(',')}` : '') + (Object.keys(s.doorCfg).length ? `&cc=${Object.entries(s.doorCfg).map(([k, v]) => `${k}:${v}`).join(',')}` : '') +
     (Object.keys(s.fn).length ? `&cn=${Object.entries(s.fn).map(([k, v]) => `${k}:${v}`).join(',')}` : '') + (gia ? `&gia=${gia}` : '');
 }
 const writeHash = () => history.replaceState(null, '', hashStr());
@@ -580,7 +668,7 @@ const V = (x,y,z) => new THREE.Vector3(x,y,z);
 const P = (run, s, y, d) => run === 'A' ? V(s,y,d) : V(d,y,s);   // toạ độ theo cạnh → x,y,z
 
 let members = [], pickables = [], labels = [], groups = [], groupByKey = new Map();
-let gFrame, gCodes, gDims, gStone, gWalls, gFinish, gCutLines, gSlots, gFn, Q, LAY;
+let gFrame, gCodes, gDims, gStone, gWalls, gFinish, gCutLines, gSlots, gFn, gMep, Q, LAY;
 
 /* ======================= HÀM DỰNG HÌNH ======================= */
 function makeMesh(color, geo, matOpt = {}){
@@ -1121,7 +1209,16 @@ function buildWalls(){
 }
 function texCanvas(kind){
   const c = document.createElement('canvas'), x = c.getContext('2d');
-  if (kind === 'gach'){
+  if (kind === 'gachthe75' || kind === 'gachthe300'){   // gạch thẻ xếp so le (kiểu metro)
+    c.width = 512; c.height = 256;
+    x.fillStyle = '#b9b2a6'; x.fillRect(0,0,512,256);
+    const w = 256, h = 128;
+    for (let r = 0; r < 2; r++) for (let k = -1; k < 3; k++){
+      const ox = k * w + (r ? w / 2 : 0); x.fillStyle = '#f4f1ea'; x.fillRect(ox + 3, r * h + 3, w - 6, h - 6);
+      const gr = x.createLinearGradient(ox, r*h, ox, r*h + h); gr.addColorStop(0,'rgba(255,255,255,.5)'); gr.addColorStop(1,'rgba(0,0,0,.06)');
+      x.fillStyle = gr; x.fillRect(ox + 3, r * h + 3, w - 6, h - 6);
+    }
+  } else if (kind === 'gach'){
     c.width = 512; c.height = 256;
     x.fillStyle = '#c4bcae'; x.fillRect(0,0,512,256);
     x.fillStyle = '#efe9de'; x.fillRect(3,3,506,250);
@@ -1196,11 +1293,13 @@ function buildFinish(lay){
       Q.sideArea += (D + 18) / 1000 * yDt / 1000;
     }
   }
-  const H = state.spH, y0 = Y_TOP + T_ST, y1 = y0 + H;
+  const y0 = Y_TOP + T_ST, ck0 = Q.apps.find(a => a.kind === 'cook');
   const splash = (wall, type) => {
     if (type === 'none') return;
+    // tường sau bếp: ốp tối thiểu tới đáy máy hút mùi (dầu mỡ bắn lên vùng này)
+    const toHood = ck0 && ck0.run === wall && hoodGap() > state.spH, H = toHood ? hoodGap() : state.spH, y1 = y0 + H;
     const path = wall === 'A' ? [[0,0],[LA+OV_E,0]] : [[0,0],[0,ZS],[xw(ZW),ZW]];
-    const tw = type === 'gach' ? 600 : 400, th = type === 'gach' ? 300 : 400;
+    const tl = TILE[type], tw = tl ? tl[0] * 2 : 400, th = tl ? tl[1] * 2 : 400;   // texture = 2×2 viên
     const pos = [], uv = []; let dist = 0;
     for (let i = 0; i < path.length-1; i++){
       const [x1,z1] = path[i], [x2,z2] = path[i+1], L = Math.hypot(x2-x1, z2-z1);
@@ -1217,15 +1316,18 @@ function buildFinish(lay){
     const mat = type === 'kinh'
       ? new THREE.MeshPhysicalMaterial({color:0xdde9ee, roughness:0.04, metalness:0, clearcoat:1, transparent:true, opacity:0.78, side:THREE.DoubleSide})
       : new THREE.MeshStandardMaterial({map:texCanvas(type), roughness:type === 'gach' ? 0.25 : 0.6, side:THREE.DoubleSide});
-    const area = dist * H / 1e6;
-    Q.splash[wall] = {type, area, len:dist};
+    const area = dist * H / 1e6, tiles = tl ? Math.ceil(area * 1e6 / (tl[0] * tl[1]) * 1.1) : 0;
+    Q.splash[wall] = {type, area, len:dist, H, y0, y1, tiles, toHood};
     const m = new THREE.Mesh(g, mat);
-    m.userData = {kind:'finish', title:`Ốp tường ${wall}`, spec:`dài ${Math.round(dist)} × cao ${H}mm = ${area.toFixed(2)} m²`, mat:SPLASH[type], loc:`Tường ${wall}, từ mặt đá (${y0}) lên ${y1}`};
+    m.userData = {kind:'finish', title:`Ốp tường ${wall}`, spec:`dài ${Math.round(dist)} × cao ${H}mm = ${area.toFixed(2)} m²${tiles ? ` · ~${tiles} viên (+10%)` : ''}`, mat:SPLASH[type], loc:`Tường ${wall}, từ mặt đá (${y0}) lên ${y1}${toHood ? ' – tới đáy hút mùi' : ''}`};
     pickables.push(m); gFinish.add(m);
-    const lb = makeLabel(`${SPLASH[type]}\n${area.toFixed(2)} m²`, {h:36, color:'#234'});
+    const lb = makeLabel(`${SPLASH[type]}\ndài ${Math.round(dist)} × cao ${H} = ${area.toFixed(2)} m²${tiles ? `\n~${tiles} viên (+10% hao hụt)` : ''}`, {h:36, color:'#234', pri:2});
     lb.position.copy(wall === 'A' ? V(LA * 0.7, y1 - 120, 20) : V(xw(LB * 0.75) + 20, y1 - 120, LB * 0.75)); gFinish.add(lb);
   };
   splash('A', state.spA); splash('B', state.spB);
+  // kích thước chiều cao ốp (đo từ mặt đá) ở đầu tường A
+  Object.entries(Q.splash).forEach(([w, sp]) => { const sx = w === 'A' ? LA - 150 : 0, p0 = w === 'A' ? V(sx, sp.y0, 6) : V(xw(LB - 150) + 6, sp.y0, LB - 150), p1 = p0.clone().setY(sp.y1);
+    dim(gFinish, p0, p1, p0.clone().add(w === 'A' ? V(0,0,90) : V(90,0,0)), p1.clone().add(w === 'A' ? V(0,0,90) : V(90,0,0)), `ốp cao ${sp.H}`, {h:34, arrow:22, color:0x234a6b, textColor:'#234a6b', pri:2}); });
 }
 
 /* ======================= CÔNG NĂNG TỪNG KHOANG ======================= */
@@ -1488,6 +1590,77 @@ function renderFnPanel(bays){
   if (bays.some(b => b.fn === 'bat_xoong' && b.kind !== 'cook')) notes.push('Đã chọn ngăn bát đĩa ở khoang thường – bát nên để ráo trước khi cất vào ngăn kéo.');
   $('fnNotes').innerHTML = notes.map(n => '• ' + n).join('<br>');
 }
+// ---------- điện nước & hút mùi: vị trí đầu chờ gợi ý (đo từ góc tường, cao từ sàn) ----------
+const hoodGap = () => state.cook.type === 'gas' ? 750 : 700;   // đáy hút mùi → mặt đá
+const wallD = (run, s) => run === 'A' ? 0 : xw(s);
+function computeMep(){
+  const H0 = Y_TOP + T_ST, out = [], sk = Q.apps.find(a => a.kind === 'sink'), ck = Q.apps.find(a => a.kind === 'cook');
+  const pt = (key, grp, icon, name, run, sv, y, r, color, note) => out.push({key, grp, icon, name, run, s:Math.round(sv), y:Math.round(y), r, color, note});
+  if (sk){
+    pt('cap', 'nuoc', '💧', 'Cấp nước lạnh – đầu chờ ren 1/2"', sk.run, sk.c + 120, 550, 14, 0x1e88e5, 'Lắp van khoá góc. Máy lọc RO lấy nước từ đường này (chia T).');
+    pt('nong', 'nuoc', '♨️', 'Cấp nước nóng (nếu dùng bình nóng lạnh)', sk.run, sk.c - 120, 550, 14, 0xe53935, 'Không dùng nước nóng ở chậu thì bỏ, bịt đầu chờ.');
+    pt('thoat', 'nuoc', '🕳️', 'Thoát nước chậu – ống PVC Ø49–60 chờ ra tường', sk.run, sk.c, 420, 28, 0x5f6368, 'Thấp hơn đáy xi phông ~100, dốc ≥ 2% về trục chính. Ống thải của máy lọc RO nối chung vào đây.');
+    if (state.corner === 'mu' && state.fnCorner === 'loc') pt('dien_ro', 'dien', '🔌', 'Ổ cắm máy lọc RO (có nắp chống nước)', 'A', D / 2, 650, 16, 0xf9a825, 'Đặt trong ô góc, cao hơn đường thoát nước, xa đầu ống cấp.');
+  }
+  if (ck){
+    const gas = state.cook.type === 'gas';
+    pt('dien_bep', 'dien', gas ? '🔥' : '⚡', gas ? 'Van khoá gas + ống dẫn gas' : 'Ổ cắm / đầu chờ bếp từ 32A', ck.run, ck.c + 150, 650, 18, gas ? 0xff7043 : 0xf9a825,
+      gas ? 'Van đặt chỗ dễ với, ống dẫn không đi sát nguồn nhiệt.' : 'Dây riêng 4–6mm² về aptomat 32A. Đặt sau ngăn kéo trên – dùng ngăn kéo sâu ≤ 450 để chừa chỗ.');
+    const gap = hoodGap(), hw = ck.W > 700 ? 900 : 700;
+    out.hood = {run:ck.run, s:ck.c, w:hw, y:H0 + gap, gap};
+    pt('dien_hut', 'hut', '🔌', `Ổ cắm máy hút mùi`, ck.run, ck.c + 160, H0 + gap + 600, 14, 0xf9a825, 'Nằm trong ống che của máy hút mùi (không lộ ra ngoài).');
+    pt('ong_hut', 'hut', '🌀', 'Lỗ thoát khí hút mùi Ø150', ck.run, ck.c, H0 + gap + 720, 75, 0x78909c, 'Khoan xuyên tường ra ngoài, dốc ra ngoài 1–2°, có van một chiều + chụp chắn mưa. Tường không thông ra ngoài → đi ống lên trần. Máy dùng ống Ø120 thì khoan Ø130.');
+    // ổ cắm mặt bếp: giữa khu sơ chế + cạnh bếp phía ngoài; cao ~250 trên mặt đá
+    const nearCk = ck.c - ck.W/2;
+    if (sk && sk.run !== ck.run && nearCk - SD >= 300) pt('o_cam1', 'dien', '🔌', 'Ổ cắm đôi mặt bếp (khu sơ chế)', ck.run, SD + (nearCk - SD) / 2, H0 + 250, 14, 0xf9a825, 'Cho máy xay, ấm siêu tốc. Cách mép chậu ≥ 600, cách mép bếp ≥ 150.');
+    const farCk = ck.c + ck.W/2, endCk = RUN[ck.run].end;
+    if (endCk - farCk >= 250) pt('o_cam2', 'dien', '🔌', 'Ổ cắm đôi cạnh bếp (nồi cơm, lò vi sóng)', ck.run, Math.min(endCk - 120, farCk + 200), H0 + 250, 14, 0xf9a825, 'Cách mép bếp ≥ 150 để dây không vắt qua vùng nóng.');
+  }
+  return out;
+}
+function buildMep(mep){
+  const mat = (c, o = 1) => new THREE.MeshStandardMaterial({color:c, transparent:o < 1, opacity:o, roughness:0.5, depthWrite:o >= 1});
+  mep.forEach(m => {
+    const d = wallD(m.run, m.s) + 4, disc = new THREE.Mesh(new THREE.CylinderGeometry(m.r, m.r, 8, 28), mat(m.color));
+    disc.position.copy(P(m.run, m.s, m.y, d)); if (m.run === 'A') disc.rotation.x = Math.PI / 2; else disc.rotation.z = Math.PI / 2;
+    disc.raycast = () => {}; gMep.add(disc);
+    if (m.r < 40){ const ring = new THREE.Mesh(new THREE.TorusGeometry(m.r + 10, 3, 8, 28), mat(m.color)); ring.position.copy(disc.position); if (m.run === 'B') ring.rotation.y = Math.PI / 2; ring.raycast = () => {}; gMep.add(ring); }
+    const lb = makeLabel(`${m.icon} ${m.name}\ncao ${m.y} từ sàn · cách góc ${m.s}`, {h:28, color:'#' + m.color.toString(16).padStart(6,'0'), border:'#' + m.color.toString(16).padStart(6,'0'), pri:2.4});
+    lb.position.copy(P(m.run, m.s, m.y + m.r + 70, d + 40)); gMep.add(lb);
+  });
+  const h = mep.hood; if (!h) return;
+  const d0 = wallD(h.run, h.s) + 2, body = (s0, s1, y0, y1, dd0, dd1, m) => { const a = P(h.run, s0, y0, dd0), b = P(h.run, s1, y1, dd1);
+    const me = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(b.x-a.x), Math.abs(b.y-a.y), Math.abs(b.z-a.z)), m); me.position.copy(a).add(b).multiplyScalar(0.5); me.raycast = () => {}; gMep.add(me); };
+  body(h.s - h.w/2, h.s + h.w/2, h.y, h.y + 90, d0, d0 + 500, mat(0xb0b7bf, 0.85));          // thân hút mùi
+  body(h.s - 140, h.s + 140, h.y + 90, h.y + 950, d0, d0 + 260, mat(0xc5cbd2, 0.45));        // ống che
+  const lb = makeLabel(`🌀 Máy hút mùi ${h.w / 10}cm\nđáy cách mặt đá ${h.gap} (cao ${h.y} từ sàn)`, {h:32, color:'#455a64', border:'#455a64', pri:2.5});
+  lb.position.copy(P(h.run, h.s, h.y - 70, d0 + 300)); gMep.add(lb);
+  dim(gMep, P(h.run, h.s - h.w/2 - 40, Y_TOP + T_ST, d0 + 250), P(h.run, h.s - h.w/2 - 40, h.y, d0 + 250), P(h.run, h.s - h.w/2 - 90, Y_TOP + T_ST, d0 + 250), P(h.run, h.s - h.w/2 - 90, h.y, d0 + 250),
+    `${h.gap}`, {h:34, arrow:24, color:0x455a64, textColor:'#455a64', pri:2.5});
+}
+const CHECKS = [
+  {key:'nuoc', title:'Ống cấp & thoát nước chậu', mep:['cap','nong','thoat']},
+  {key:'dien_ro', title:'Ổ điện máy lọc nước', mep:['dien_ro']},
+  {key:'dien_bep', title:'Điện / gas cho bếp', mep:['dien_bep']},
+  {key:'o_cam', title:'Ổ cắm trên mặt bếp', mep:['o_cam1','o_cam2']},
+  {key:'hut_mui', title:'Máy hút mùi: khổ, cao lắp, lỗ thoát khí, ổ điện', mep:['dien_hut','ong_hut'], hood:true},
+  {key:'op_tuong', title:'Ốp tường: vật liệu, chiều cao, số viên', splash:true},
+];
+function checksData(){
+  return CHECKS.map(c => {
+    const pts = (c.mep || []).map(k => Q.mep.find(m => m.key === k)).filter(Boolean), lines = pts.map(m => `${m.icon} ${m.name}: cạnh ${m.run}, cách góc ${m.s}, cao ${m.y} từ sàn`);
+    if (c.hood && Q.mep.hood) lines.unshift(`🌀 Máy hút mùi ${Q.mep.hood.w / 10}cm, tâm trùng tâm bếp, đáy cao ${Q.mep.hood.y} từ sàn (cách mặt đá ${Q.mep.hood.gap})`);
+    if (c.splash){ const sp = Object.entries(Q.splash); lines.push(...(sp.length ? sp.map(([w, x]) => `Tường ${w}: ${SPLASH[x.type]} ${Math.round(x.len)} × ${x.H} = ${x.area.toFixed(2)} m²${x.tiles ? `, ~${x.tiles} viên` : ''}`) : ['Chưa chọn vật liệu ốp (tab Hoàn thiện).'])); }
+    if (!lines.length) return null;
+    return {...c, lines, done:state.done.includes(c.key)};
+  }).filter(Boolean);
+}
+function renderChecks(){
+  const C = checksData(), left = C.filter(c => !c.done).length;
+  $('checks').innerHTML = `<div class="chk-h">📋 Chuẩn bị điện nước & hoàn thiện – <b>${left ? `${left} mục chưa chốt` : 'đã chốt hết'}</b><br><span class="small">Vị trí là gợi ý; xem trên mô hình ở chế độ 🏷️ Công năng. Đánh dấu khi đã thống nhất với thợ.</span></div>` +
+    C.map(c => `<label class="chk ${c.done ? 'ok' : ''}"><input type="checkbox" data-chk="${c.key}"${c.done ? ' checked' : ''}><span><b>${c.title}</b><br>${c.lines.map(l => `<span class="why">${l}</span>`).join('<br>')}</span></label>`).join('');
+  return left;
+}
 // Nguyên tắc thiết kế – tự kiểm tra mỗi lần dựng lại
 function rulesData(){
   const z = k => (Q.zones || []).find(x => x.key === k), H0 = Y_TOP + T_ST, R = [];
@@ -1500,6 +1673,9 @@ function rulesData(){
   if (z('bay')) add(z('bay').len >= 300, 'Cạnh bếp còn ≥ 300mm mặt đá', 'Đặt nồi; tay cầm nồi không thò ra lối đi.', `${z('bay').len}mm`);
   add(OV_F >= 25, 'Đá đua trước ≥ 25mm', 'Che kín mép cánh 18mm, nước chảy xuống không thấm vào cánh.', `${OV_F}mm`);
   if (Q.apps.length) add(Q.apps.every(a => a.f >= OV_F + 30), 'Lỗ khoét không đè xà, cách mép đá ≥ 60mm', 'Tránh nứt đá ở dải mỏng phía trước lỗ.', Q.apps.map(a => `${a.name.toLowerCase()} ${a.f}`).join(', '));
+  const needWalls = [...new Set(Q.apps.map(a => a.run))];
+  if (needWalls.length) add(needWalls.every(w => state['sp' + w] !== 'none'), 'Tường sau chậu & bếp có ốp chống bẩn', 'Dầu mỡ, nước bắn lên tường; sau bếp ốp tới đáy hút mùi.',
+    needWalls.map(w => `tường ${w}: ${state['sp' + w] === 'none' ? 'chưa ốp' : SPLASH[state['sp' + w]]}`).join(', '));
   if (Q.bays.some(b => b.kind === 'cook')) add(Q.bays.filter(b => b.kind === 'cook').every(b => b.fn === 'xoong2' || b.fn === 'trong'), 'Dưới bếp từ chỉ để xoong nồi', 'Khoang ấm do quạt tản nhiệt; hơi ẩm bát ướt hại mạch bếp.', '');
   return R;
 }
@@ -1511,8 +1687,11 @@ function renderRules(){
   $('rules').innerHTML = rulesHTML(R);
   $('rulesBox').classList.toggle('bad', bad > 0);
   $('rulesHead').textContent = `📐 Nguyên tắc thiết kế – ${bad ? `✗ ${bad} điều chưa đạt` : `✓ đạt ${R.length}/${R.length}`}`;
-  const bg = $('rulesBadge'); bg.className = bad ? 'badb' : 'okb'; bg.textContent = bad ? `📐 ✗ ${bad} chưa đạt` : `📐 ✓ ${R.length}/${R.length}`;
-  tabbar.querySelector('[data-key="rules"]')?.classList.toggle('alert', bad > 0);
+  const left = renderChecks(), bg = $('rulesBadge');
+  bg.className = bad ? 'badb' : left ? 'warnb' : 'okb';
+  bg.textContent = (bad ? `📐 ✗ ${bad}` : `📐 ✓ ${R.length}/${R.length}`) + (left ? ` · 📋 ${left}` : '');
+  bg.title = `${bad ? bad + ' nguyên tắc chưa đạt' : 'Đạt mọi nguyên tắc'}${left ? ` · ${left} mục điện nước / hoàn thiện chưa chốt` : ''} – bấm để xem`;
+  tabbar.querySelector('[data-key="rules"]')?.classList.toggle('alert', bad > 0 || left > 0);
   if (bad) $('rulesBox').open = true;
 }
 function zoneNotes(notes){
@@ -1548,8 +1727,8 @@ function build(){
   members = []; pickables = []; labels = []; groups = []; groupByKey = new Map(); Q = {};
   world.scale.x = state.side === 'R' ? -1 : 1;
   gFrame = new THREE.Group(); gCodes = new THREE.Group(); gDims = new THREE.Group(); gStone = new THREE.Group();
-  gWalls = new THREE.Group(); gFinish = new THREE.Group(); gCutLines = new THREE.Group(); gSlots = new THREE.Group(); gFn = new THREE.Group();
-  world.add(gFrame, gCodes, gDims, gStone, gWalls, gFinish, gCutLines, gSlots, gFn);
+  gWalls = new THREE.Group(); gFinish = new THREE.Group(); gCutLines = new THREE.Group(); gSlots = new THREE.Group(); gFn = new THREE.Group(); gMep = new THREE.Group();
+  world.add(gFrame, gCodes, gDims, gStone, gWalls, gFinish, gCutLines, gSlots, gFn, gMep);
 
   const warn = [], apps = getApps(), slots = getSlots();
   LAY = {A:layoutRun('A', apps, slots, warn), B:layoutRun('B', apps, slots, warn)};
@@ -1568,7 +1747,7 @@ function build(){
   Q.stone = stoneLayout(placed, warn);
   Q.bays = computeBays(LAY, warn);
   Q.taps = tapHoles(placed, warn);
-  buildFrame(LAY); buildRails(Q.bays); if (WMAX > 0) buildReinf(LAY, warn); buildStone(LAY, placed); buildDims(LAY); buildWalls(); buildFinish(LAY); buildSlots(LAY); buildFn(Q.bays);
+  buildFrame(LAY); buildRails(Q.bays); if (WMAX > 0) buildReinf(LAY, warn); buildStone(LAY, placed); buildDims(LAY); buildWalls(); buildFinish(LAY); buildSlots(LAY); buildFn(Q.bays); Q.mep = computeMep(); buildMep(Q.mep);
   Q.apps = placed;
   Q.slots = [...LAY.A.slots, ...LAY.B.slots];
 
@@ -1632,7 +1811,7 @@ function applyVis(){
   gStone.visible = m === 2 || m === 3;
   if (Q.stoneMesh){ const sm = Q.stoneMesh.material; sm.opacity = m === 3 ? 0.97 : 0.55; sm.depthWrite = m === 3; sm.needsUpdate = true; }
   gFrame.visible = gFinish.visible = gSlots.visible = frameOn;
-  gFn.visible = vis.fn;
+  gFn.visible = vis.fn; gMep.visible = vis.fn || vis.mep;
   // chế độ công năng: khung inox mờ đi để thấy rõ đồ bên trong
   members.forEach(m => { if (m.material.userData.f) return; m.material.transparent = vis.fn; m.material.opacity = vis.fn ? 0.22 : 1; m.material.depthWrite = !vis.fn; m.material.needsUpdate = true; });
   members.forEach(m => { const on = vis.types[m.userData.type]; m.visible = on; m.userData.label.visible = on; });
@@ -1696,7 +1875,9 @@ openTab(localStorage.getItem('kb_tab') || 'dim');
 $('rulesBadge').onclick = () => { openTab('rules'); if (isMobile()) openSheet('left'); };
 setTimeout(() => $('hint').classList.add('gone'), 9000);
 const tg = (id, key, obj) => $(id).onclick = () => { if (key) { vis[key] = !vis[key]; $(id).classList.toggle('on', vis[key]); applyVis(); } else { obj.visible = !obj.visible; $(id).classList.toggle('on', obj.visible); } };
-tg('tDims','dims'); tg('tWall','wall'); tg('tCode','code'); tg('tGrid', null, grid);
+tg('tDims','dims'); tg('tWall','wall'); tg('tCode','code'); tg('tGrid', null, grid); tg('tMep','mep');
+$('checks').addEventListener('change', e => { const k = e.target.dataset.chk; if (!k) return;
+  state.done = e.target.checked ? [...new Set([...state.done, k])] : state.done.filter(x => x !== k); renderRules(); writeHash(); });
 const setFnView = on => setMode(on ? 4 : lastMode);
 $('tFn').onclick = () => setFnView(state.mode !== 4);
 $('fnList').addEventListener('change', e => {
@@ -2017,8 +2198,22 @@ function stoneHTML(){
     h += `<tr><td><b>${a.name}</b> – cạnh ${a.run}<br><span class="small">${a.note ?? 'Góc lỗ bo R10 chống nứt.'}</span></td><td class="n">khoét <b>${a.W}×${a.D}</b> R${a.R}<br>tâm cách đầu hồi ${a.run} ${a.dEff}<br>mép lỗ cách mép trước ${r.f}</td></tr>`; });
   return h + `</tbody></table><div class="small">Khổ đá tối đa ${SLAB}mm. Mối nối đặt cách mép lỗ ≥ 150.</div>`;
 }
+function mepHTML(){
+  if (!Q.mep.length && !Object.keys(Q.splash).length) return '';
+  let h = `<div class="lbl">Điện nước & hút mùi (vị trí gợi ý)</div><table><thead><tr><th>Đầu chờ</th><th class="n">Cạnh</th><th class="n">Cách góc</th><th class="n">Cao từ sàn</th></tr></thead><tbody>`;
+  if (Q.mep.hood) h += `<tr><td>🌀 Máy hút mùi ${Q.mep.hood.w / 10}cm (đáy)</td><td class="n">${Q.mep.hood.run}</td><td class="n">tâm ${Q.mep.hood.s}</td><td class="n">${Q.mep.hood.y}</td></tr>`;
+  Q.mep.forEach(m => h += `<tr><td>${m.icon} ${m.name}<br><span class="small">${m.note}</span></td><td class="n">${m.run}</td><td class="n">${m.s}</td><td class="n">${m.y}</td></tr>`);
+  h += `</tbody></table>`;
+  const sp = Object.entries(Q.splash);
+  if (sp.length){
+    h += `<div class="lbl">Ốp tường</div><table><tbody>`;
+    sp.forEach(([w, x]) => h += `<tr><td>Tường ${w}: ${SPLASH[x.type]}${x.toHood ? '<br><span class="small">ốp tới đáy hút mùi</span>' : ''}</td><td class="n">dài ${Math.round(x.len)} × cao ${x.H}<br>${x.area.toFixed(2)} m²${x.tiles ? ` · ~${x.tiles} viên` : ''}</td></tr>`);
+    h += `</tbody></table>`;
+  }
+  return h;
+}
 function extrasHTML(){
-  let h = `<div class="lbl">Công năng từng khoang</div>` + fnTableHTML(Q.bays);
+  let h = `<div class="lbl">Công năng từng khoang</div>` + fnTableHTML(Q.bays) + mepHTML();
   if (Q.slots.length){
     h += `<div class="lbl">Khoang thiết bị</div><table><tbody>`;
     Q.slots.forEach(t => h += `<tr><td><b>${t.name}</b> – cạnh ${t.run}<br><span class="small">${SLOTS[t.kind].note}</span></td><td class="n">lọt lòng ${t.bay[1]-t.bay[0]-40}<br>tâm cách đầu hồi ${t.dEff}</td></tr>`);
@@ -2221,6 +2416,7 @@ function printReport(){
     <div>${opt.join('<br>')}</div>
     ${warns ? `<div class="warn">${warns}</div>` : ''}
     <h2>Nguyên tắc thiết kế (kiểm tra trước khi làm)</h2>${rulesHTML(rulesData())}
+    <h2>Chuẩn bị điện nước & hoàn thiện</h2>${checksData().map(c => `<div class="rk ${c.done ? 'ok' : 'bad'}"><i>${c.done ? '✓ đã chốt' : '☐ chưa chốt'}</i> <b>${c.title}</b><br>${c.lines.map(l => `<span class="why">${l}</span>`).join('<br>')}</div>`).join('')}
     <div class="imgs"><img src="${iso}"><img src="${top}"></div>
     <h2>Công năng từng khoang</h2><img src="${fnImg}">
     <h2>Bảng cắt phôi</h2>${cutListHTML()}
