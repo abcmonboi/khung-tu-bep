@@ -277,6 +277,20 @@
   #mbar{background:#f3f6fb;border-top:none;box-shadow:0 -2px 10px rgba(16,24,40,.08)}
   #mbar button{background:transparent;border-radius:16px}
   #mbar button.on{background:var(--md-pc);color:var(--md-on-pc)}
+  /* thuật ngữ: từ được gạch chân + tooltip + tab Thuật ngữ */
+  .gl{text-decoration:underline dotted #7a8aa3;text-underline-offset:2px;cursor:help}
+  .gl:hover{color:var(--md-primary);text-decoration-color:var(--md-primary)}
+  #gtip{position:fixed;z-index:20;max-width:320px;background:#1f2633;color:#f2f4f8;font-size:12px;line-height:1.45;padding:8px 10px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:none}
+  #gtip.on{display:block}
+  #gtip b{display:block;font-size:12.5px;margin-bottom:2px;color:#fff}
+  #gtip a{display:inline-block;margin-top:5px;color:#9cc2ff;text-decoration:none;font-weight:600}
+  #gq{width:100%;margin:8px 0 2px;border:1px solid var(--md-outline);border-radius:20px;padding:7px 12px;font:inherit;font-size:13px}
+  #gq:focus{outline:none;border-color:var(--md-primary);box-shadow:0 0 0 3px var(--md-pc)}
+  .gcat{font-size:11px;color:var(--md-on-sv);text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin:12px 0 2px}
+  .gi{font-size:12px;line-height:1.45;padding:6px 8px;margin-top:4px;border-radius:10px;background:var(--md-s2);transition:background .3s, box-shadow .3s}
+  .gi b{font-size:12.5px}.gi .ga{color:var(--md-on-sv);font-size:11px}
+  .gi.flash{background:var(--md-pc);box-shadow:0 0 0 2px var(--md-primary)}
+  @media (max-width:820px){ #gtip{max-width:calc(100vw - 24px)} #gq{font-size:16px} }
   /* thanh cuộn mảnh */
   #left,#rBody{scrollbar-width:thin;scrollbar-color:#c4c7cf transparent}
   #left::-webkit-scrollbar,#rBody::-webkit-scrollbar{width:8px}
@@ -467,6 +481,12 @@ setTimeout(() => { const l = document.getElementById('loading');
   <details class="sec" open data-key="rules" data-tab="📐 Nguyên tắc"><summary>Nguyên tắc thiết kế</summary>
     <details class="rules" id="rulesBox" open><summary id="rulesHead">📐 Nguyên tắc thiết kế</summary><div id="rules"></div></details>
     <div id="checks"></div>
+  </details>
+
+  <details class="sec" open data-key="gloss" data-tab="📖 Thuật ngữ"><summary>Thuật ngữ kỹ thuật</summary>
+    <div class="small" style="margin-top:2px">Từ có <span class="gl" style="cursor:default">gạch chân chấm</span> ở khắp trang: rê chuột (hoặc chạm) để xem giải thích nhanh.</div>
+    <input id="gq" type="search" placeholder="Tìm: hàn TIG, phôi, phủ bì…" autocomplete="off">
+    <div id="glist"></div>
   </details>
 
 </div>
@@ -2350,7 +2370,7 @@ document.querySelectorAll('#vmode button').forEach(b => b.onclick = () => setMod
 $('vcam').onchange = e => { goView(e.target.value); e.target.blur(); };
 $('mbReset').onclick = () => goView('iso');
 // Menu tab của panel trái: mỗi lúc 1 mục
-const TAB_ORDER = ['dim','fn','app','struct','finish','view','rules'];
+const TAB_ORDER = ['dim','fn','app','struct','finish','view','rules','gloss'];
 const TABS = [...document.querySelectorAll('#left details.sec')].sort((a, b) => TAB_ORDER.indexOf(a.dataset.key) - TAB_ORDER.indexOf(b.dataset.key));
 const tabbar = document.createElement('div'); tabbar.id = 'ltabs';
 TABS.forEach(d => { d.open = true; const b = document.createElement('button'); b.textContent = d.dataset.tab; b.dataset.key = d.dataset.key; b.onclick = () => openTab(d.dataset.key); tabbar.appendChild(b); });
@@ -2364,6 +2384,185 @@ function openTab(k){
 }
 openTab(localStorage.getItem('kb_tab') || 'dim');
 $('rulesBadge').onclick = () => { openTab('rules'); if (isMobile()) openSheet('left'); };
+
+/* ======================= THUẬT NGỮ KỸ THUẬT ======================= */
+// [nhóm, khoá, tên, [tên gọi khác], giải thích, tự gạch chân trên trang? (mặc định có)]
+// Từ quá phổ thông (cột, khoang, cây…) chỉ có trong tab Thuật ngữ, không gạch chân để trang khỏi rối.
+const GLOSS = [
+  ['Khung & vật liệu','inox304','Inox 304',['inox 304'],'Thép không gỉ chứa khoảng 18% crôm, 8% niken – chống gỉ tốt trong môi trường bếp ẩm, nhiều dầu muối. Loại nên dùng cho khung tủ bếp.'],
+  ['Khung & vật liệu','inox201','Inox 201',['inox 201'],'Inox rẻ hơn, ít niken nên dễ ố gỉ ở chỗ ẩm và mối hàn. Nhìn giống 304 – phân biệt bằng thuốc thử inox (nhỏ lên, 201 đổi màu).'],
+  ['Khung & vật liệu','hop','Hộp inox (20×40×0.8…)',['hộp 30×60','hộp 20×40','hộp 20×20','30×60','20×40','20×20','30×60×0.8','20×40×0.8','20×20×0.8','inox hộp'],'Ống inox rỗng tiết diện vuông / chữ nhật. "20×40×0.8" = mặt ngoài 20mm × 40mm, thành dày 0.8mm. "Đặt đứng" = cạnh dài (40 hoặc 60) theo chiều thẳng đứng để chịu uốn tốt hơn.'],
+  ['Khung & vật liệu','dem','Dem / li (độ dày)',['dem','zem'],'Cách thợ gọi độ dày: 1 dem = 0,1mm (hộp "8 dem" = 0,8mm). "Li" đúng ra là 1mm nhưng nhiều người nói "6 li" để chỉ 0,6mm – nên hỏi lại cho chắc.', false],
+  ['Khung & vật liệu','xa','Xà',['xà trên','xà đáy','xà đỏ','xà trước','xà sau','xà'],'Thanh nằm ngang chạy suốt theo chiều dài tủ. Xà trên (màu đỏ, hộp 30×60) đỡ mặt đá; xà đáy ở dưới cùng, đứng trên chân đế.'],
+  ['Khung & vật liệu','do','Đố',['đố ngang','đố'],'Thanh ngắn nằm ngang theo chiều sâu tủ, nối xà trước với xà sau – vừa chia khoang vừa đỡ đá. "Đố viền lỗ" là đố đặt sát quanh lỗ khoét chậu / bếp.'],
+  ['Khung & vật liệu','cot','Cột (cột đứng)',['cột đứng'],'Thanh đứng nối xà đáy với xà trên, chia tủ thành các khoang.', false],
+  ['Khung & vật liệu','khoang','Khoang',[],'Ô tủ giữa 2 cột liền nhau. Mỗi khoang thường lắp 1–2 cánh hoặc các ngăn kéo.', false],
+  ['Khung & vật liệu','chande','Chân đế',['chân đế'],'Đoạn hộp ngắn dưới xà đáy, nâng khung cách sàn (thường 100–150mm) cho dễ lau sàn và tránh nước.', false],
+  ['Khung & vật liệu','tangchinh','Đế tăng chỉnh',['đế tăng chỉnh','chân tăng chỉnh'],'Chân có trục ren vặn lên / xuống được, lắp dưới chân đế để bù sàn không phẳng và chỉnh mặt khung thăng bằng.'],
+  ['Khung & vật liệu','giang','Giằng',['giằng phụ','giằng đáy','thanh giằng','giằng'],'Thanh phụ để khung không bị xô lệch, hoặc để kê tấm đáy khoang. Chịu lực ít hơn xà và cột.'],
+  ['Khung & vật liệu','dauhoi','Đầu hồi / vách hồi',['đầu hồi','vách hồi'],'Đầu hồi = đầu ngoài cùng của dãy tủ (phía không áp tường). Vách hồi = tấm che kín mặt bên ở đầu hồi.'],
+  ['Khung & vật liệu','gocmu','Góc giao chữ L / ô góc mù',['góc giao chữ L','góc giao','ô góc mù','góc mù','ô góc'],'Phần góc nơi 2 cạnh tủ gặp nhau. Ô góc nằm sâu trong góc, khó với tay nên gọi là "góc mù" – hoặc để đồ ít dùng, hoặc lắp kệ góc liên hoàn.'],
+  ['Khung & vật liệu','magic','Kệ góc liên hoàn (magic corner)',['kệ góc liên hoàn','magic corner'],'Bộ rổ kim loại trên ray: kéo cánh ra thì rổ trong ô góc trượt theo ra ngoài, lấy đồ trong góc mù dễ dàng.'],
+  ['Khung & vật liệu','batray','Thanh bắt ray',['thanh bắt ray'],'Khung inox không có vách gỗ để bắt vít ray ngăn kéo, nên hàn thêm thanh ngang ở 2 bên khoang làm chỗ vít ray trượt.'],
+  ['Khung & vật liệu','ray','Ray trượt / ray giảm chấn',['ray trượt','ray giảm chấn'],'Cặp thanh kim loại có bi hoặc con lăn để ngăn kéo, kệ kéo trượt ra vào. Loại giảm chấn có piston, tự đóng êm.'],
+  ['Khung & vật liệu','banle','Bản lề giảm chấn',['bản lề giảm chấn','bản lề'],'Bản lề cánh tủ có piston dầu – cánh tự hút vào và đóng êm, không đập.'],
+  ['Khung & vật liệu','lenchan','Len chân',['len chân'],'Tấm che phần hở dưới gầm tủ (giữa sàn và đáy tủ), thường lùi vào để chừa chỗ để mũi chân khi đứng nấu.'],
+  ['Khung & vật liệu','tamday','Tấm đáy khoang',['tấm đáy'],'Tấm inox hoặc nhôm Alu đặt lên xà đáy và giằng đáy, làm sàn cho mỗi khoang để đặt đồ.'],
+  ['Khung & vật liệu','tuongcheo','Tường chéo',['tường chéo','tường lệch'],'Tường không vuông góc với tường kia nên khe giữa tủ và tường to dần. Phần đá trùm qua khe phải có gia cố (tấm 3mm, ke, giằng) đỡ bên dưới.'],
+  ['Khung & vật liệu','gan','Gân (gân tăng cứng)',['gân tam giác','gân'],'Miếng tấm hình tam giác hàn vuông góc dưới một tấm phẳng để tấm không bị võng khi chịu lực.'],
+  ['Khung & vật liệu','ke','Ke / eke',['ke tam giác','eke','ke góc'],'Miếng (hoặc thanh) hình tam giác / chữ L hàn hoặc bắt vít ở góc để giữ vuông và đỡ tải.'],
+  ['Khung & vật liệu','vitno','Vít nở / bu lông nở / tắc kê',['vít nở','bu lông nở','bulông nở','tắc kê'],'Chốt bắt vào tường gạch, bê tông: khoan lỗ, đóng tắc kê (vỏ nhựa hoặc kim loại) rồi vặn vít – vỏ nở ra bám chặt vào lỗ.'],
+
+  ['Gia công & lắp đặt','phoi','Phôi / cắt phôi',['cắt phôi','phôi'],'Phôi = đoạn inox đã cắt sẵn đúng chiều dài, chờ hàn ráp. Cắt phôi = cắt các cây inox dài 6m thành các đoạn theo bảng cắt.'],
+  ['Gia công & lắp đặt','cay','Cây (cây inox)',['cây inox'],'Thanh hộp nguyên dài (thường 6m) bán ở cửa hàng – mua theo cây rồi cắt ra phôi.', false],
+  ['Gia công & lắp đặt','tig','Hàn TIG (hàn argon)',['hàn TIG','TIG','hàn argon'],'Hàn hồ quang bằng que wolfram, có khí argon thổi bao quanh mối hàn để không bị ôxy hoá. Mối hàn nhỏ, đẹp, ít bắn tóe, không làm thủng thành mỏng – cách hàn chuẩn cho inox hộp 0.8mm.'],
+  ['Gia công & lắp đặt','handinh','Hàn đính (hàn bấm)',['hàn đính','hàn bấm'],'Chấm vài điểm hàn nhỏ để giữ các thanh đúng vị trí; kiểm tra kích thước, độ vuông xong mới hàn kín cả đường.'],
+  ['Gia công & lắp đặt','giapmoi','Hàn giáp mối',['hàn giáp mối','giáp mối','hàn giáp'],'Hai thanh đặt đầu chạm mặt nhau (không chồng lên nhau) rồi hàn dọc đường tiếp giáp. Vì vậy chiều dài cắt của đố đã trừ phần bề dày xà ở 2 đầu.'],
+  ['Gia công & lắp đặt','hanti','Hàn tì',['hàn tì'],'Đầu thanh này tì vào mặt bên thanh kia (thành hình chữ T hoặc chữ L) rồi hàn quanh chỗ tiếp xúc.'],
+  ['Gia công & lắp đặt','catvat','Cắt vát / cắt vuông',['cắt vát','vát 45°','cắt vuông'],'Cắt vuông = mặt cắt vuông góc thân thanh. Cắt vát = cắt xiên một góc (vd 45°) để ghép góc đẹp hoặc làm thanh chéo; tốn thêm chút vật tư.'],
+  ['Gia công & lắp đặt','mach','Mạch cắt',['mạch cắt'],'Phần vật liệu bị lưỡi cắt ăn mất ở mỗi nhát cắt (khoảng 2–3mm) – phải trừ ra khi xếp phôi trên một cây.'],
+  ['Gia công & lắp đặt','tay','Tẩy mối hàn',['tẩy mối hàn'],'Dùng hoá chất tẩy inox (dạng gel / nước) hoặc đánh bóng để xoá vết cháy vàng, xanh quanh mối hàn. Không tẩy thì chỗ đó mất lớp chống gỉ và sẽ ố gỉ sau vài tháng.'],
+  ['Gia công & lắp đặt','bavia','Ba via',['ba via','bavia'],'Rìa kim loại sắc, sần còn lại ở mép sau khi cắt – phải mài sạch để khỏi đứt tay.'],
+  ['Gia công & lắp đặt','tim','Tim (tim thanh, tim cột)',['tim thanh','tim cột','tim lỗ','tim'],'Đường chính giữa của thanh / lỗ. Kích thước "tới tim" đo đến giữa thanh, không phải đến mép.'],
+  ['Gia công & lắp đặt','lotlong','Lọt lòng',['lọt lòng'],'Khoảng trống bên trong, đo giữa 2 mặt trong (vd khoang máy rửa bát lọt lòng 600 = thiết bị rộng 600 đút vừa).'],
+  ['Gia công & lắp đặt','phubi','Phủ bì',['phủ bì'],'Kích thước bao ngoài cùng, tính cả bề dày vật liệu và phần nhô ra. Ngược với lọt lòng.'],
+  ['Gia công & lắp đặt','dungsai','Dung sai',['dung sai'],'Mức sai lệch cho phép so với bản vẽ (vd ±2mm). Vượt dung sai thì phải sửa.'],
+  ['Gia công & lắp đặt','nivo','Nivo (thước thủy)',['nivo','thước thủy','thước nhôm'],'Thước có bọt khí để kiểm tra mặt phẳng nằm ngang / thẳng đứng. Hay đặt lên thước nhôm dài 2m để kiểm tra cả mặt khung.'],
+  ['Gia công & lắp đặt','cheo','Kiểm tra vuông bằng đường chéo',['đường chéo','300 – 400 – 500'],'Khung chữ nhật vuông thì 2 đường chéo dài bằng nhau. Hoặc đo 300mm cạnh này, 400mm cạnh kia – nếu khoảng cách 2 điểm đúng 500mm là góc vuông (định lý Pitago).'],
+
+  ['Mặt đá','loida','Lợi đá / đá đua',['lợi đá','đá đua'],'Phần mặt đá nhô ra ngoài mép khung (phía trước và đầu hồi) – che mép cánh tủ và để nước nhỏ ra ngoài thay vì chảy vào cánh.'],
+  ['Mặt đá','moinoi','Mối nối đá',['mối nối'],'Chỗ ghép 2 tấm đá khi tủ dài hơn khổ đá. Dán keo cùng màu rồi mài phẳng; nên đặt xa lỗ khoét ≥ 150mm.'],
+  ['Mặt đá','khoda','Khổ đá',['khổ đá'],'Chiều dài lớn nhất của một tấm đá nguyên (granite thường 2,6–3m, thạch anh 3–3,2m).'],
+  ['Mặt đá','khoet','Lỗ khoét / bo góc R',['lỗ khoét','khoét','bo góc'],'Lỗ cắt trên đá để lắp bếp, chậu. Góc lỗ phải bo tròn (R10 = bán kính 10mm, R50 = 50mm) – góc vuông dễ nứt từ góc ra.'],
+  ['Mặt đá','chauam','Chậu âm / bán âm / dương',['chậu âm toàn phần','chậu bán âm','chậu âm','bán âm'],'Chậu âm: treo dưới đá, mép đá lộ ra, lau nước gạt thẳng xuống chậu. Bán âm: vành chậu nằm trong rãnh hèm, gần bằng mặt đá. Dương: vành chậu nằm trên mặt đá.'],
+  ['Mặt đá','hem','Hèm (đánh hèm)',['hèm'],'Rãnh nông khoét quanh mép lỗ trên mặt đá để vành chậu hạ thấp xuống, gần bằng mặt đá.'],
+  ['Mặt đá','granite','Granite (đá hoa cương)',['granite'],'Đá tự nhiên rất cứng, chịu nhiệt tốt, giá rẻ – loại phổ biến nhất cho mặt bếp. Loại sáng màu nên phủ chống thấm.'],
+  ['Mặt đá','quartz','Thạch anh (quartz)',['thạch anh','quartz'],'Đá nhân tạo ~90% bột thạch anh + keo: không thấm, màu đều, dễ lau. Chịu nhiệt kém hơn granite – nên dùng lót nồi.'],
+  ['Mặt đá','sintered','Đá nung kết (sintered)',['đá nung kết','nung kết','sintered'],'Bột khoáng ép và nung ở nhiệt độ rất cao: chịu nhiệt, chịu trầy tốt nhất, không thấm. Tấm mỏng (12mm), cạnh giòn – cần thợ quen tay.'],
+  ['Mặt đá','silicon','Keo silicon trung tính',['keo silicon trung tính','silicon trung tính','keo silicon'],'Keo silicon không có axit nên không làm ố đá, không ăn mòn kim loại – dùng để gắn đá lên khung và trét khe với tường.'],
+  ['Mặt đá','md','md (mét dài)',['md','mét dài'],'Đơn vị tính giá theo chiều dài tủ (với chiều sâu tiêu chuẩn ~600). Vd đá 950k/md, tủ dài 4m ≈ 3,8 triệu.'],
+
+  ['Thiết bị & điện nước','aptomat','Aptomat (CB)',['aptomat','CB'],'Cầu dao tự động, tự ngắt khi quá tải hoặc chập. Bếp từ công suất lớn cần dây riêng + aptomat riêng (thường 32A).'],
+  ['Thiết bị & điện nước','ro','Máy lọc RO',['máy lọc RO','RO'],'Máy lọc nước thẩm thấu ngược, thường đặt trong gầm chậu, cần nguồn điện, đường nước vào, đường xả và một lỗ vòi nhỏ Ø14 trên đá.'],
+  ['Thiết bị & điện nước','khayctr','Khay chống tràn',['khay chống tràn'],'Khay inox lót đáy khoang chậu – hứng nước rò rỉ, không cho thấm xuống đáy tủ.'],
+  ['Thiết bị & điện nước','amtu','Âm tủ',['âm tủ'],'Thiết bị lắp lọt vào trong khoang tủ (lò, máy rửa bát, máy hút mùi âm tủ), mặt trước gần phẳng với cánh tủ.', false],
+
+  ['Hoàn thiện','acrylic','Acrylic',['acrylic'],'Tấm nhựa bóng gương phủ lên cốt gỗ / nhựa làm cánh tủ: bóng đẹp, chống ẩm, nhưng dễ xước nhẹ.'],
+  ['Hoàn thiện','laminate','Laminate',['laminate'],'Lớp phủ giấy nén nhựa cứng dán lên cốt: chịu trầy, chịu nhiệt tốt hơn acrylic, nhiều vân gỗ / đá, mặt mờ.'],
+  ['Hoàn thiện','picomat','Picomat / nhựa PVC foam',['picomat','PVC foam'],'Tấm nhựa đặc (PVC tạo bọt) làm cốt cánh, vách: không sợ nước, không mối mọt. Nên chọn tấm tỷ trọng cao (cứng, giữ vít tốt).'],
+  ['Hoàn thiện','mdf','MDF chống ẩm',['MDF chống ẩm','MDF'],'Ván ép từ bột gỗ, loại chống ẩm có lõi xanh: phẳng, rẻ, nhưng ngấm nước lâu vẫn phồng – hợp tủ trên hơn khoang chậu.'],
+
+  ['Bản vẽ & dự toán','matbang','Mặt bằng / mặt đứng / phối cảnh',['mặt bằng','mặt đứng','phối cảnh'],'Mặt bằng = nhìn thẳng từ trên xuống. Mặt đứng = đứng trước nhìn thẳng vào. Phối cảnh = ảnh 3D nhìn xiên, có xa gần nên không đo kích thước trên đó được.'],
+  ['Bản vẽ & dự toán','moc0','Mốc 0 (góc tường)',['mốc 0'],'Điểm gốc để đo mọi vị trí – ở đây là mặt tường tại góc chữ L. "Cách góc tường 1110" = cách mốc 0 1110mm.'],
+  ['Bản vẽ & dự toán','hao','Hao hụt / đầu thừa',['hao hụt','đầu thừa'],'Phần vật tư bỏ đi: mạch cắt, đầu cây bị móp, đoạn còn thừa quá ngắn không dùng được.'],
+  ['Bản vẽ & dự toán','duphong','Dự phòng',['dự phòng'],'Khoản cộng thêm (ở đây 5%) cho phát sinh nhỏ, giá biến động, sai lệch đo đạc.'],
+];
+const GLOSS_KEY = Object.fromEntries(GLOSS.map(g => [g[1], g]));
+const deacc = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+// tên gọi → khoá; regex gộp, ưu tiên cụm dài trước ("hàn giáp mối" trước "giáp mối")
+const GLOSS_ALIAS = new Map();
+GLOSS.filter(g => g[5] !== false).forEach(g => [g[2].replace(/\s*\(.*\)$/, ''), ...g[3]].forEach(a => { if (!GLOSS_ALIAS.has(a.toLowerCase())) GLOSS_ALIAS.set(a.toLowerCase(), g[1]); }));
+const GLOSS_RE = new RegExp(`(?<![\\p{L}\\p{N}_])(${[...GLOSS_ALIAS.keys()].sort((a, b) => b.length - a.length).map(a => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}\\p{N}_])`, 'giu');
+
+function renderGloss(){
+  const q = deacc($('gq').value.trim());
+  let h = '', cat = '';
+  GLOSS.forEach(([c, k, t, al, d]) => {
+    if (q && !deacc([t, ...al, d].join(' ')).includes(q)) return;
+    if (c !== cat){ h += `<div class="gcat">${c}</div>`; cat = c; }
+    const other = al.filter(a => a.toLowerCase() !== t.toLowerCase() && !/^\d/.test(a)).slice(0, 4);
+    h += `<div class="gi" id="g-${k}"><b>${t}</b>${other.length ? ` <span class="ga">· còn gọi: ${other.join(', ')}</span>` : ''}<div>${d}</div></div>`;
+  });
+  $('glist').innerHTML = h || '<div class="small">Không có thuật ngữ nào khớp.</div>';
+}
+$('gq').oninput = renderGloss;
+renderGloss();
+function openGloss(k){
+  hideTip(true);
+  if (isMobile()) openSheet('left');
+  openTab('gloss');
+  if ($('gq').value){ $('gq').value = ''; renderGloss(); }
+  const el = document.getElementById('g-' + k); if (!el) return;
+  el.scrollIntoView({block:'center', behavior:'smooth'});
+  el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1800);
+}
+
+// Tự gạch chân thuật ngữ trong các panel: mỗi thuật ngữ chỉ gạch lần đầu trong mỗi ô / đoạn văn
+const GL_SKIP = 'h1,input,select,option,textarea,button,script,style,svg,.gl,#ltabs,#gtip,label.lc,[data-key="gloss"]';
+const glSeen = new WeakMap();
+function glossify(root){
+  if (root.nodeType === 3) root = root.parentNode;
+  if (!root || root.nodeType !== 1 || root.closest(GL_SKIP)) return;
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => n.parentElement.closest(GL_SKIP) || !n.nodeValue.trim() ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+  const nodes = []; while (tw.nextNode()) nodes.push(tw.currentNode);
+  nodes.forEach(n => {
+    const s = n.nodeValue; GLOSS_RE.lastIndex = 0;
+    if (!GLOSS_RE.test(s)) return;
+    const blk = n.parentElement.closest('td,th,li,p,div,summary,label') || n.parentElement;
+    const seen = glSeen.get(blk) || new Set(); glSeen.set(blk, seen);
+    const frag = document.createDocumentFragment(); let last = 0, hit = false;
+    s.replace(GLOSS_RE, (m, _g, i) => {
+      const k = GLOSS_ALIAS.get(m.toLowerCase());
+      if (!k || seen.has(k)) return m;
+      seen.add(k); hit = true;
+      if (i > last) frag.append(s.slice(last, i));
+      const sp = document.createElement('span'); sp.className = 'gl'; sp.dataset.g = k; sp.textContent = m; frag.append(sp);
+      last = i + m.length; return m;
+    });
+    if (!hit) return;
+    if (last < s.length) frag.append(s.slice(last));
+    n.replaceWith(frag);
+  });
+}
+const GL_ROOTS = ['left','right','info','ruleCard'].map($).filter(Boolean);
+let glQueue = new Set(), glRaf = 0;
+const glObs = new MutationObserver(ms => {
+  ms.forEach(m => m.type === 'characterData' ? glQueue.add(m.target) : m.addedNodes.forEach(n => { if (!(n.nodeType === 1 && n.classList.contains('gl'))) glQueue.add(n); }));
+  if (!glRaf) glRaf = requestAnimationFrame(() => {
+    glRaf = 0; const q = [...glQueue]; glQueue = new Set();
+    glObs.disconnect();
+    q.forEach(n => n.isConnected && glossify(n));
+    GL_ROOTS.forEach(r => glObs.observe(r, {childList:true, subtree:true, characterData:true}));
+  });
+});
+GL_ROOTS.forEach(r => { glossify(r); glObs.observe(r, {childList:true, subtree:true, characterData:true}); });
+
+// Tooltip: rê chuột để xem, bấm vào từ để ghim (điện thoại: chạm), có nút sang tab Thuật ngữ
+const gtip = document.createElement('div'); gtip.id = 'gtip'; document.body.appendChild(gtip);
+let tipPinned = false, tipT = 0, tipFor = null;
+function showTip(el, pin){
+  const g = GLOSS_KEY[el.dataset.g]; if (!g) return;
+  clearTimeout(tipT); tipFor = el; tipPinned = pin;
+  gtip.innerHTML = `<b>${g[2]}</b>${g[4]}<br><a href="#" data-go="${g[1]}">📖 Xem trong Thuật ngữ →</a>`;
+  gtip.classList.add('on');
+  const r = el.getBoundingClientRect(), w = gtip.offsetWidth, h = gtip.offsetHeight;
+  const x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width/2 - w/2));
+  const y = r.bottom + 6 + h > innerHeight - 8 ? r.top - h - 6 : r.bottom + 6;
+  gtip.style.left = x + 'px'; gtip.style.top = Math.max(8, y) + 'px';
+}
+function hideTip(force){ if (tipPinned && !force) return; clearTimeout(tipT); gtip.classList.remove('on'); tipPinned = false; tipFor = null; }
+document.addEventListener('mouseover', e => {
+  const el = e.target.closest?.('.gl[data-g]');
+  if (el){ if (el !== tipFor || !tipPinned) showTip(el, tipPinned && el === tipFor); return; }
+  if (e.target.closest?.('#gtip')){ clearTimeout(tipT); return; }
+  if (!tipPinned && tipFor){ clearTimeout(tipT); tipT = setTimeout(() => hideTip(), 250); }
+});
+document.addEventListener('click', e => {
+  const go = e.target.closest?.('#gtip [data-go]');
+  if (go){ e.preventDefault(); openGloss(go.dataset.go); return; }
+  const el = e.target.closest?.('.gl[data-g]');
+  if (el){ e.preventDefault(); e.stopPropagation(); if (tipPinned && tipFor === el) hideTip(true); else showTip(el, true); return; }   // không kích hoạt dòng bảng / nút bên dưới
+  if (!e.target.closest?.('#gtip')) hideTip(true);
+}, true);
+addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(true); });
+['left','rBody','info'].forEach(id => $(id)?.addEventListener('scroll', () => hideTip(true), {passive:true}));
+// bản in: phụ lục các thuật ngữ có xuất hiện trong bản in
+function glossPrintHTML(html){
+  const text = html.replace(/<[^>]+>/g, ' '), used = new Set();
+  for (const m of text.matchAll(GLOSS_RE)) { const k = GLOSS_ALIAS.get(m[0].toLowerCase()); if (k) used.add(k); }
+  const rows = GLOSS.filter(g => used.has(g[1])).map(g => `<tr><td style="width:150px"><b>${g[2]}</b></td><td>${g[4]}</td></tr>`).join('');
+  return rows ? `<table><tbody>${rows}</tbody></table>` : '';
+}
 setTimeout(() => $('hint').classList.add('gone'), 9000);
 const tg = (id, key, obj) => $(id).onclick = () => { if (key) { vis[key] = !vis[key]; $(id).classList.toggle('on', vis[key]); applyVis(); } else { obj.visible = !obj.visible; $(id).classList.toggle('on', obj.visible); } };
 tg('tDims','dims'); tg('tWall','wall'); tg('tCode','code'); tg('tGrid', null, grid); tg('tMep','mep');
@@ -3221,8 +3420,7 @@ function printReport(){
     h3{font-size:12px;margin:10px 0 3px}.dw{display:block;width:100%;height:auto;border:1px solid #bbb;margin:2px 0 6px}
     td.loc{font-size:10px;color:#333}ol{margin:3px 0 6px 20px;padding:0}li{margin:2px 0}ol.chk{list-style:none;margin-left:4px}
     @media print{h2,h3{break-after:avoid}img,svg,tr{break-inside:avoid}.pb{break-before:page}}`;
-  win.document.write(`<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Khung tủ bếp chữ L – bản in cho thợ</title><style>${css}</style></head><body>
-    <h1>KHUNG TỦ BẾP DƯỚI CHỮ L – INOX 304 HỘP 0.8mm</h1>
+  const body = `<h1>KHUNG TỦ BẾP DƯỚI CHỮ L – INOX 304 HỘP 0.8mm</h1>
     <div>${opt.join('<br>')}</div>
     ${warns ? `<div class="warn">${warns}</div>` : ''}
     <h2>Nguyên tắc thiết kế (kiểm tra trước khi làm)</h2>${rulesHTML(rulesData())}
@@ -3236,7 +3434,10 @@ function printReport(){
     <h2>Mặt đá dày ${T_ST}</h2>${stoneHTML()}
     ${extrasHTML()}
     <h2 class="pb">Lưu ý thi công & nghiệm thu</h2>${siteNotesHTML()}
-    <h2>Dự toán (tóm tắt)</h2><table><tbody>${costRows}</tbody></table>
+    <h2>Dự toán (tóm tắt)</h2><table><tbody>${costRows}</tbody></table>`, gl = glossPrintHTML(body);
+  win.document.write(`<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Khung tủ bếp chữ L – bản in cho thợ</title><style>${css}</style></head><body>
+    ${body}
+    ${gl ? `<h2 class="pb">Giải thích thuật ngữ</h2>${gl}` : ''}
     <div class="small" style="margin-top:10px">Link cấu hình: ${location.href.replace(/&/g, '&amp;')}</div>
     <script>window.onload = () => setTimeout(() => window.print(), 300);<\/script>
   </body></html>`);
