@@ -1153,7 +1153,7 @@ function buildReinfPlate(){
     pickables.push(rm); gFrame.add(rm);
     Q.ribs.push({z:zc, w:Math.round(gx), h:hv});
   });
-  Q.plate = {L:L0, W:W0, area, kg:kg + Q.ribs.reduce((s, r) => s + r.w * r.h / 2 / 1e6 * 23.8, 0)};
+  Q.plate = {L:L0, W:W0, area, pts, kg:kg + Q.ribs.reduce((s, r) => s + r.w * r.h / 2 / 1e6 * 23.8, 0)};
 }
 function buildReinf(lay, warn){
   Q.plate = null; Q.ribs = [];
@@ -2682,14 +2682,26 @@ function stockPlans(){
   }
   return out;
 }
-function cutListHTML(){
-  let h = `<table><thead><tr><th>Mã</th><th>Tên thanh</th><th class="n">Dài cắt</th><th class="n">SL</th><th class="n">Tổng m</th></tr></thead><tbody>`;
+// gộp các vị trí chỉ khác số "cách góc tường": "Cột sau cạnh A – cách góc tường 1110 · 1750 · 2551mm"
+function locList(items){
+  const tpl = new Map();
+  items.forEach(m => { const loc = m.userData.loc, n = loc.match(/cách góc tường (\d+)mm/)?.[1], key = loc.replace(/cách góc tường \d+mm/, 'cách góc tường #mm').replace(/bên đầu (gần|xa) góc/, 'cả 2 bên');
+    if (!tpl.has(key)) tpl.set(key, []); if (n && !tpl.get(key).includes(+n)) tpl.get(key).push(+n); });
+  return [...tpl].map(([key, ns]) => key.replace('#', ns.sort((a,b) => a-b).join(' · '))).join('<br>');
+}
+// full = bản in cho thợ: thêm cột vị trí từng thanh + cách cắt/hàn
+function cutListHTML(full = false){
+  const nc = full ? 7 : 5;
+  let h = `<table><thead><tr><th>Mã</th><th>Tên thanh</th><th class="n">Dài cắt</th><th class="n">SL</th><th class="n">Tổng m</th>${full ? '<th>Vị trí (đo từ góc tường)</th><th>Cách cắt / hàn</th>' : ''}</tr></thead><tbody>`;
   for (const t of TYPE_ORDER){
     const gs = groups.filter(g => g.type === t); if (!gs.length) continue;
     const tot = gs.reduce((s,g) => s + g.cut*g.items.length, 0), n = gs.reduce((s,g) => s + g.items.length, 0);
-    h += `<tr class="grp"><td colspan="5"><span class="chip" style="background:${TYPES[t].css}"></span>${TYPES[t].name} – ${TYPES[t].spec}</td></tr>`;
-    gs.forEach(g => h += `<tr class="it" data-k="${g.key}"><td><b>${g.code}</b></td><td>${g.role}${g.items[0].userData.angled ? ' <span class="small">(vát)</span>' : ''}</td><td class="n"><b>${g.cut}</b></td><td class="n">${g.items.length}</td><td class="n">${(g.cut*g.items.length/1000).toFixed(2)}</td></tr>`);
-    h += `<tr class="sum"><td></td><td>Cộng nhóm ${TYPES[t].name}</td><td></td><td class="n">${n}</td><td class="n"><b>${(tot/1000).toFixed(2)}</b></td></tr>`;
+    h += `<tr class="grp"><td colspan="${nc}"><span class="chip" style="background:${TYPES[t].css}"></span>${TYPES[t].name} – ${TYPES[t].spec}</td></tr>`;
+    gs.forEach(g => {
+      const ex = full ? `<td class="loc">${locList(g.items)}</td><td class="loc">${[...new Set(g.items.map(m => m.userData.note))].join('<br>')}</td>` : '';
+      h += `<tr class="it" data-k="${g.key}"><td><b>${g.code}</b></td><td>${g.role}${g.items[0].userData.angled ? ' <span class="small">(vát)</span>' : ''}</td><td class="n"><b>${g.cut}</b></td><td class="n">${g.items.length}</td><td class="n">${(g.cut*g.items.length/1000).toFixed(2)}</td>${ex}</tr>`;
+    });
+    h += `<tr class="sum"><td></td><td>Cộng nhóm ${TYPES[t].name}</td><td></td><td class="n">${n}</td><td class="n"><b>${(tot/1000).toFixed(2)}</b></td>${full ? '<td></td><td></td>' : ''}</tr>`;
   }
   return h + `</tbody></table>`;
 }
@@ -2944,11 +2956,252 @@ function capture(view, w = 1400, h = 860){
   camera.position.copy(p); controls.target.copy(t); camera.lookAt(t); updateViewOffset();
   return url;
 }
+/* ======================= BẢN VẼ 2D CHO THỢ (hình chiếu vuông góc, SVG) ======================= */
+// Chiếu thẳng chính các thanh trong mô hình 3D. u = ngang sang phải, v = dọc xuống, đơn vị mm thật.
+// B bên phải (lật gương) chỉ cần đổi dấu u ở cả 4 hình.
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const f1 = n => +n.toFixed(1);
+function hull2(P){
+  P = P.map(p => [Math.round(p[0]*10)/10, Math.round(p[1]*10)/10]).sort((a,b) => a[0]-b[0] || a[1]-b[1]);
+  const cr = (o,a,b) => (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0]), lo = [], up = [];
+  for (const p of P){ while (lo.length > 1 && cr(lo[lo.length-2], lo[lo.length-1], p) <= 0) lo.pop(); lo.push(p); }
+  for (const p of P.reverse()){ while (up.length > 1 && cr(up[up.length-2], up[up.length-1], p) <= 0) up.pop(); up.push(p); }
+  return lo.slice(0,-1).concat(up.slice(0,-1));
+}
+function inPoly([x,y], poly){
+  let c = false;
+  for (let i = 0, j = poly.length-1; i < poly.length; j = i++){ const [xi,yi] = poly[i], [xj,yj] = poly[j];
+    if ((yi > y) !== (yj > y) && x < (xj-xi)*(y-yi)/(yj-yi) + xi) c = !c; }
+  return c;
+}
+const bbox2 = pts => [Math.min(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[0])), Math.max(...pts.map(p => p[1]))];
+function memberCorners(m){
+  m.updateMatrix();
+  const {width:w, height:h, depth:d} = m.geometry.parameters, out = [];
+  for (const x of [-w/2, w/2]) for (const y of [-h/2, h/2]) for (const z of [-d/2, d/2]) out.push(V(x,y,z).applyMatrix4(m.matrix));
+  return out;
+}
+// Tờ vẽ: ext = khung hình học [u0,v0,u1,v1]; maxW × maxH = khổ in tối đa (mm giấy). k = mm thật trên 1 mm giấy
+// → chữ, nét, khoảng cách đường kích thước tính theo k để in ra luôn cùng cỡ.
+function sheet(ext, maxW, maxH){
+  const k = Math.max((ext[2]-ext[0]) / (maxW - 60), (ext[3]-ext[1]) / (maxH - 50), 1);
+  const bb = [...ext], shp = [], txt = [], f = n => +n.toFixed(1);
+  const grow = (u, v) => { bb[0] = Math.min(bb[0], u); bb[1] = Math.min(bb[1], v); bb[2] = Math.max(bb[2], u); bb[3] = Math.max(bb[3], v); };
+  const S = {k, fs:2.3*k, taken:[],      // taken = vùng chữ đã giữ chỗ, nhãn mã thanh tránh ra
+    line(u1,v1,u2,v2, st = 'stroke="#222"', wd = 0.18){ grow(u1,v1); grow(u2,v2); shp.push(`<line x1="${f(u1)}" y1="${f(v1)}" x2="${f(u2)}" y2="${f(v2)}" stroke-width="${f(wd*k)}" ${st}/>`); },
+    poly(pts, st){ pts.forEach(p => grow(...p)); shp.push(`<polygon points="${pts.map(p => f(p[0]) + ',' + f(p[1])).join(' ')}" stroke-width="${f(0.15*k)}" ${st}/>`); },
+    rect(u0,v0,u1,v1, st, rx = 0){ grow(u0,v0); grow(u1,v1); shp.push(`<rect x="${f(u0)}" y="${f(v0)}" width="${f(u1-u0)}" height="${f(v1-v0)}" rx="${f(rx)}" stroke-width="${f(0.2*k)}" ${st}/>`); },
+    circle(u, v, r, st){ grow(u-r, v-r); grow(u+r, v+r); shp.push(`<circle cx="${f(u)}" cy="${f(v)}" r="${f(r)}" stroke-width="${f(0.2*k)}" ${st}/>`); },
+    // ước lượng khung chữ để nới viewBox cho đủ
+    text(u, v, s, o = {}){
+      const fs = (o.size ?? 1) * S.fs, w = String(s).length * fs * 0.6, an = o.anchor ?? 'middle', a0 = an === 'start' ? 0 : an === 'end' ? -w : -w/2;
+      const r = o.rot ? [u - fs*0.6, v - a0 - w, u + fs*0.6, v - a0] : [u + a0, v - fs*0.6, u + a0 + w, v + fs*0.6];
+      grow(r[0], r[1]); grow(r[2], r[3]); if (o.keep) S.taken.push([r[0] - fs*0.3, r[1] - fs*0.3, r[2] + fs*0.3, r[3] + fs*0.3]);
+      txt.push(`<text x="${f(u)}" y="${f(v)}" font-size="${f(fs)}" text-anchor="${an}" dominant-baseline="central"${o.rot ? ` transform="rotate(-90 ${f(u)} ${f(v)})"` : ''}${o.st ? ' ' + o.st : ''}>${esc(s)}</text>`);
+    },
+    textW: (s, size = 1) => String(s).length * size * S.fs * 0.6,
+    svg(){ const p = 2*k;
+      return `<svg class="dw" xmlns="http://www.w3.org/2000/svg" viewBox="${f(bb[0]-p)} ${f(bb[1]-p)} ${f(bb[2]-bb[0]+2*p)} ${f(bb[3]-bb[1]+2*p)}" style="max-height:${maxH}mm">${shp.join('')}`
+        + `<g font-family="Segoe UI,Roboto,Arial,sans-serif" fill="#111" stroke="#fff" stroke-width="${f(0.55*k)}" stroke-linejoin="round" paint-order="stroke">${txt.join('')}</g></svg>`; },
+  };
+  return S;
+}
+// Dãy mốc dọc trục u tại hàng v (chữ xoay đứng); dir = -1 chữ hướng lên, 1 hướng xuống. Trả về hàng ngoài cùng đã dùng.
+function ordU(S, list, v, dir, color = '#222'){
+  if (!list.length) return v;
+  const tk = 1.6*S.k, gap = S.fs * 1.2, st = `stroke="${color}"`;
+  list = [...list].sort((a,b) => a.u - b.u);
+  let last = -Infinity; const tu = list.map(o => last = Math.max(o.u, last + gap));
+  const sh = (tu[tu.length-1] - list[list.length-1].u) / 2;          // dãy bị đẩy lệch → kéo lùi nửa độ lệch cho cân
+  if (sh > 0) for (let i = 0; i < tu.length; i++) tu[i] -= Math.min(sh, tu[i] - (i ? tu[i-1] + gap : -Infinity));
+  S.line(list[0].u, v, list[list.length-1].u, v, st);
+  list.forEach((o, i) => {
+    S.line(o.u, v - tk, o.u, v + tk, st);
+    if (Math.abs(tu[i] - o.u) > 0.5) S.line(o.u, v + dir*tk, tu[i], v + dir*2.6*tk, st, 0.12);
+    S.text(tu[i], v + dir*3*tk, o.t, {rot:true, anchor:dir < 0 ? 'start' : 'end', st:`fill="${color}"`});
+  });
+  return v + dir*(3*tk + Math.max(...list.map(o => S.textW(o.t))));
+}
+// Dãy mốc dọc trục v tại cột u (chữ nằm ngang); dir = -1 chữ bên trái, 1 bên phải
+function ordV(S, list, u, dir, color = '#222'){
+  if (!list.length) return u;
+  const tk = 1.6*S.k, gap = S.fs * 1.2, st = `stroke="${color}"`;
+  list = [...list].sort((a,b) => b.v - a.v);
+  let last = Infinity; const tv = list.map(o => last = Math.min(o.v, last - gap));
+  S.line(u, list[0].v, u, list[list.length-1].v, st);
+  list.forEach((o, i) => {
+    S.line(u - tk, o.v, u + tk, o.v, st);
+    if (Math.abs(tv[i] - o.v) > 0.5) S.line(u + dir*tk, o.v, u + dir*2.6*tk, tv[i], st, 0.12);
+    S.text(u + dir*3*tk, tv[i], o.t, {anchor:dir < 0 ? 'end' : 'start', st:`fill="${color}"`});
+  });
+  return u + dir*(3*tk + Math.max(...list.map(o => S.textW(o.t))));
+}
+// Kích thước tổng: nét đo + gạch chéo 2 đầu, chữ đặt phía dir
+function dimTotal(S, u1, v1, u2, v2, t, dir){
+  const g = 1.4*S.k;
+  S.line(u1,v1,u2,v2);
+  [[u1,v1],[u2,v2]].forEach(([u,v]) => S.line(u-g, v+g, u+g, v-g, 'stroke="#222"', 0.3));
+  if (v1 === v2) S.text((u1+u2)/2, v1 + dir*S.fs*0.9, t, {st:'font-weight="700"'});
+  else S.text(u1 + dir*S.fs*0.9, (v1+v2)/2, t, {rot:true, st:'font-weight="700"'});
+}
+// Ghi mã thanh lên phần nhìn thấy của thanh; bỏ nhãn đè nhau / trùng mã quá gần
+function labelCodes(S, items){
+  const placed = S.taken.map(r => ({r})), fs = S.fs * 0.95;
+  const cand = items.map((o, i) => { const [u0,v0,u1,v1] = o.bb; return {o, i, u0, v0, w:u1-u0, h:v1-v0}; }).filter(q => Math.max(q.w, q.h) >= 90);
+  cand.sort((a,b) => Math.max(b.w, b.h) - Math.max(a.w, a.h));
+  for (const q of cand){
+    const code = q.o.m.userData.code, rot = q.h > q.w, tw = code.length*fs*0.62 + fs*0.5, th = fs*1.25;
+    for (const t of [0.5, 0.3, 0.7, 0.15, 0.85]){
+      const c = rot ? [q.u0 + q.w/2, q.v0 + q.h*t] : [q.u0 + q.w*t, q.v0 + q.h/2];
+      if (!inPoly(c, q.o.poly) || items.slice(q.i+1).some(p => inPoly(c, p.poly))) continue;   // bị thanh phía trước che
+      const r = rot ? [c[0]-th/2, c[1]-tw/2, c[0]+th/2, c[1]+tw/2] : [c[0]-tw/2, c[1]-th/2, c[0]+tw/2, c[1]+th/2];
+      if (placed.some(p => (r[0] < p.r[2] && r[2] > p.r[0] && r[1] < p.r[3] && r[3] > p.r[1]) || (p.code === code && Math.hypot(p.c[0]-c[0], p.c[1]-c[1]) < 14*fs))) continue;
+      placed.push({r, c, code});
+      S.text(c[0], c[1], code, {size:0.95, rot, st:'font-weight="700"'});
+      break;
+    }
+  }
+}
+// kind: 'top' mặt bằng khung trên · 'base' mặt bằng khung đáy · 'A' / 'B' mặt đứng nhìn từ phía trước cạnh đó
+function frameSVG(kind, maxH){
+  const sx = state.side === 'R' ? -1 : 1, plan = kind === 'top' || kind === 'base';
+  const pr = plan ? p => [sx*p.x, p.z] : kind === 'A' ? p => [sx*p.x, -p.y] : p => [-sx*p.z, -p.y];
+  const dep = plan ? p => p.y : kind === 'A' ? p => p.z : p => p.x;      // lớn = gần người nhìn, vẽ sau
+  const P2 = (run, s, y, d) => pr(P(run, s, y, d));
+  const items = [];
+  members.forEach(m => {
+    const cs = memberCorners(m), c = m.position;
+    if (kind === 'base' && Math.max(...cs.map(p => p.y)) > Y_BR + 1) return;
+    if (kind === 'A' && c.z > D + 1) return;          // mặt đứng chỉ lấy dải của cạnh đó (kể cả ô góc)
+    if (kind === 'B' && c.x > D + 1) return;
+    const poly = hull2(cs.map(pr));
+    items.push({m, poly, bb:bbox2(poly), dep:Math.max(...cs.map(dep)) + 1e-3*dep(c)});
+  });
+  items.sort((a,b) => a.dep - b.dep);
+
+  // nền: tường + viền đá (mặt bằng) / sàn + đá (mặt đứng)
+  const back = [];
+  if (plan){
+    const X = (x, z) => pr(V(x, 0, z)), zE = ZW + 60, xE = xw(ZW);
+    back.push({pts:[X(-60,-60), X(LA+OV_E+60,-60), X(LA+OV_E+60,0), X(0,0)], st:'fill="#e2e2e2" stroke="#888"'});
+    back.push({pts:[X(0,-60), X(0,ZS), X(xE,ZW), X(xE,zE), X(xE-60,zE), X(-60,ZS), X(-60,-60)].filter((p,i,a) => !i || p[0] !== a[i-1][0] || p[1] !== a[i-1][1]), st:'fill="#e2e2e2" stroke="#888"'});
+    if (kind === 'top') back.push({pts:[X(0,0), X(LA+OV_E,0), X(LA+OV_E,SD), X(SD,SD), X(SD,ZW), X(xE,ZW), ...(WMAX > 0 ? [X(0,ZS)] : [])],
+      st:'fill="none" stroke="#8a8a8a"', stone:true});
+  } else {
+    const run = kind, end = run === 'A' ? LA + OV_E : ZW;
+    back.push({pts:[P2(run,0,Y_TOP,0), P2(run,end,Y_TOP,0), P2(run,end,Y_TOP+T_ST,0), P2(run,0,Y_TOP+T_ST,0)], st:'fill="#f1f1f1" stroke="#8a8a8a"', stone:true});
+  }
+  const ext = bbox2([...items.flatMap(o => [[o.bb[0], o.bb[1]], [o.bb[2], o.bb[3]]]), ...back.flatMap(b => b.pts)]);
+  const S = sheet(ext, 182, maxH), k = S.k;
+  back.forEach(b => S.poly(b.pts, b.stone ? `${b.st} stroke-dasharray="${f1(4*k)} ${f1(2.5*k)}"` : b.st));
+  if (!plan) S.line(ext[0] - 40*k, 0, ext[2] + 40*k, 0, 'stroke="#555"', 0.5);   // sàn
+  items.forEach(o => S.poly(o.poly, `fill="${TYPES[o.m.userData.type].css}" fill-opacity="0.85" stroke="#1a1a1a"`));
+
+  const ORANGE = '#d9480f', runs = plan ? ['A','B'] : [kind];
+  // lỗ khoét bếp / chậu (nét đứt cam) + lỗ vòi
+  Q.apps.filter(a => runs.includes(a.run)).forEach(a => {
+    const r = holeRect(a);
+    if (kind === 'top'){
+      const [u0,v0,u1,v1] = bbox2([pr(V(r.x0,0,r.z0)), pr(V(r.x1,0,r.z1))]);
+      S.rect(u0, v0, u1, v1, `fill="none" stroke="${ORANGE}" stroke-dasharray="${f1(3*k)} ${f1(2*k)}"`, a.R);
+      S.text((u0+u1)/2, (v0+v1)/2 - S.fs*0.7, `${a.name} – lỗ ${a.W}×${a.D}`, {size:0.9, keep:true, st:`fill="${ORANGE}" font-weight="700"`});
+      S.text((u0+u1)/2, (v0+v1)/2 + S.fs*0.7, `mép lỗ cách mép đá trước ${r.f}`, {size:0.85, keep:true, st:`fill="${ORANGE}"`});
+    } else if (!plan){
+      const vS = -(Y_TOP + T_ST), vB = vS - 3*k, [ua, ub] = [P2(a.run, r.s0, 0, 0)[0], P2(a.run, r.s1, 0, 0)[0]];
+      [ua, ub].forEach(u => S.line(u, -Y_TOP, u, vB - 1.2*k, `stroke="${ORANGE}" stroke-dasharray="${f1(2*k)} ${f1(1.5*k)}"`));
+      S.line(ua, vB, ub, vB, `stroke="${ORANGE}"`, 0.3);
+      S.text((ua+ub)/2, vB - S.fs*0.9, `${a.name} – lỗ ${a.W}`, {size:0.9, st:`fill="${ORANGE}" font-weight="700"`});
+    }
+  });
+  // tấm inox 3mm gia cố tường chéo (không nằm trong danh sách thanh) + gân bên dưới
+  if (kind === 'top' && Q.plate){
+    const pts = Q.plate.pts.map(([x, z]) => pr(V(x, 0, z)));
+    S.poly(pts, `fill="${TYPES.YEL.css}" fill-opacity="0.6" stroke="#1a1a1a"`);
+    Q.ribs.forEach(r => S.line(...pr(V(0, 0, r.z)), ...pr(V(-r.w, 0, r.z)), 'stroke="#1a1a1a" stroke-dasharray="' + f1(1.5*k) + ' ' + f1(k) + '"', 0.3));
+    const [u, v] = pr(V(-Q.plate.W / 3, 0, LB - Q.plate.L / 3));
+    S.text(u + sx*S.fs*0.3, v, `Tấm 3mm ${Q.plate.L}×${Q.plate.W}`, {size:0.85, rot:true, keep:true, st:'font-weight="700"'});
+  }
+  if (kind === 'top') Q.taps.forEach(t => S.circle(...P2(t.run, t.s, 0, t.d), Math.max(t.r, 1.2*k), `fill="none" stroke="${ORANGE}"`));
+  // khoang thiết bị (máy rửa bát / lò) – mặt bằng trên bỏ qua vì lò thường nằm ngay dưới lỗ bếp, chữ sẽ đè nhau
+  if (kind !== 'top') Q.slots.filter(t => runs.includes(t.run)).forEach(t => {
+    const s = (t.bay[0] + t.bay[1]) / 2, [u, v] = plan ? P2(t.run, s, 0, D/2) : P2(t.run, s, (Y_BR + Y_RED)/2, 0);
+    S.text(u, v - S.fs*0.65, t.name, {size:0.9, keep:true, st:'fill="#355" font-weight="700"'});
+    S.text(u, v + S.fs*0.65, `lọt lòng ${t.bay[1] - t.bay[0] - 40}`, {size:0.85, keep:true, st:'fill="#355"'});
+  });
+  labelCodes(S, items);
+
+  // mốc vị trí cột / đố: đo từ góc tường (mốc 0) tới tim thanh
+  const marks = run => [{s:0, t:'0 góc tường'}, ...LAY[run].st.filter(t => kind === 'base' ? t.bot || t.post : true).map(t => ({s:t.s, t:String(t.s)})),
+    {s:RUN[run].len, t:`${RUN[run].len} đầu hồi`}];
+  if (plan){
+    const vA = -60 - 4*k, outA = ordU(S, marks('A').map(o => ({u:sx*o.s, t:o.t})), vA, -1);
+    dimTotal(S, 0, outA - 4*k, sx*LA, outA - 4*k, `Khung cạnh A: ${LA}`, -1);
+    const uB = sx*(Math.min(0, -WMAX) - 60 - 4*k), outB = ordV(S, marks('B').map(o => ({v:o.s, t:o.t})), uB, -sx);
+    dimTotal(S, outB - sx*4*k, 0, outB - sx*4*k, LB, `Khung cạnh B: ${LB}`, -sx);
+    if (kind === 'top'){
+      const hm = run => Q.apps.filter(a => a.run === run).flatMap(a => { const r = holeRect(a); return [r.s0, r.s1]; });
+      ordU(S, hm('A').map(s => ({u:sx*s, t:String(Math.round(s))})), SD + 4*k, 1, ORANGE);
+      ordV(S, hm('B').map(s => ({v:s, t:String(Math.round(s))})), sx*(SD + 4*k), sx, ORANGE);
+    }
+  } else {
+    const run = kind, U = s => P2(run, s, 0, 0)[0];
+    const out = ordU(S, marks(run).map(o => ({u:U(o.s), t:o.t})), 4*k, 1);
+    dimTotal(S, U(0), out + 4*k, U(RUN[run].len), out + 4*k, `Khung cạnh ${run}: ${RUN[run].len}`, 1);
+    ordV(S, [[0,'sàn'], [Y_LEG,'đáy xà đáy'], [Y_BR,'mặt xà đáy'], [Y_RED,'đáy xà đỏ'], [Y_TOP,'mặt khung'], [Y_TOP+T_ST,'mặt đá']]
+      .map(([y, n]) => ({v:-y, t:`${n} ${y}`})), ext[0] - 6*k, -1);
+    // cao độ các thanh riêng (ray, đỡ lò, đỡ chậu) – ghi bên phải
+    const tag = r => /ray/.test(r) ? 'ray' : /lò/.test(r) ? 'đỡ lò' : /chậu/.test(r) ? 'đỡ chậu' : '';
+    const ex = new Map();
+    items.forEach(o => { const t = tag(o.m.userData.role); if (!t) return; const y = Math.round(-o.bb[1]); ex.set(`${t}|${y}`, {v:-y, t:`${y} mặt ${t}`}); });
+    ordV(S, [...ex.values()], ext[2] + 6*k, 1);
+  }
+  return S.svg();
+}
+function drawingsHTML(){
+  const lg = TYPE_ORDER.filter(t => members.some(m => m.userData.type === t)).map(t => `<span class="chip" style="background:${TYPES[t].css}"></span>${TYPES[t].spec}`).join(' · ');
+  const side = state.side === 'R' ? 'phải' : 'trái';
+  return `<div class="small">Đơn vị mm. <b>Mốc 0 = góc tường</b>; các số trên dãy mốc là khoảng cách từ góc tường tới <b>TIM thanh</b> (cột / đố). Chữ Đ1, X3… = mã thanh trong Bảng cắt phôi. Nét đứt cam = lỗ khoét và mép lỗ trên đá.<br>${lg}</div>
+    <h3>Mặt bằng khung trên – nhìn từ trên xuống, chưa đặt đá (cạnh B bên ${side} cạnh A)</h3>${frameSVG('top', 205)}
+    <h3 class="pb">Mặt bằng khung đáy – xà đáy, đố đáy, giằng đáy (cao ${Y_LEG}→${Y_BR})</h3>${frameSVG('base', 215)}
+    <h3 class="pb">Mặt đứng cạnh A – đứng trước cạnh A nhìn vào tường</h3>${frameSVG('A', 112)}
+    <h3>Mặt đứng cạnh B – đứng trước cạnh B nhìn vào tường</h3>${frameSVG('B', 112)}`;
+}
+function siteNotesHTML(){
+  const ol = (t, a) => `<h3>${t}</h3><ol>${a.filter(Boolean).map(s => `<li>${s}</li>`).join('')}</ol>`;
+  const has = re => members.some(m => re.test(m.userData.role));
+  return ol('Trước khi cắt', [
+      'Đo lại thực tế: chiều dài 2 tường tính từ góc, góc tường có vuông không (đo 300 – 400 – 500 hoặc so 2 đường chéo), sàn chênh cao bao nhiêu. Lệch so với bản vẽ quá 10mm thì báo chủ nhà chỉnh lại kích thước trước khi cắt.',
+      `Đánh dấu vị trí ống cấp, ống thoát, ổ điện trên tường / sàn và đối chiếu với khoang chậu, khoang bếp${Q.slots.length ? ', khoang thiết bị' : ''} – không để thanh nào chắn ngang đường ống.`,
+      'Vật tư: inox 304 hộp đúng dày 0.8mm (thước kẹp đo thành hộp ≥ 0.75mm), thử bằng thuốc thử inox – không dùng 201.',
+      WMAX > 0 && 'Tường B chéo: chiều dài thanh vàng là lý thuyết – đo khe tường thực tế tại từng tay đỡ rồi mới cắt.',
+    ]) + ol('Gia công', [
+      'Mọi vị trí "cách góc tường" đo từ mặt tường ở góc (mốc 0) tới tim thanh. Cắt đúng cột "Dài cắt" – đã tính kiểu hàn giáp mối: xà dọc chạy suốt, đố ngang kẹp giữa.',
+      'Hàn TIG. Hàn đính trước, kiểm tra vuông từng khoang (2 đường chéo chênh ≤ 2mm) rồi mới hàn kín.',
+      'Mặt trên xà đỏ và đố ngang trên là mặt đặt đá: phải phẳng một mặt, mài phẳng mối hàn, không để gồ.',
+      'Tẩy mối hàn (hoá chất tẩy inox hoặc đánh bóng) cho hết vết cháy vàng / xanh – không tẩy sẽ ố gỉ ở mối hàn. Mài hết ba via, cạnh sắc.',
+      `Bịt đầu tất cả hộp hở. Chân đế lắp ${Q.legs} đế tăng chỉnh inox 304 ren M10 để bù sàn lệch.`,
+      has(/ray/) && 'Thanh bắt ray: chỉnh cao độ theo ray / phụ kiện thật trước khi hàn.',
+      has(/chậu âm/) && 'Khung đỡ chậu âm (xanh lá): chỉnh cao theo chậu thực tế, lót cao su giữa thanh và đáy chậu.',
+    ]) + ol('Lắp đặt', [
+      'Đặt khung vào vị trí, vặn đế tăng chỉnh cho mặt khung phẳng và thăng bằng (nivo + thước nhôm 2m, sai lệch ≤ 1mm trên 2m) trước khi lắp đá.',
+      'Bắt xà trên sau vào tường bằng vít nở / bu lông nở M6–M8, cách nhau 600–800mm, mỗi cạnh ít nhất 2 điểm – khung không xô khi tì.',
+      'Đá đặt lên khung qua các điểm keo silicon trung tính (hoặc keo đá) dọc xà đỏ và đố trên. Lỗ khoét theo bản vẽ đá – mép lỗ cách mặt đố viền khoảng 50mm.',
+      Q.slots.some(t => t.kind === 'dw') && 'Khoang máy rửa bát không có xà đáy trước – đẩy thử máy vào trước khi lắp đá.',
+    ]) + `<h3>Nghiệm thu</h3><ol class="chk">${[
+      'Kích thước tổng và cao mặt khung đúng bản vẽ (±2mm).',
+      'Vị trí cột, đố khớp mặt bằng – nhất là đố viền quanh lỗ chậu / lỗ bếp.',
+      'Mặt khung phẳng, thăng bằng; khung không cập kênh.',
+      'Mối hàn sạch, không cháy vàng, không gỉ; không còn cạnh sắc.',
+      'Tì mạnh vào mép trước khung không rung lắc.',
+    ].map(s => `<li>☐ ${s}</li>`).join('')}</ol>`;
+}
 function printReport(){
   const win = window.open('', '_blank');
   if (!win){ alert('Trình duyệt chặn cửa sổ mới – hãy cho phép popup để in.'); return; }
   clearSel(); tween = null;
+  const codeWas = vis.code; vis.code = true; applyVis();      // ảnh in luôn kèm mã thanh để thợ đối chiếu bảng cắt
   const iso = capture('iso'), top = capture('top');
+  vis.code = codeWas; applyVis();
   const fnWas = vis.fn; vis.fn = true; applyVis(); const fnImg = capture('frontA'); vis.fn = fnWas; applyVis();
   const C = costData();
   const opt = [
@@ -2965,7 +3218,9 @@ function printReport(){
     tr.grp td{background:#eee;font-weight:600}tr.sum td{font-style:italic;color:#444}tr.tot td{font-weight:700;background:#fff3c4}.chip{display:inline-block;width:10px;height:10px;margin-right:4px;border:1px solid #555}
     .small{font-size:10.5px;color:#444}.bar{font-family:Consolas,monospace;font-size:10.5px}.lbl{font-weight:700;margin-top:10px}img{width:100%;border:1px solid #bbb;margin:4px 0}
     .imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.warn{background:#fff4e0;color:#8a4500;padding:4px 6px;margin:6px 0}
-    @media print{h2{break-after:avoid}table,img{break-inside:avoid}.pb{break-before:page}}`;
+    h3{font-size:12px;margin:10px 0 3px}.dw{display:block;width:100%;height:auto;border:1px solid #bbb;margin:2px 0 6px}
+    td.loc{font-size:10px;color:#333}ol{margin:3px 0 6px 20px;padding:0}li{margin:2px 0}ol.chk{list-style:none;margin-left:4px}
+    @media print{h2,h3{break-after:avoid}img,svg,tr{break-inside:avoid}.pb{break-before:page}}`;
   win.document.write(`<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Khung tủ bếp chữ L – bản in cho thợ</title><style>${css}</style></head><body>
     <h1>KHUNG TỦ BẾP DƯỚI CHỮ L – INOX 304 HỘP 0.8mm</h1>
     <div>${opt.join('<br>')}</div>
@@ -2973,12 +3228,14 @@ function printReport(){
     <h2>Nguyên tắc thiết kế (kiểm tra trước khi làm)</h2>${rulesHTML(rulesData())}
     <h2>Chuẩn bị điện nước & hoàn thiện</h2>${checksData().map(c => `<div class="rk ${c.done ? 'ok' : 'bad'}"><i>${c.done ? '✓ đã chốt' : '☐ chưa chốt'}</i> <b>${c.title}</b><br>${c.lines.map(l => `<span class="why">${l}</span>`).join('<br>')}</div>`).join('')}
     <div class="imgs"><img src="${iso}"><img src="${top}"></div>
-    <h2>Công năng từng khoang</h2><img src="${fnImg}">
-    <h2>Bảng cắt phôi</h2>${cutListHTML()}
+    <h2 class="pb">Bản vẽ 2D khung</h2>${drawingsHTML()}
+    <h2 class="pb">Công năng từng khoang</h2><img src="${fnImg}">
+    <h2 class="pb">Bảng cắt phôi</h2>${cutListHTML(true)}
     <h2 class="pb">Vật tư mua (cây ${state.bar.L/1000}m, bỏ ${state.bar.trim}mm mỗi đầu)</h2>${stockHTML(C.plans)}
     <h2>Sơ đồ cắt từng cây</h2>${plansHTML(C.plans)}
     <h2>Mặt đá dày ${T_ST}</h2>${stoneHTML()}
     ${extrasHTML()}
+    <h2 class="pb">Lưu ý thi công & nghiệm thu</h2>${siteNotesHTML()}
     <h2>Dự toán (tóm tắt)</h2><table><tbody>${costRows}</tbody></table>
     <div class="small" style="margin-top:10px">Link cấu hình: ${location.href.replace(/&/g, '&amp;')}</div>
     <script>window.onload = () => setTimeout(() => window.print(), 300);<\/script>
