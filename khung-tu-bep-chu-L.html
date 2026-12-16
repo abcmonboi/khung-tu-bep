@@ -76,6 +76,10 @@
   #ovSvg{background:#f7f9fc;border-radius:10px;padding:2px 8px}
   .roBad{background:#fde7e4 !important;color:#8c1d18 !important}
   .steps{margin:4px 0 2px 16px;padding:0}.steps li{margin:3px 0}
+  .secg{display:grid;grid-template-columns:1fr 78px 64px;gap:4px 6px;align-items:center;margin:6px 0 2px;font-size:12px}
+  .secg .sh{font-size:10.5px;color:var(--md-on-sv,#667);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+  .secg select{padding:4px 5px;font-size:12px}
+  .stb{display:inline-flex;gap:3px;margin-left:4px}.stb button{padding:2px 9px;font-size:11.5px}
   .tilebox{margin-top:8px;padding:6px 8px 8px;border:1px solid var(--md-outline-v,#e1e4ea);border-radius:12px;background:#fbfcfe}
   .dh2{font-weight:700;font-size:12.5px;color:#1f3b66;margin-bottom:2px}
   .tcust input{width:64px}
@@ -343,11 +347,12 @@ setTimeout(() => { const l = document.getElementById('loading');
 
   <details class="sec" open data-key="view" data-tab="👁 Hiển thị"><summary>Hiển thị & góc nhìn</summary>
   <div class="legend">
-    <label class="lc" title="Hộp 30×60×0.8 đặt đứng – xà trên trước & sau đỡ đá"><input type="checkbox" data-t="RED" checked><i style="background:#d7262e"></i>30×60 xà trên</label>
-    <label class="lc" title="Hộp 20×40×0.8 – chân, cột, xà đáy, đố chia khoang"><input type="checkbox" data-t="BLUE" checked><i style="background:#1f5fd6"></i>20×40 khung</label>
+    <label class="lc" title="Hộp 30×60×0.8 đặt đứng – xà trên trước & sau đỡ đá"><input type="checkbox" data-t="RED" checked><i style="background:#d7262e"></i><span data-lt="RED">30×60 xà trên</span></label>
+    <label class="lc" title="Cột đứng + chân đế"><input type="checkbox" data-t="POST" checked><i style="background:#0b3d91"></i><span data-lt="POST">20×40 cột</span></label>
+    <label class="lc" title="Hộp 20×40×0.8 – chân, cột, xà đáy, đố chia khoang"><input type="checkbox" data-t="BLUE" checked><i style="background:#1f5fd6"></i><span data-lt="BLUE">20×40 khung</span></label>
     <label class="lc" title="Hộp 20×40×0.8 – gia cố tường chéo"><input type="checkbox" data-t="YEL" checked><i style="background:#f2c200"></i>Gia cố tường</label>
     <label class="lc" title="Hộp 20×40×0.8 – khung đỡ chậu âm"><input type="checkbox" data-t="GREEN" checked><i style="background:#2e9e4f"></i>Đỡ chậu</label>
-    <label class="lc" title="Hộp 20×20×0.8 – giằng phụ đáy khoang"><input type="checkbox" data-t="GRAY" checked><i style="background:#b4bcc6"></i>20×20 giằng đáy</label>
+    <label class="lc" title="Hộp 20×20×0.8 – giằng phụ đáy khoang"><input type="checkbox" data-t="GRAY" checked><i style="background:#b4bcc6"></i><span data-lt="GRAY">20×20 giằng đáy</span></label>
   </div>
   <div class="small" style="margin-top:4px">Bấm chip để ẩn/hiện · nét đứt cam = lỗ khoét bếp/chậu</div>
     <div class="row">
@@ -373,7 +378,8 @@ setTimeout(() => { const l = document.getElementById('loading');
 
   <details class="sec" open data-key="struct" data-tab="🏗️ Kết cấu"><summary>Kết cấu</summary>
     <div class="opt2"><span>Phương án vật tư khung</span>
-      <select id="oProf"><option value="chuan">Đề xuất: xà trên 30×60×0.8 · khung 20×40×0.8 · giằng 20×20×0.8</option><option value="pt">Thợ phổ thông: toàn bộ 20×40×0.6 · giằng 20×20×0.6 · đáy lá inox 0.4</option></select></div>
+      <select id="oProf"><option value="chuan">Đề xuất: xà 30×60×0.8 · cột & khung 20×40×0.8</option><option value="pt">Phổ thông 2×4: toàn bộ 20×40×0.6 · giằng 20×20×0.6</option><option value="pt22">Phổ thông 2×4 + cột 2×2: xà & khung 20×40×0.6 · cột 20×20×0.6</option><option value="custom">Tự chọn từng cụm (bên dưới)</option></select></div>
+    <div id="secGrid" class="secg"></div>
     <div class="opt2"><span>Khoang thường rộng tối đa</span>
       <select id="oBay"><option value="800">800mm</option><option value="700">700mm</option><option value="600">600mm</option></select></div>
     <div id="spanBox"></div>
@@ -569,6 +575,7 @@ const DIM_KEYS = ['A','B','D','w','ws','leg','H','t','ovF','ovE','slab'];   // t
 let LA, LB, D, SD, ZS, ZW, WMAX, BRACKETS, RUN;
 let Y_LEG, Y_BR, Y_RED, Y_TOP, T_ST, OV_F, OV_E, SLAB;
 let RW = 30, RH = 60;                                 // tiết diện xà trên (đỏ): rộng ngang × cao đứng – theo phương án vật tư
+let PS = 40, PD = 20;                                 // tiết diện cột: dọc cạnh tủ × theo chiều sâu
 const xw = z => (WMAX <= 0 || z <= ZS) ? 0 : -WMAX * (z - ZS) / (ZW - ZS);   // tường chéo: lệch 0 → WMAX từ ZS đến đầu đá
 function clampDims(d){
   const n = (v, lo, hi, def) => { const x = (v === '' || v == null || isNaN(+v)) ? def : +v; return Math.round(Math.min(hi, Math.max(lo, x))); };
@@ -588,7 +595,9 @@ function clampDims(d){
 function recalc(){
   const d = clampDims(state.dim);
   LA = d.A; LB = d.B; D = d.D; WMAX = d.w; ZS = d.ws;
-  const PF = PROF[state.prof]; [RW, RH] = PF.red.split('×').map(Number);
+  const PF = state.sec; [RW, RH] = PF.red.split('×').map(Number);
+  { const [a, b] = PF.post.split('×').map(Number); PD = Math.min(a, b); PS = Math.max(a, b); }   // cột 20×40: 40 dọc cạnh tủ, 20 theo chiều sâu
+  TYPES.POST.spec = `Hộp ${PF.post}mm – cột đứng + chân đế`; TYPES.POST.stock = PF.post;
   TYPES.RED.spec = `Hộp ${PF.red}mm (đặt đứng: ${RH} dọc, ${RW} ngang)`; TYPES.RED.stock = PF.red;
   TYPES.BLUE.spec = `Hộp ${PF.blue}mm`; TYPES.YEL.spec = `Hộp ${PF.blue}mm – gia cố tường chéo`; TYPES.GREEN.spec = `Hộp ${PF.blue}mm – khung đỡ chậu âm`; TYPES.GRAY.spec = `Hộp ${PF.gray}mm`;
   TYPES.BLUE.stock = TYPES.YEL.stock = TYPES.GREEN.stock = PF.blue; TYPES.GRAY.stock = PF.gray;
@@ -607,19 +616,31 @@ function recalc(){
 
 const TYPES = {
   RED:  {name:'Đỏ',         color:0xd7262e, css:'#d7262e', spec:'Hộp 30×60×0.8mm (đặt đứng: 60 dọc, 30 ngang)', stock:'30×60×0.8', prefix:'Đ'},
+  POST: {name:'Xanh đậm',   color:0x0b3d91, css:'#0b3d91', spec:'Hộp 20×40×0.8mm – cột đứng + chân đế', stock:'20×40×0.8', prefix:'C'},
   BLUE: {name:'Xanh dương', color:0x1f5fd6, css:'#1f5fd6', spec:'Hộp 20×40×0.8mm', stock:'20×40×0.8', prefix:'X'},
   YEL:  {name:'Vàng',       color:0xf2c200, css:'#f2c200', spec:'Hộp 20×40×0.8mm – gia cố tường chéo', stock:'20×40×0.8', prefix:'V'},
   GREEN:{name:'Xanh lá',    color:0x2e9e4f, css:'#2e9e4f', spec:'Hộp 20×40×0.8mm – khung đỡ chậu âm', stock:'20×40×0.8', prefix:'L'},
   GRAY: {name:'Xám',        color:0xb4bcc6, css:'#b4bcc6', spec:'Hộp 20×20×0.8mm', stock:'20×20×0.8', prefix:'G'},
 };
-const TYPE_ORDER = ['RED','BLUE','YEL','GREEN','GRAY'];
-const KG_M = {'30×60×0.8':1.122, '20×40×0.8':0.741, '20×20×0.8':0.487, '20×40×0.6':0.560, '20×20×0.6':0.369}; // kg/m lý thuyết, 7.93 g/cm³
-// Phương án vật tư khung. Thợ phổ thông: xà trên cũng là 20×40 mỏng → phần kiểm tra võng báo nhịp nào không đạt
+const TYPE_ORDER = ['RED','POST','BLUE','YEL','GREEN','GRAY'];
+// kg/m lý thuyết của hộp inox b×h×t (7,93 g/cm³)
+const kgm = st => { const [b, h, t] = st.split('×').map(Number); return (2*(b + h)*t - 4*t*t) * 0.00793; };
+// Chọn tiết diện theo từng cụm thanh. red = xà trên đỡ đá, post = cột đứng + chân đế, blue = xà đáy / đố / thanh bắt ray / đỡ chậu, gray = giằng đáy
+const SEC_KEYS = ['red', 'post', 'blue', 'gray'];
+const SEC_NAME = {red:'Xà trên đỡ đá', post:'Cột đứng + chân đế', blue:'Xà đáy, đố, thanh bắt ray, đỡ chậu', gray:'Giằng đáy'};
+const SEC_OPT = {red:['20×40', '30×60'], post:['20×20', '25×25', '20×40'], blue:['20×40'], gray:['20×20']};
+const T_OPT = ['0.6', '0.8', '1.0'];
 const PROF = {
-  chuan:{name:'Đề xuất', red:'30×60×0.8', blue:'20×40×0.8', gray:'20×20×0.8', base:'inox'},
-  pt:   {name:'Thợ phổ thông', red:'20×40×0.6', blue:'20×40×0.6', gray:'20×20×0.6', base:'inox04'},
+  chuan:{name:'Đề xuất', red:'30×60×0.8', post:'20×40×0.8', blue:'20×40×0.8', gray:'20×20×0.8', base:'inox'},
+  pt:   {name:'Phổ thông 2×4', red:'20×40×0.6', post:'20×40×0.6', blue:'20×40×0.6', gray:'20×20×0.6', base:'inox04'},
+  pt22: {name:'Phổ thông 2×4 + cột 2×2', red:'20×40×0.6', post:'20×20×0.6', blue:'20×40×0.6', gray:'20×20×0.6', base:'inox04'},
 };
-
+const LOADS = [0, 30, 50, 100];   // kg tì giữa nhịp: chỉ có đá · đặt cối / nồi lớn · tì tay · ngồi lên mép
+const splitSec = st => { const a = st.split('×'); return [a[0] + '×' + a[1], a[2]]; };
+const presetOf = sec => Object.keys(PROF).find(k => SEC_KEYS.every(c => PROF[k][c] === sec[c])) ?? 'custom';
+// giá theo cây: mã giá cũ giữ nguyên (link cũ có sửa giá vẫn đúng); tiết diện khác tính ~70.000 đ/kg (dày ≤ 0.6: ~72.000)
+const STOCK_KEY = {'30×60×0.8':'inox_3060', '20×40×0.8':'inox_2040', '20×20×0.8':'inox_2020', '20×40×0.6':'inox_2040_06', '20×20×0.6':'inox_2020_06'};
+const priceKey = st => STOCK_KEY[st] ?? 'inox_' + st.replace(/×/g, 'x').replace('.', '');
 const COOK = {
   mama6632:{name:'Bếp gas âm Sunhouse MAMA MMB6632', W:650, D:350, R:10, gas:true, face:[720, 410], body:145,
     src:'https://bepviet.vn/bep-gas/bep-gas-am/bep-gas-am-sunhouse-mama-mmb6632', note:'Mặt kính 720 × 410 × 7mm, cao 145mm, 2 lò, đánh lửa IC, pép đồng, gas LPG.'},
@@ -687,6 +708,7 @@ const TILE = { gach:[600, 300] };   // viên gạch: ngang × cao (mm); gạch t
 const TILE_SIZES = {'75x150':[75,150], '75x300':[75,300], '60x240':[60,240], '100x200':[100,200], '100x300':[100,300], custom:null};
 const tileWH = () => state.tile.size === 'custom' ? [state.tile.h, state.tile.w] : TILE_SIZES[state.tile.size];   // [cao, dài]
 
+
 /* ======================= LOẠI ĐÁ MẶT BẾP ======================= */
 // md = giá tiền đá đ/mét dài khổ 600 (lấy từ trang bán – tools/cap-nhat-gia-da.mjs cập nhật gia-da.json)
 // fab = % gia công cạnh + khoét + vận chuyển + lắp; slab = dài tấm tối đa; t = độ dày thường dùng
@@ -729,6 +751,8 @@ const PRICE_DEF = {
 };
 // mỗi loại đá 2 đơn giá: da_<key> (đ/md) và gc_<key> (% gia công + lắp)
 for (const [k, S] of Object.entries(STONES)){ PRICE_DEF['da_' + k] = S.md; PRICE_DEF['gc_' + k] = S.fab; }
+for (const k of SEC_KEYS) for (const sz of SEC_OPT[k]) for (const t of T_OPT){ const st = `${sz}×${t}`, pk = priceKey(st);
+  if (!(pk in PRICE_DEF)) PRICE_DEF[pk] = Math.round(kgm(st) * 6 * (+t <= 0.6 ? 72 : 70)) * 1000; }
 const PRICE_SRC = [
   'Inox 304 hộp 0.6 (phương án phổ thông): tính theo kg ~72k/kg → 20×40 ≈ 240k/cây, 20×20 ≈ 160k/cây; lá inox 304 0.4mm ~3,2 kg/m² → ~300k/m² gồm cắt: ƯỚC TÍNH',
   'Inox 304 hộp 0.8: 63–73k/kg → 20×40 ≈ 280–325k/cây, 30×60 ≈ 425–490k/cây, 20×20 ≈ 185–215k/cây (thepnd.com.vn 09/2026; thepmanhhungphat.com.vn 02/2026)',
@@ -766,14 +790,14 @@ const state = {
   dw:{type:'none', run:'A', d:1500}, oven:{type:'none', run:'B', d:730},
   doors:'none', spA:'none', spB:'none', spH:600,
   bar:{L:6000, trim:20},
-  fn:{}, fnCorner:'trong', dish:'treo', stone:STONE_DEF, plinth:'ho', tile:{size:'75x150', h:75, w:150, joint:2, waste:10, mode:'m2', box:0}, doorCfg:{}, done:[], base:{mode:'none', mat:'inox'}, prof:'chuan', maxBay:800, hood:'shb6118b', hb:{mat:'inox', ceil:2700}, hoodMount:'lung', ro:{model:'karofi_u95pro', loc:'chau', W:300, Dp:250, H:450},   // công năng: chỉ lưu khoang người dùng đổi khác gợi ý
+  fn:{}, fnCorner:'trong', dish:'treo', stone:STONE_DEF, plinth:'ho', tile:{size:'75x150', h:75, w:150, joint:2, waste:10, mode:'m2', box:0}, doorCfg:{}, done:[], base:{mode:'none', mat:'inox'}, prof:'chuan', sec:{red:'30×60×0.8', post:'20×40×0.8', blue:'20×40×0.8', gray:'20×20×0.8'}, load:100, maxBay:800, hood:'shb6118b', hb:{mat:'inox', ceil:2700}, hoodMount:'lung', ro:{model:'karofi_u95pro', loc:'chau', W:300, Dp:250, H:450},   // công năng: chỉ lưu khoang người dùng đổi khác gợi ý
 };
 const CORNER = {
   mu:'Ô góc 580×580 thông với khoang đầu cạnh A (và B) – cất đồ ít dùng, với tay vào. Rẻ nhất, không cần phụ kiện.',
   lienhoan:'Khung tự chừa khoang đầu cạnh A lọt lòng 500 cho bộ kệ góc liên hoàn (magic corner): kéo cánh ra là rổ trong góc trượt theo. Cộng giá phụ kiện vào dự toán.',
   kin:'Bịt kín ô góc bằng tấm chặn, không dùng. Khoang đầu A trở thành khoang thường.',
 };
-const vis = {mep:false, fn:false, dims:true, wall:true, code:false, types:{RED:true,BLUE:true,YEL:true,GREEN:true,GRAY:true}};
+const vis = {mep:false, fn:false, dims:true, wall:true, code:false, types:{RED:true,POST:true,BLUE:true,YEL:true,GREEN:true,GRAY:true}};
 let initView = 'iso', initSel = '', initTab = '';
 (function readHash(){
   const h = decodeURIComponent(location.hash.slice(1));
@@ -806,7 +830,11 @@ let initView = 'iso', initSel = '', initTab = '';
   if (HOOD_MOUNT[q.get('tm')]) state.hoodMount = q.get('tm');
   if (q.get('hb')){ const [m, c] = q.get('hb').split(','); if (['inox','go','tc'].includes(m)) state.hb.mat = m; if (+c >= 2200 && +c <= 4000) state.hb.ceil = +c; }
   if (q.get('day')){ const [m, mt] = q.get('day').split(','); if (['am','noi','none'].includes(m)) state.base.mode = m; if (BASE_MAT[mt]) state.base.mat = mt; }
-  if (PROF[q.get('pa')]) state.prof = q.get('pa');
+  if (PROF[q.get('pa')]){ state.prof = q.get('pa'); SEC_KEYS.forEach(k => state.sec[k] = PROF[state.prof][k]); }
+  if (q.get('tk')) q.get('tk').split(',').forEach((v, i) => { const k = SEC_KEYS[i], [sz, t] = splitSec(v.replace(/x/g, '×'));
+    if (k && SEC_OPT[k].includes(sz) && T_OPT.includes(t)) state.sec[k] = `${sz}×${t}`; });
+  state.prof = presetOf(state.sec);
+  if (LOADS.includes(+q.get('tai'))) state.load = +q.get('tai');
   if ([600, 700, 800].includes(+q.get('bk'))) state.maxBay = +q.get('bk');
   if (q.get('xong')) state.done = q.get('xong').split(',').filter(Boolean);
   if (q.get('cc')) q.get('cc').split(',').forEach(p => { const [k, v] = p.split(':'); if (/^[AB]\d+$/.test(k) && ['double','near','far'].includes(v)) state.doorCfg[k] = v; });
@@ -827,7 +855,7 @@ function hashStr(){
   return `#m=${s.mode}&L=${s.side}&kt=${DIM_KEYS.map(k => s.dim[k]).join(',')}&g=${s.reinf}&goc=${s.corner}` +
     `&bep=${it(s.cook)}&chau=${it(s.sink)}&mrb=${it(s.dw)}&lo=${it(s.oven)}` +
     `&canh=${s.doors}&opA=${s.spA}&opB=${s.spB}&h=${s.spH}&cay=${s.bar.L},${s.bar.trim}&cng=${s.fnCorner}&bat=${s.dish}&da=${s.stone}&gt=${[s.tile.size, s.tile.h, s.tile.w, s.tile.joint, s.tile.waste, s.tile.mode, s.tile.box].join(',')}` + (s.cook.model ? `&tb=${encodeURIComponent(s.cook.model)}` : '') + (s.sink.model ? `&tc=${encodeURIComponent(s.sink.model)}` : '') +
-    (s.cook.type === 'custom' ? `&kb=${s.cook.cw},${s.cook.cd},${s.cook.fuel}` : '') + (s.sink.type === 'custom' ? `&kc=${s.sink.cw},${s.sink.cd},${s.sink.cr},${s.sink.mount}` : '') + `&lc=${s.plinth}&day=${s.base.mode},${s.base.mat}&pa=${s.prof}&bk=${s.maxBay}&hm=${s.hood}&hb=${s.hb.mat},${s.hb.ceil}&tm=${s.hoodMount}&ro=${s.ro.model},${s.ro.loc},${s.ro.W},${s.ro.Dp},${s.ro.H}` + (s.done.length ? `&xong=${s.done.join(',')}` : '') + (Object.keys(s.doorCfg).length ? `&cc=${Object.entries(s.doorCfg).map(([k, v]) => `${k}:${v}`).join(',')}` : '') +
+    (s.cook.type === 'custom' ? `&kb=${s.cook.cw},${s.cook.cd},${s.cook.fuel}` : '') + (s.sink.type === 'custom' ? `&kc=${s.sink.cw},${s.sink.cd},${s.sink.cr},${s.sink.mount}` : '') + `&lc=${s.plinth}&day=${s.base.mode},${s.base.mat}&pa=${s.prof}&tk=${SEC_KEYS.map(k => s.sec[k].replace(/×/g, 'x')).join(',')}&tai=${s.load}&bk=${s.maxBay}&hm=${s.hood}&hb=${s.hb.mat},${s.hb.ceil}&tm=${s.hoodMount}&ro=${s.ro.model},${s.ro.loc},${s.ro.W},${s.ro.Dp},${s.ro.H}` + (s.done.length ? `&xong=${s.done.join(',')}` : '') + (Object.keys(s.doorCfg).length ? `&cc=${Object.entries(s.doorCfg).map(([k, v]) => `${k}:${v}`).join(',')}` : '') +
     (Object.keys(s.fn).length ? `&cn=${Object.entries(s.fn).map(([k, v]) => `${k}:${v}`).join(',')}` : '') + (gia ? `&gia=${gia}` : '');
 }
 const writeHash = () => history.replaceState(null, '', hashStr());
@@ -1075,25 +1103,39 @@ function holeRect(a){
   const s0 = a.c - a.W/2, s1 = a.c + a.W/2;
   return {f, dF, dB, s0, s1, ...(a.run === 'A' ? {x0:s0, x1:s1, z0:dB, z1:dF} : {x0:dB, x1:dF, z0:s0, z1:s1})};
 }
-/* ======================= KIỂM TRA ĐỘ VÕNG XÀ TRÊN TRƯỚC ======================= */
+/* ======================= KIỂM TRA CHỊU LỰC: XÀ ĐỠ ĐÁ + CỘT ======================= */
 // Xà trên trước đỡ mép đá – chỗ người tì. Mỗi nhịp (giữa 2 cột) tính như dầm gối tự do – thiên về an toàn,
-// thực tế xà chạy suốt và hàn cứng vào cột nên võng ít hơn. Tải: đá (nửa bề sâu đá) + 100kg tì ngay giữa nhịp.
+// thực tế xà chạy suốt và hàn cứng vào cột nên võng ít hơn. Tải: đá (nửa bề sâu đá) + tải tì (chọn được) ngay giữa nhịp.
 // Không tính phần đá cùng chịu lực: đá giòn, dán keo, không được coi là kết cấu.
-const E_INOX = 193000, FY_INOX = 205, P_TI = 1000, RHO_DA = 2.6e-6;   // MPa · MPa (giới hạn chảy 304) · N (~100kg) · kg/mm³
+const E_INOX = 193000, FY_INOX = 205, RHO_DA = 2.6e-6;   // MPa · MPa (giới hạn chảy 304) · kg/mm³
 const SPAN_LIM = 360, SPAN_LIM_HOLE = 500;   // võng cho phép L/360; nhịp có lỗ khoét L/500 vì dải đá trước lỗ mỏng, dễ nứt
-const CMP_STOCKS = ['30×60×0.8', '20×40×0.8', '20×40×0.6', '25×25×0.8', '25×25×0.6'];
-function secProps(stock){ const [b, h, t] = stock.split('×').map(Number), I = (b*h**3 - (b - 2*t)*(h - 2*t)**3) / 12; return {b, h, t, I, W:I / (h/2)}; }
+const CMP_RED = ['20×40×0.6', '20×40×0.8', '30×60×0.6', '30×60×0.8', '25×25×0.6', '25×25×0.8'];
+const CMP_POST = ['20×20×0.6', '20×20×0.8', '25×25×0.6', '25×25×0.8', '20×40×0.6', '20×40×0.8'];
+const pTi = () => state.load * 9.81;
+function secProps(stock){
+  const [b, h, t] = stock.split('×').map(Number), A = 2*(b + h)*t - 4*t*t;
+  const I = (b*h**3 - (b - 2*t)*(h - 2*t)**3) / 12, Iw = (h*b**3 - (h - 2*t)*(b - 2*t)**3) / 12;   // I: đặt đứng (cạnh h thẳng đứng), Iw: trục yếu
+  return {b, h, t, A, I, W:I / (h/2), Imin:Math.min(I, Iw)};
+}
 const stoneW = () => RHO_DA * 9.81 * T_ST * SD / 2;   // N/mm đè lên mỗi xà trên trước
 function beam(stock, L, hole){
-  const {I, W} = secProps(stock), w = stoneW();
-  const dS = 5*w*L**4 / (384*E_INOX*I), dP = P_TI*L**3 / (48*E_INOX*I), d = dS + dP;
-  const sig = (w*L*L/8 + P_TI*L/4) / W, lim = L / (hole ? SPAN_LIM_HOLE : SPAN_LIM);
+  const {I, W} = secProps(stock), w = stoneW(), P = pTi();
+  const dS = 5*w*L**4 / (384*E_INOX*I), dP = P*L**3 / (48*E_INOX*I), d = dS + dP;
+  const sig = (w*L*L/8 + P*L/4) / W, lim = L / (hole ? SPAN_LIM_HOLE : SPAN_LIM);
   return {L, dS, dP, d, lim, sig, ok:d <= lim && sig <= FY_INOX};
 }
+// Cột chịu nén: 2 đầu coi như khớp (an toàn), hệ số an toàn 2. Mặt hộp rộng mà thành mỏng dễ oằn cục bộ → giảm bớt (ước lượng)
+function column(stock, L){
+  const {b, h, t, A, Imin} = secProps(stock), r = Math.sqrt(Imin / A), lam = L / r;
+  const Qw = Math.min(1, 39 / ((Math.max(b, h) - 2*t) / t)), Fy = FY_INOX * Qw, Cc = Math.sqrt(2 * Math.PI**2 * E_INOX / Fy);
+  const Pcr = lam < Cc ? A * Fy * (1 - lam**2 / (2 * Cc**2)) : Math.PI**2 * E_INOX * Imin / L**2;
+  return {lam, kg:Pcr / 2 / 9.81};
+}
+const postsOf = run => LAY[run].st.filter(t => t.post).map(t => t.s).sort((a, b) => a - b);
 function spanChecks(){
   const out = [];
   for (const run of ['A','B']){
-    const ps = LAY[run].st.filter(t => t.post).map(t => t.s).sort((a, b) => a - b);
+    const ps = postsOf(run);
     for (let i = 0; i < ps.length - 1; i++){
       const s0 = ps[i], s1 = ps[i+1], hole = Q.apps.some(a => { const r = holeRect(a); return a.run === run && r.s0 < s1 && r.s1 > s0; });
       out.push({run, s0, s1, hole, ...beam(TYPES.RED.stock, s1 - s0, hole)});
@@ -1101,32 +1143,57 @@ function spanChecks(){
   }
   return out;
 }
+// cột trước chịu nặng nhất: đá theo nửa 2 nhịp kề + tải tì ngay trên đầu cột
+function postCheck(){
+  let load = 0;
+  for (const run of ['A','B']){ const ps = postsOf(run);
+    ps.forEach((s, i) => { const trib = ((i ? s - ps[i-1] : 0) + (i < ps.length - 1 ? ps[i+1] - s : 0)) / 2; load = Math.max(load, stoneW() * trib / 9.81 + state.load); }); }
+  const L = Y_RED - Y_BR;
+  return {L, load, ...column(TYPES.POST.stock, L)};
+}
 const worstSpan = () => Q.spans.reduce((m, x) => x.d / x.lim > m.d / m.lim ? x : m, Q.spans[0]);
 // tô đỏ nhịp xà trên không đạt ngay trên mô hình
 function buildSpanMarks(){
   const mat = new THREE.MeshBasicMaterial({color:0xff3b30, transparent:true, opacity:0.28, depthWrite:false});
   Q.spans.filter(x => !x.ok).forEach(x => {
-    const a = P(x.run, x.s0 + 20, Y_RED - 12, D - RW - 12), b = P(x.run, x.s1 - 20, Y_TOP + 12, D + 12);
+    const a = P(x.run, x.s0 + PS/2, Y_RED - 12, D - RW - 12), b = P(x.run, x.s1 - PS/2, Y_TOP + 12, D + 12);
     const m = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(b.x - a.x), b.y - a.y, Math.abs(b.z - a.z)), mat);
     m.position.copy(a).add(b).multiplyScalar(0.5); m.raycast = () => {}; gDims.add(m);
     const lb = makeLabel(`⚠ võng ${x.d.toFixed(1)} > ${x.lim.toFixed(1)}mm`, {h:30, color:'#b3261e', border:'#b3261e', pri:2});
     lb.position.copy(P(x.run, (x.s0 + x.s1) / 2, Y_TOP + 90, D + 40)); gDims.add(lb);
   });
 }
-const profT = () => +PROF[state.prof].blue.split('×')[2];
-const profTitle = () => { const P0 = PROF[state.prof]; return `${P0.name.toUpperCase()}: XÀ TRÊN ${P0.red} · KHUNG ${P0.blue} · GIẰNG ${P0.gray}`; };
+const profName = () => PROF[state.prof]?.name ?? 'Tự chọn';
+const profTitle = () => `${profName().toUpperCase()}: XÀ TRÊN ${state.sec.red} · CỘT ${state.sec.post} · KHUNG ${state.sec.blue} · GIẰNG ${state.sec.gray}`;
+function renderSecGrid(){
+  const opt = (list, v) => list.map(o => `<option${o === v ? ' selected' : ''}>${o}</option>`).join('');
+  $('secGrid').innerHTML = '<span class="sh">Cụm thanh</span><span class="sh">Tiết diện</span><span class="sh">Dày (mm)</span>' + SEC_KEYS.map(k => { const [sz, t] = splitSec(state.sec[k]);
+    return `<span>${SEC_NAME[k]}</span><select data-sk="${k}" data-sp="sz"${SEC_OPT[k].length < 2 ? ' disabled' : ''}>${opt(SEC_OPT[k], sz)}</select><select data-sk="${k}" data-sp="t">${opt(T_OPT, t)}</select>`; }).join('');
+}
 function renderSpans(){
-  $('mainTitle').textContent = 'KHUNG XƯƠNG TỦ BẾP DƯỚI CHỮ L – INOX 304 · ' + (state.prof === 'chuan' ? 'HỘP 0.8mm' : 'PHỔ THÔNG HỘP 0.6mm');
+  $('mainTitle').textContent = 'KHUNG XƯƠNG TỦ BẾP DƯỚI CHỮ L – INOX 304 · ' + profName().toUpperCase();
+  document.querySelectorAll('[data-lt]').forEach(e => e.textContent = {RED:`${RW}×${RH} xà trên`, POST:`${state.sec.post.split('×').slice(0, 2).join('×')} cột`, BLUE:'20×40 khung', GRAY:'20×20 giằng đáy'}[e.dataset.lt]);
   if (!Q.spans?.length){ $('spanBox').innerHTML = ''; return; }
-  const bad = Q.spans.filter(x => !x.ok), w = worstSpan(), Lmax = Math.max(...Q.spans.map(x => x.L)), f = n => n.toFixed(1);
+  const bad = Q.spans.filter(x => !x.ok), w = worstSpan(), Lmax = Math.max(...Q.spans.map(x => x.L)), f = n => n.toFixed(1), pc = Q.post;
+  const cur = (st, now) => st === now ? ' style="background:#eef3fb;font-weight:600"' : '';
   const cell = r => `<td class="n" style="color:${r.ok ? '#1d6b35' : '#b3261e'}">${f(r.d)} / ${f(r.lim)}<br><span class="small">ứng suất ${Math.round(r.sig / FY_INOX * 100)}%</span></td>`;
-  const rows = CMP_STOCKS.map(st => `<tr${st === TYPES.RED.stock ? ' style="background:#eef3fb;font-weight:600"' : ''}><td>Hộp ${st}${st === TYPES.RED.stock ? ' ◀ đang dùng' : ''}</td>${cell(beam(st, Lmax, false))}${cell(beam(st, 600, false))}</tr>`).join('');
-  $('spanBox').innerHTML = `<div class="desc" style="border-left:4px solid ${bad.length ? '#c62828' : '#2e7d32'}">
-    <b>🔎 Độ võng xà trên trước (${TYPES.RED.stock})</b><br>
-    Nhịp xấu nhất: cạnh ${w.run} ${w.s0}→${w.s1} (${w.L}mm${w.hole ? ', có lỗ khoét' : ''}) võng <b>${f(w.d)}mm</b> – trong đó đá ${T_ST}mm chỉ ${f(w.dS)}mm, 100kg tì ${f(w.dP)}mm. Cho phép ${f(w.lim)}mm.
-    ${bad.length ? `<br><b style="color:#b3261e">✗ ${bad.length} nhịp không đạt:</b> ${bad.map(x => `${x.run} ${x.s0}→${x.s1}`).join(', ')} – tô đỏ trên mô hình. ${bad.some(x => x.hole) ? "Nhịp có lỗ khoét không chia thêm cột được (cột sẽ rơi vào giữa khoang chậu / bếp): cần xà trên trước to hơn ở khoang đó, hoặc thêm cột giữa cho cánh đôi đóng vào. " : ""}${bad.some(x => !x.hole) ? "Nhịp thường: giảm Khoang thường rộng tối đa." : ""}` : '<br><b style="color:#1d6b35">✓ Tất cả nhịp đạt.</b>'}
-    <table style="margin-top:6px"><thead><tr><th>Xà trên</th><th class="n">nhịp ${Lmax}<br>võng / cho phép</th><th class="n">nhịp 600<br>võng / cho phép</th></tr></thead><tbody>${rows}</tbody></table>
-    <div class="small">Tính: đá ${T_ST}mm (~${Math.round(RHO_DA * 1e9 * T_ST / 1000)} kg/m²) trên nửa bề sâu ${SD} + 100kg tì giữa nhịp; dầm gối tự do (thực tế hàn liền nên võng ít hơn). Cho phép L/360, nhịp có lỗ khoét L/500. Ứng suất 100% = bắt đầu cong vĩnh viễn.</div></div>`;
+  const rowsR = [...new Set([...CMP_RED, TYPES.RED.stock])].map(st => `<tr${cur(st, TYPES.RED.stock)}><td>Hộp ${st}${st === TYPES.RED.stock ? ' ◀' : ''}</td>${cell(beam(st, Lmax, false))}${cell(beam(st, 600, false))}</tr>`).join('');
+  const rowsP = [...new Set([...CMP_POST, TYPES.POST.stock])].map(st => { const c = column(st, pc.L), ok = c.kg >= pc.load;
+    return `<tr${cur(st, TYPES.POST.stock)}><td>Hộp ${st}${st === TYPES.POST.stock ? ' ◀' : ''}</td><td class="n" style="color:${ok ? '#1d6b35' : '#b3261e'}">~${Math.round(c.kg)} kg</td><td class="n">${(c.kg / pc.load).toFixed(1)}×</td></tr>`; }).join('');
+  const loadSel = `<select id="oLoad">${LOADS.map(v => `<option value="${v}"${v === state.load ? ' selected' : ''}>${v ? v + 'kg tì giữa nhịp' : 'chỉ có đá'}</option>`).join('')}</select>`;
+  const stoneBtn = `<span class="stb">${[12, 18, 20, 30].map(v => `<button data-st="${v}"${v === T_ST ? ' class="on"' : ''}>${v}</button>`).join('')}</span>`;
+  $('spanBox').innerHTML = `<div class="desc" style="border-left:4px solid ${bad.length || pc.kg < pc.load ? '#c62828' : '#2e7d32'}">
+    <div class="row" style="margin:0 0 4px">Tải kiểm tra: ${loadSel}</div>
+    <div class="row" style="margin:0 0 6px">Đá dày (mm):${stoneBtn}</div>
+    <b>🔎 Xà trên trước ${TYPES.RED.stock} – độ võng</b><br>
+    Nhịp xấu nhất: cạnh ${w.run} ${w.s0}→${w.s1} (${w.L}mm${w.hole ? ', có lỗ khoét' : ''}) võng <b>${f(w.d)}mm</b> – trong đó đá ${T_ST}mm ${f(w.dS)}mm${state.load ? `, ${state.load}kg tì ${f(w.dP)}mm` : ''}. Cho phép ${f(w.lim)}mm.
+    ${bad.length ? `<br><b style="color:#b3261e">✗ ${bad.length} nhịp không đạt:</b> ${bad.map(x => `${x.run} ${x.s0}→${x.s1}`).join(', ')} – tô đỏ trên mô hình. ${bad.some(x => x.hole) ? 'Nhịp có lỗ khoét không chia thêm cột được (cột sẽ rơi vào giữa khoang chậu / bếp): cần xà trên to hơn, hoặc thêm cột giữa cho cánh đôi đóng vào. ' : ''}${bad.some(x => !x.hole) ? 'Nhịp thường: giảm Khoang thường rộng tối đa.' : ''}` : '<br><b style="color:#1d6b35">✓ Tất cả nhịp đạt.</b>'}
+    <table style="margin-top:6px"><thead><tr><th>Xà trên</th><th class="n">nhịp ${Lmax}<br>võng / cho phép</th><th class="n">nhịp 600<br>võng / cho phép</th></tr></thead><tbody>${rowsR}</tbody></table>
+    <div style="margin-top:10px"><b>🏛 Cột ${TYPES.POST.stock} – chịu nén</b><br>
+    Cột dài ${pc.L}mm, tải nặng nhất ~<b>${Math.round(pc.load)}kg/cột</b> (đá + ${state.load}kg tì ngay trên cột) · chịu an toàn ~<b>${Math.round(pc.kg)}kg</b> → ${pc.kg >= pc.load ? `<b style="color:#1d6b35">dư ${(pc.kg / pc.load).toFixed(1)} lần</b>` : '<b style="color:#b3261e">không đủ</b>'}.</div>
+    <table style="margin-top:4px"><thead><tr><th>Cột</th><th class="n">chịu nén an toàn</th><th class="n">so với tải</th></tr></thead><tbody>${rowsP}</tbody></table>
+    <div class="small">Cột gần như không bao giờ hỏng vì nén. Điểm yếu thật của cột nhỏ, thành mỏng: <b>rung lắc ngang</b> nếu ít giằng; mặt hộp 20mm hẹp khó bắt bản lề / ray; thành 0.6 bắt vít dễ toác – nên dùng tán rút ren.</div>
+    <div class="small">Cách tính: đá ${T_ST}mm (~${Math.round(RHO_DA * 1e9 * T_ST / 1000)} kg/m²) trên nửa bề sâu ${SD}; xà là dầm gối tự do (thực tế hàn liền nên võng ít hơn), cho phép L/360, nhịp có lỗ khoét L/500; ứng suất 100% = bắt đầu cong vĩnh viễn. Cột: 2 đầu khớp, hệ số an toàn 2, có trừ oằn cục bộ của thành mỏng (ước lượng).</div></div>`;
 }
 function rrPath(p, x0,z0,x1,z1,r){
   p.moveTo(x0+r, z0); p.lineTo(x1-r, z0); p.absarc(x1-r, z0+r, r, -Math.PI/2, 0, false);
@@ -1163,14 +1230,14 @@ function buildFrame(lay){
   }
   // XANH – cột đứng + chân đế
   const postLeg = (run, loc, s0,s1, d0,d1) => {
-    boxRun(run,'BLUE','Cột đứng (thân khoang)', loc, s0,s1, yB,yR, d0,d1,'y',`Cắt vuông 2 đầu. Đứng trên xà đáy (cao ${yB}), đỉnh đỡ đáy xà đỏ (cao ${yR}).`);
-    boxRun(run,'BLUE',`Chân đế (nâng cách sàn ${yL})`, 'Dưới ' + loc.charAt(0).toLowerCase() + loc.slice(1), s0,s1, 0,yL, d0,d1,'y','Hàn dưới xà đáy, thẳng trục cột. Bịt đầu + lắp đế tăng chỉnh.');
+    boxRun(run,'POST','Cột đứng (thân khoang)', loc, s0,s1, yB,yR, d0,d1,'y',`Cắt vuông 2 đầu. Đứng trên xà đáy (cao ${yB}), đỉnh đỡ đáy xà đỏ (cao ${yR}).`);
+    boxRun(run,'POST',`Chân đế (nâng cách sàn ${yL})`, 'Dưới ' + loc.charAt(0).toLowerCase() + loc.slice(1), s0,s1, 0,yL, d0,d1,'y','Hàn dưới xà đáy, thẳng trục cột. Bịt đầu + lắp đế tăng chỉnh.');
   };
-  postLeg('A','Cột góc ngoài – phía cạnh A (góc tường)', 0,40, 0,20);
-  postLeg('B','Cột góc ngoài – phía cạnh B (góc tường)', 20,60, 0,20);
+  postLeg('A','Cột góc ngoài – phía cạnh A (góc tường)', 0,PS, 0,PD);
+  postLeg('B','Cột góc ngoài – phía cạnh B (góc tường)', PD,PD+PS, 0,PD);
   for (const run of ['A','B']) lay[run].st.forEach((t,i) => { if (!t.post) return;
-    postLeg(run, i===0 ? `Cột sau cạnh ${run} tại trục góc giao` : `Cột sau cạnh ${run} – cách góc tường ${t.s}mm`, t.s-20,t.s+20, 0,20);
-    postLeg(run, i===0 ? `Cột góc giao chữ L – phía cạnh ${run}` : `Cột trước cạnh ${run} – cách góc tường ${t.s}mm`, t.s-20,t.s+20, D-20,D);
+    postLeg(run, i===0 ? `Cột sau cạnh ${run} tại trục góc giao` : `Cột sau cạnh ${run} – cách góc tường ${t.s}mm`, t.s-PS/2,t.s+PS/2, 0,PD);
+    postLeg(run, i===0 ? `Cột góc giao chữ L – phía cạnh ${run}` : `Cột trước cạnh ${run} – cách góc tường ${t.s}mm`, t.s-PS/2,t.s+PS/2, D-PD,D);
   });
   // XANH – đố ngang chia khoang
   for (const run of ['A','B']) lay[run].st.forEach(t => {
@@ -1468,8 +1535,8 @@ function buildSlots(lay){
   };
   for (const run of ['A','B']) lay[run].slots.forEach(t => {
     const [b0, b1] = t.bay, S = SLOTS[t.kind];
-    if (t.kind === 'dw') vol(run, b0+20, b1-20, 0, Math.min(815, Y_RED - 2), D-570, D, ghost(S.color), `${S.name}\nlọt lòng ${b1-b0-40} × ${Y_RED}`, 0x2b6c8f);
-    else vol(run, b0+20, b1-20, Y_RED-600, Y_RED-5, D-560, D, ghost(S.color, 0.35), `${S.name}\nlọt lòng ${b1-b0-40} × 600`, 0x3a3f45);
+    if (t.kind === 'dw') vol(run, b0+20, b1-20, 0, Math.min(815, Y_RED - 2), D-570, D, ghost(S.color), `${S.name}\nlọt lòng ${b1-b0-PS} × ${Y_RED}`, 0x2b6c8f);
+    else vol(run, b0+20, b1-20, Y_RED-600, Y_RED-5, D-560, D, ghost(S.color, 0.35), `${S.name}\nlọt lòng ${b1-b0-PS} × 600`, 0x3a3f45);
   });
   // ô góc chữ L
   const txt = {mu:'Góc mù (với tay qua khoang đầu A)', lienhoan:'Kệ góc liên hoàn', kin:'Góc bịt kín'}[state.corner];
@@ -1668,7 +1735,7 @@ function computeBays(lay, warn){
   for (const run of ['A','B']){
     const posts = lay[run].st.filter(t => t.post);
     for (let i = 0; i < posts.length - 1; i++){
-      const s0 = posts[i].s, s1 = posts[i+1].s, b = {id:run + (i+1), run, i, s0, s1, clear:s1 - s0 - 40};
+      const s0 = posts[i].s, s1 = posts[i+1].s, b = {id:run + (i+1), run, i, s0, s1, clear:s1 - s0 - PS};
       const ov = a => a.c + a.W/2 > s0 && a.c - a.W/2 < s1;
       if (lay[run].slots.some(t => s0 >= t.bay[0] - 1 && s1 <= t.bay[1] + 1)) b.kind = 'slot';
       else if (lay[run].cornerBay && i === 0) b.kind = 'lienhoan';
@@ -1725,7 +1792,7 @@ function railYs(b){
 }
 // XANH – thanh bắt ray: hàn giữa cột trước & sau, mặt trong phẳng mặt trong cột
 function buildRails(bays){
-  bays.forEach(b => railYs(b).forEach(y => [[b.s0, b.s0 + 20, 'đầu gần góc'], [b.s1 - 20, b.s1, 'đầu xa góc']].forEach(([u, v, side]) =>
+  bays.forEach(b => railYs(b).forEach(y => [[b.s0 + PS/2 - 20, b.s0 + PS/2, 'đầu gần góc'], [b.s1 - PS/2, b.s1 - PS/2 + 20, 'đầu xa góc']].forEach(([u, v, side]) =>
     boxRun(b.run, 'BLUE', 'Thanh bắt ray (kệ / ngăn kéo)', `Khoang ${b.id} – ${FN[b.fn].name.toLowerCase()}, bên ${side}, cao ${y}→${y + 40}`, u, v, y, y + 40, 20, D - 20, 'd',
       'Hàn giữa cột trước & cột sau, mặt trong phẳng mặt trong cột để bắt ray trượt. Chỉnh cao độ theo ray / phụ kiện thực tế trước khi hàn.'))));
 }
@@ -2180,8 +2247,9 @@ function rulesData(){
   const wide = Q.bays.filter(b => b.kind === 'normal' && b.s1 - b.s0 > state.maxBay + 20);
   add('khung', !wide.length, `Bước cột khoang thường ≤ ${state.maxBay}mm`, 'Theo lựa chọn "Khoang thường rộng tối đa" ở tab Kết cấu; khoang dưới bếp/chậu đã có đố viền lỗ.', wide.length ? wide.map(b => `${b.id} ${b.s1 - b.s0}`).join(', ') : 'đạt');
   if (Q.spans?.length){ const bad = Q.spans.filter(x => !x.ok), w = worstSpan();
-    add('khung', !bad.length, 'Xà trên đủ cứng: võng ≤ L/360 (nhịp có lỗ khoét ≤ L/500)', `Đá ${T_ST}mm + 100kg tì giữa nhịp, xà ${TYPES.RED.stock}. Chi tiết ở tab Kết cấu.`,
+    add('khung', !bad.length, 'Xà trên đủ cứng: võng ≤ L/360 (nhịp có lỗ khoét ≤ L/500)', `Đá ${T_ST}mm + ${state.load}kg tì giữa nhịp, xà ${TYPES.RED.stock}. Chi tiết ở tab Kết cấu.`,
       bad.length ? bad.map(x => `${x.run} ${x.s0}→${x.s1}: ${x.d.toFixed(1)} > ${x.lim.toFixed(1)}mm`).join(', ') : `lớn nhất ${w.d.toFixed(1)} / ${w.lim.toFixed(1)}mm`); }
+  if (Q.post) add('khung', Q.post.kg >= Q.post.load, 'Cột chịu nén đủ (hệ số an toàn 2)', `Cột ${TYPES.POST.stock} dài ${Q.post.L}, tải đá + ${state.load}kg ngay trên đầu cột.`, `tải ~${Math.round(Q.post.load)}kg / chịu ~${Math.round(Q.post.kg)}kg`);
   if (Q.apps.length) add('khung', Q.apps.every(a => a.f >= OV_F + RW), 'Lỗ khoét không đè lên xà đỏ', `Mép lỗ phải nằm giữa 2 xà đỏ trước/sau (cách mép đá ≥ ${OV_F + RW}).`, Q.apps.map(a => `${a.name} ${a.f}`).join(', '));
   if (WMAX > 0) add('khung', !!Q.plate || BRACKETS.length > 0, 'Phần đá trùm tường chéo có gia cố đỡ', 'Dải đá vát theo tường (tới ' + WMAX + 'mm) phải được đỡ bên dưới.', Q.plate ? `tấm 3mm + ${Q.ribs.length} gân` : `${BRACKETS.length} tay đỡ`);
   // ---- mặt đá ----
@@ -2312,7 +2380,7 @@ function build(){
   Q.stone = stoneLayout(placed, warn);
   Q.bays = computeBays(LAY, warn);
   Q.taps = tapHoles(placed, warn);
-  buildFrame(LAY); Q.spans = spanChecks(); buildSpanMarks(); buildRails(Q.bays); if (WMAX > 0) buildReinf(LAY, warn); buildStone(LAY, placed); buildDims(LAY); buildWalls(); buildFinish(LAY); buildSlots(LAY); buildFn(Q.bays); Q.roFit = roFit(); buildRO(); buildFixtures(); Q.mep = computeMep(); buildMep(Q.mep);
+  buildFrame(LAY); Q.spans = spanChecks(); Q.post = postCheck(); buildSpanMarks(); buildRails(Q.bays); if (WMAX > 0) buildReinf(LAY, warn); buildStone(LAY, placed); buildDims(LAY); buildWalls(); buildFinish(LAY); buildSlots(LAY); buildFn(Q.bays); Q.roFit = roFit(); buildRO(); buildFixtures(); Q.mep = computeMep(); buildMep(Q.mep);
   Q.apps = placed;
   Q.slots = [...LAY.A.slots, ...LAY.B.slots];
 
@@ -2503,6 +2571,7 @@ const GLOSS = [
   ['Gia công & lắp đặt','vong','Độ võng',['độ võng','võng'],'Mức thanh bị cong xuống khi chịu tải (mm). Hay giới hạn theo nhịp: L/360 = nhịp 720mm được võng tối đa 2mm. Xà võng nhiều thì mặt đá – vốn cứng và giòn – bị bẻ, dễ nứt nhất ở dải mỏng trước lỗ khoét.'],
   ['Gia công & lắp đặt','nhip','Nhịp',['nhịp'],'Khoảng cách giữa 2 điểm đỡ liền nhau của một thanh – với xà trên là khoảng cách giữa 2 cột. Nhịp dài gấp đôi thì võng tăng khoảng 8 lần.'],
   ['Gia công & lắp đặt','ungsuat','Ứng suất / giới hạn chảy',['ứng suất','giới hạn chảy'],'Ứng suất = lực trên mỗi mm² tiết diện thanh. Inox 304 chảy (cong vĩnh viễn, không đàn hồi lại) ở khoảng 205 MPa – ghi 100% nghĩa là chạm mức này.'],
+  ['Gia công & lắp đặt','rivetren','Tán rút ren (rivet nut)',['tán rút ren','rivet ren','rivet nut'],'Ốc tán bấm chặt vào lỗ trên thành hộp mỏng, tạo ra ren cứng để bắt vít bản lề, ray – không bị toác lỗ như vít bắt thẳng vào inox 0.6.'],
   ['Gia công & lắp đặt','lotlong','Lọt lòng',['lọt lòng'],'Khoảng trống bên trong, đo giữa 2 mặt trong (vd khoang máy rửa bát lọt lòng 600 = thiết bị rộng 600 đút vừa).'],
   ['Gia công & lắp đặt','phubi','Phủ bì',['phủ bì'],'Kích thước bao ngoài cùng, tính cả bề dày vật liệu và phần nhô ra. Ngược với lọt lòng.'],
   ['Gia công & lắp đặt','dungsai','Dung sai',['dung sai'],'Mức sai lệch cho phép so với bản vẽ (vd ±2mm). Vượt dung sai thì phải sửa.'],
@@ -2667,7 +2736,7 @@ $('copyLink').onclick = async () => {
 };
 // tuỳ chọn
 const bind = () => {
-  $('oProf').value = state.prof; $('oBay').value = state.maxBay;
+  $('oProf').value = state.prof; $('oBay').value = state.maxBay; renderSecGrid();
   $('oSide').value = state.side; $('oReinf').value = state.reinf; $('reinfDesc').textContent = REINF[state.reinf];
   $('oCorner').value = state.corner;
   ITEM_KEYS.forEach(k => { const P0 = 'o' + ITEM_ID[k]; $(P0).value = state[k].type; $(P0 + 'Run').value = state[k].run; $(P0 + 'D').value = state[k].d; });
@@ -2800,7 +2869,13 @@ $('oSinkMount').onchange = e => { state.sink.mount = e.target.value; build(); };
 $('oBase').onchange = e => { state.base.mode = e.target.value; build(); };
 $('oBaseMat').onchange = e => { state.base.mat = e.target.value; build(); };
 // đổi phương án: kèm vật liệu tấm đáy tương ứng (vẫn đổi riêng được)
-$('oProf').onchange = e => { state.prof = e.target.value; state.base.mat = PROF[state.prof].base; $('oBaseMat').value = state.base.mat; build(); };
+$('oProf').onchange = e => { const k = e.target.value; if (!PROF[k]){ state.prof = 'custom'; writeHash(); return; }
+  state.prof = k; SEC_KEYS.forEach(c => state.sec[c] = PROF[k][c]); state.base.mat = PROF[k].base; $('oBaseMat').value = state.base.mat; renderSecGrid(); build(); };
+$('secGrid').addEventListener('change', e => { const k = e.target.dataset.sk; if (!k) return;
+  const [sz, t] = splitSec(state.sec[k]); state.sec[k] = e.target.dataset.sp === 'sz' ? `${e.target.value}×${t}` : `${sz}×${e.target.value}`;
+  state.prof = presetOf(state.sec); $('oProf').value = state.prof; build(); });
+$('spanBox').addEventListener('change', e => { if (e.target.id === 'oLoad'){ state.load = +e.target.value; build(); } });
+$('spanBox').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (b){ $('dT').value = b.dataset.st; $('dT').dispatchEvent(new Event('change')); } });
 $('oBay').onchange = e => { state.maxBay = +e.target.value; build(); };
 $('oPlinth').onchange = e => { state.plinth = e.target.value; build(); };
 $('oDoor').onchange = e => { state.doors = e.target.value; build(); };
@@ -2991,7 +3066,7 @@ function stockHTML(plans){
   const bl = state.bar.L;
   let h = `<table><thead><tr><th>Inox 304</th><th class="n">Thanh</th><th class="n">Tổng m</th><th class="n">≈ kg</th><th class="n">Cây ${bl/1000}m</th></tr></thead><tbody>`;
   for (const [s, p] of Object.entries(plans))
-    h += `<tr><td>Hộp ${s}</td><td class="n">${p.ls.length}</td><td class="n">${p.m.toFixed(2)}</td><td class="n">${(p.m*KG_M[s]).toFixed(1)}</td><td class="n"><b>${p.bins.length}</b></td></tr>`;
+    h += `<tr><td>Hộp ${s}</td><td class="n">${p.ls.length}</td><td class="n">${p.m.toFixed(2)}</td><td class="n">${(p.m*kgm(s)).toFixed(1)}</td><td class="n"><b>${p.bins.length}</b></td></tr>`;
   return h + `</tbody></table>`;
 }
 function plansHTML(plans){
@@ -3053,7 +3128,7 @@ function extrasHTML(){
   let h = `<div class="lbl">Công năng từng khoang</div>` + fnTableHTML(Q.bays) + plateHTML() + baseHTML() + mepHTML();
   if (Q.slots.length){
     h += `<div class="lbl">Khoang thiết bị</div><table><tbody>`;
-    Q.slots.forEach(t => h += `<tr><td><b>${t.name}</b> – cạnh ${t.run}<br><span class="small">${SLOTS[t.kind].note}</span></td><td class="n">lọt lòng ${t.bay[1]-t.bay[0]-40}<br>tâm cách đầu hồi ${t.dEff}</td></tr>`);
+    Q.slots.forEach(t => h += `<tr><td><b>${t.name}</b> – cạnh ${t.run}<br><span class="small">${SLOTS[t.kind].note}</span></td><td class="n">lọt lòng ${t.bay[1]-t.bay[0]-PS}<br>tâm cách đầu hồi ${t.dEff}</td></tr>`);
     h += `</tbody></table>`;
   }
   h += `<div class="lbl">Góc chữ L</div><div class="small" style="margin-top:3px">${CORNER[state.corner]}</div>`;
@@ -3105,12 +3180,11 @@ function costData(){
   const row = (s, label, q, u, k, amount) => s.rows.push({label, q, u, k, amount: amount ?? q * PRICE[k]});
   const mdStone = Q.stoneArea / (SD / 1000), bl = state.bar.L / 1000;
   const s1 = sec('1. Khung inox 304');
-  const stockKey = {'30×60×0.8':'inox_3060', '20×40×0.8':'inox_2040', '20×20×0.8':'inox_2020', '20×40×0.6':'inox_2040_06', '20×20×0.6':'inox_2020_06'};
   let inoxSum = 0;
-  for (const [s, p] of Object.entries(plans)){ const k = stockKey[s]; row(s1, `Inox hộp ${s} (${p.m.toFixed(1)} m ≈ ${(p.m*KG_M[s]).toFixed(1)} kg)`, p.bins.length, `cây ${bl}m`, k); inoxSum += p.bins.length * PRICE[k]; }
+  for (const [s, p] of Object.entries(plans)){ const k = priceKey(s); row(s1, `Inox hộp ${s} (${p.m.toFixed(1)} m ≈ ${(p.m*kgm(s)).toFixed(1)} kg)`, p.bins.length, `cây ${bl}m`, k); inoxSum += p.bins.length * PRICE[k]; }
   row(s1, 'Đế tăng chỉnh chân', Q.legs, 'cái', 'foot');
   row(s1, 'Vật tư phụ: que hàn, khí argon, đá mài, đánh bóng', PRICE.consum, '% tiền inox', 'consum', inoxSum * PRICE.consum / 100);
-  const kg = Object.entries(plans).reduce((t,[s,p]) => t + p.m*KG_M[s], 0);
+  const kg = Object.entries(plans).reduce((t,[s,p]) => t + p.m*kgm(s), 0);
   row(s1, 'Công gia công khung (cắt, hàn TIG, mài, đánh bóng)', +kg.toFixed(1), 'kg thành phẩm', 'labor_kg');
   row(s1, 'Vận chuyển + lắp đặt khung', 1, 'gói', 'install');
   if (Q.plate) row(s1, 'Tấm inox 3mm hình thang + gân (gia cố tường chéo, cắt laser)', +Q.plate.kg.toFixed(1), 'kg', 'reinf_plate');
@@ -3408,7 +3482,7 @@ function frameSVG(kind, maxH){
   if (kind !== 'top') Q.slots.filter(t => runs.includes(t.run)).forEach(t => {
     const s = (t.bay[0] + t.bay[1]) / 2, [u, v] = plan ? P2(t.run, s, 0, D/2) : P2(t.run, s, (Y_BR + Y_RED)/2, 0);
     S.text(u, v - S.fs*0.65, t.name, {size:0.9, keep:true, st:'fill="#355" font-weight="700"'});
-    S.text(u, v + S.fs*0.65, `lọt lòng ${t.bay[1] - t.bay[0] - 40}`, {size:0.85, keep:true, st:'fill="#355"'});
+    S.text(u, v + S.fs*0.65, `lọt lòng ${t.bay[1] - t.bay[0] - PS}`, {size:0.85, keep:true, st:'fill="#355"'});
   });
   labelCodes(S, items);
 
@@ -3454,7 +3528,7 @@ function siteNotesHTML(){
   return ol('Trước khi cắt', [
       'Đo lại thực tế: chiều dài 2 tường tính từ góc, góc tường có vuông không (đo 300 – 400 – 500 hoặc so 2 đường chéo), sàn chênh cao bao nhiêu. Lệch so với bản vẽ quá 10mm thì báo chủ nhà chỉnh lại kích thước trước khi cắt.',
       `Đánh dấu vị trí ống cấp, ống thoát, ổ điện trên tường / sàn và đối chiếu với khoang chậu, khoang bếp${Q.slots.length ? ', khoang thiết bị' : ''} – không để thanh nào chắn ngang đường ống.`,
-      `Vật tư: inox 304 hộp đúng dày ${profT()}mm (thước kẹp đo thành hộp ≥ ${(profT() - 0.05).toFixed(2)}mm), thử bằng thuốc thử inox – không dùng 201.`,
+      `Vật tư: inox 304 hộp đúng tiết diện & độ dày từng nhóm trong bảng cắt (${SEC_KEYS.map(k => state.sec[k]).join(', ')}) – thước kẹp đo thành hộp không thiếu quá 0.05mm; thử bằng thuốc thử inox, không dùng 201.`,
       WMAX > 0 && 'Tường B chéo: chiều dài thanh vàng là lý thuyết – đo khe tường thực tế tại từng tay đỡ rồi mới cắt.',
     ]) + ol('Gia công', [
       'Mọi vị trí "cách góc tường" đo từ mặt tường ở góc (mốc 0) tới tim thanh. Cắt đúng cột "Dài cắt" – đã tính kiểu hàn giáp mối: xà dọc chạy suốt, đố ngang kẹp giữa.',
