@@ -489,8 +489,8 @@ setTimeout(() => { const l = document.getElementById('loading');
       <select id="stStone" style="display:none"></select><div style="margin-top:4px;font-weight:700">Granite đen kim sa trung <span class="small" style="font-weight:400">– đã chốt, không đổi</span></div>
       <div id="stStoneInfo" class="desc" style="margin-top:4px"></div>
       <div class="dimg">
-        <span>Đá dày (chốt theo khung)</span><b class="dv" id="stT"></b>
-        <span>Lợi đá trước (từ mặt khung, nên 60–70)</span><input id="stOvF" type="number" step="5">
+        <span>Đá dày (khung giữ cao 825)</span><select id="stT"><option value="20">20mm – lợi đá trước 65</option><option value="18">18mm – lợi đá trước 50</option></select>
+        <span id="stOvFLbl">Lợi đá trước (từ mặt khung, nên 60–70)</span><input id="stOvF" type="number" step="5">
         <span>Lợi đá đầu hồi (nên 30–50)</span><input id="stOvE" type="number" step="5">
         <span>Tấm đá nguyên: khổ rộng</span><select id="stSlabW"></select>
         <span>Tấm đá nguyên: dài (phổ biến ≤ 2800)</span><input id="stSlab" type="number" step="100">
@@ -1034,7 +1034,8 @@ const STONES = {
   s_invisible: {group:'Đá nung kết (sintered)', name:'Đá nung kết Invisible White (phổ thông)', md:1150000, fab:30, slab:3200, t:12, color:0xf5f5f3, src:SRC_TK, note:'Chịu nhiệt & trầy tốt nhất, không thấm. Thường dày 12mm, cạnh giòn – cần thợ có kinh nghiệm.'},
   s_chauau:    {group:'Đá nung kết (sintered)', name:'Đá nung kết châu Âu (Dekton, Neolith, Laminam)', md:8000000, fab:15, slab:3200, t:12, color:0xe8e6e2, src:SRC_LX, note:'6,5–12+ tr/md tuỳ mã (giá nhập tay, chưa có nguồn đọc tự động).'},
 };
-const STONE_FIXED = 'g_kimsatrung';   // tab Đơn giản / Mặt đá / Cánh: chủ nhà chốt granite đen kim sa trung
+const STONE_FIXED = 'g_kimsatrung';
+const OVF_RNG = () => T_ST <= 18 ? [45, 55] : [60, 70], OVF_DEF = t => t <= 18 ? 50 : 65;   // đá mỏng thì đua ra ít hơn   // tab Đơn giản / Mặt đá / Cánh: chủ nhà chốt granite đen kim sa trung
 const STONE_DEF = 'g_kimsatrung';
 let STONE_DATE = 'tổng hợp 12/2026';
 
@@ -2058,10 +2059,10 @@ function buildStone(lay, apps){
   const OC = 0x7b1fa2, ov = {h:38, arrow:22, color:OC, textColor:'#6a1b9a', border:'#7b1fa2', off:V(0,95,0), dashedExt:true, pri:0.9};
   const yO = H0 + 135;
   // lợi đá so với mặt khung: đặt giữa mỗi cạnh + 2 đầu hồi, ưu tiên cao nhất để không bị nhãn khác che
-  const okF = OV_F >= 60 && OV_F <= 70, okE = OV_E >= 30 && OV_E <= 50;
+  const [fr0, fr1] = OVF_RNG(), okF = OV_F >= fr0 && OV_F <= fr1, okE = OV_E >= 30 && OV_E <= 50;
   const ovS = ok => ({h:46, arrow:26, color:ok ? 0x1b7f3b : 0xc62828, textColor:ok ? '#1b6b35' : '#b3261e', border:ok ? '#1b7f3b' : '#c62828', off:V(0,105,0), dashedExt:true, pri:3.5});
   const sA = Math.round((D + LA) / 2), sB = Math.round((D + LB) / 2);
-  const fTxt = `↔ Lợi đá trước ${OV_F}mm ${okF ? '✓' : '✗'} (nên 60–70)` + (OV_F > 18 ? `\ncánh 18 (lắp sau) + lợi ra ngoài cánh ${OV_F - 18}` : '');
+  const fTxt = `↔ Lợi đá trước ${OV_F}mm ${okF ? '✓' : '✗'} (nên ${fr0}–${fr1})` + (OV_F > 18 ? `\ncánh 18 (lắp sau) + lợi ra ngoài cánh ${OV_F - 18}` : '');
   dim(gSD, V(sA,Y_TOP,D), V(sA,H0,SD), V(sA,yO,D), V(sA,yO,SD), fTxt, ovS(okF));
   dim(gSD, V(D,Y_TOP,sB), V(SD,H0,sB), V(D,yO,sB), V(SD,yO,sB), fTxt, ovS(okF));
   const hd = Math.round(D / 2);
@@ -2960,7 +2961,7 @@ function rulesData(){
   if (WMAX > REINF_MIN) add('khung', !!Q.plate || BRACKETS.length > 0, 'Phần đá trùm tường chéo có gia cố đỡ', 'Dải đá vát theo tường (tới ' + WMAX + 'mm) phải được đỡ bên dưới.', Q.plate ? `tấm 3mm + ${Q.ribs.length} gân` : `${BRACKETS.length} tay đỡ`);
   else if (WMAX > 0) add('khung', true, `Tường chéo ≤ ${REINF_MIN}mm – đá tự đỡ, không cần gia cố`, 'Mép đá sau cắt theo tường, trùm qua khe; trám keo silicon kín khe với tường.', `lệch ${WMAX}mm`);
   // ---- mặt đá ----
-  add('da', OV_F >= 60 && OV_F <= 70, 'Lợi đá phía trước 60–70mm (từ mặt khung)', 'Trùm kín cánh 18mm, nước nhỏ giọt rơi xa mặt cánh; quá 70 dễ va đầu gối và dải đá đua dễ gãy.', `${OV_F}mm`);
+  { const [a, b] = OVF_RNG(); add('da', OV_F >= a && OV_F <= b, `Lợi đá phía trước ${a}–${b}mm (từ mặt khung, đá ${T_ST})`, `Trùm kín cánh 18mm, nước nhỏ giọt rơi xa mặt cánh; quá ${b} dễ va đầu gối và dải đá đua dễ gãy${T_ST <= 18 ? ' – đá 18 mỏng nên đua ít hơn' : ''}.`, `${OV_F}mm`); }
   add('da', OV_E >= 30 && OV_E <= 50, 'Lợi đá bên hông / đầu hồi 30–50mm', 'Trùm kín vách hồi 18mm, nước không chảy vào khe vách; không quá 50 để khỏi vướng hông khi đi qua.', `${OV_E}mm`);
   const S0 = STONES[state.stone];
   add('da', T_ST >= S0.t - 2, `Độ dày đá đúng loại (${S0.name.split(' (')[0]}: ${S0.t}mm)`, 'Đá mỏng hơn mức nhà sản xuất khuyên dễ nứt ở dải mỏng trước lỗ khoét.', `${T_ST}mm`);
@@ -2991,7 +2992,7 @@ function rulesHTML(R, groups = Object.keys(RULE_GROUPS)){
 }
 // Mặt cắt 2D: lợi đá phía trước & bên hông so với mặt khung (SVG, không phụ thuộc thư viện)
 function overhangSVG(){
-  const okF = OV_F >= 60 && OV_F <= 70, okE = OV_E >= 30 && OV_E <= 50, k = 1.0;
+  const [fr0, fr1] = OVF_RNG(), okF = OV_F >= fr0 && OV_F <= fr1, okE = OV_E >= 30 && OV_E <= 50, k = 1.0;
   const stone = '#' + STONES[state.stone].color.toString(16).padStart(6, '0');
   const one = (x0, label, ov, ok, panel, rng) => {
     const fx = x0 + 66, top = 42, th = Math.max(8, T_ST * 0.9), ex = fx + ov * k, col = ok ? '#1b7f3b' : '#c62828';
@@ -3009,7 +3010,7 @@ function overhangSVG(){
   };
   return `<svg viewBox="0 0 300 150" width="100%" style="max-width:340px;display:block;margin:4px 0 2px">
     <defs><marker id="ar" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 z" fill="context-stroke"/></marker></defs>
-    ${one(0, 'Mặt cắt trước', OV_F, okF, UI.simple ? 'cánh (lắp sau)' : 'cánh', '60–70')}
+    ${one(0, 'Mặt cắt trước', OV_F, okF, UI.simple ? 'cánh (lắp sau)' : 'cánh', `${fr0}–${fr1}`)}
     ${one(158, 'Mặt cắt hông', OV_E, okE, UI.simple ? 'vách hồi (lắp sau)' : 'vách hồi', '30–50')}
   </svg>`;
 }
@@ -3272,7 +3273,7 @@ function setUI(mode){
     state.load = 100;
     ruleCardOpen = OPEN.ruleCard ?? false;   // mặc định chỉ Kích thước & Cắt phôi mở, còn lại gập (trừ khi người dùng đã mở)
     if (tab === 'cost') setTab('cut');
-    if (state.dim.t !== 20){ state.dim.t = 20; bindDims(); }
+    if (state.dim.t !== 20 && state.dim.t !== 18){ state.dim.t = 20; state.dim.ovF = OVF_DEF(20); bindDims(); }   // đá 20 (lợi 65) hoặc 18 (lợi 50)
     $('sCheck').appendChild($('spanBox')); $('sGlossHost').appendChild($('glossBox'));
     setTab('cut'); $('sCutHost').appendChild($('cutBody')); $('right').classList.remove('min');
     // chỉ khung, không phụ kiện: chậu bán âm (vành tì lên đá, không cần khung đỡ chậu), không kệ góc liên hoàn
@@ -3316,6 +3317,7 @@ $('sOpt').onclick = () => $('optPos').click();
 // tab Mặt đá: ô nhập ghi thẳng vào ô bản Đầy đủ rồi kích hoạt (dùng chung 1 đường xử lý)
 const ST_DIM = {stOvF:'dOvF', stOvE:'dOvE', stSlab:'dSlab'};
 $('stStone').onchange = e => { $('oStone').value = e.target.value; $('oStone').onchange({target:$('oStone')}); };
+$('stT').onchange = e => { const t = +e.target.value; Object.assign(state.dim, {t, H:825 + t, ovF:OVF_DEF(t)}); clampDims(state.dim); bindDims(); build(); };   // đổi dày đá: khung vẫn 825, lợi đá trước theo dày
 for (const [sid, fid] of Object.entries(ST_DIM)) $(sid).onchange = e => { $(fid).value = e.target.value; $(fid).onchange({target:$(fid)}); };
 $('stEditFrame').onclick = () => setUI('simple');
 document.querySelectorAll('.linkBtn').forEach(b => b.onclick = async () => {
@@ -3461,7 +3463,7 @@ function renderStone(){
   if (document.activeElement !== $('stStone')) $('stStone').value = state.stone;
   $('stStoneInfo').innerHTML = $('stoneInfo').innerHTML;
   for (const [sid, fid] of Object.entries(ST_DIM)) if (document.activeElement !== $(sid)) $(sid).value = $(fid).value;
-  $('stT').textContent = T_ST; $('stSD').textContent = SD; $('stH0').textContent = H0;
+  $('stT').value = T_ST <= 18 ? '18' : '20'; $('stOvFLbl').textContent = `Lợi đá trước (từ mặt khung, nên ${OVF_RNG().join('–')})`; $('stSD').textContent = SD; $('stH0').textContent = H0;
   $('stOv').innerHTML = overhangSVG();
   if (!$('stSlabW').options.length){ $('stSlabW').innerHTML = SLAB_W.map(w => `<option value="${w}">${w}${w === 700 ? ' (kim sa Ấn Độ hay có)' : ''}</option>`).join(''); $('stSlabW').onchange = e => { state.slabW = +e.target.value; build(); }; }
   $('stSlabW').value = state.slabW;
@@ -4031,7 +4033,7 @@ $('oStone').innerHTML = [...new Set(Object.values(STONES).map(S => S.group))].ma
   Object.entries(STONES).filter(([, S]) => S.group === g).map(([k, S]) => `<option value="${k}">${S.name}</option>`).join('') + '</optgroup>').join('');
 $('oStone').onchange = e => {
   state.stone = e.target.value; const S = STONES[state.stone];
-  Object.assign(state.dim, {slab:S.slab, t:UI.simple ? 20 : S.t}); if (UI.simple) state.dim.H = 825 + 20;   // Đơn giản / Mặt đá: đá chốt 20, khung 825
+  Object.assign(state.dim, {slab:S.slab, t:UI.simple ? state.dim.t : S.t}); if (UI.simple) state.dim.H = 825 + state.dim.t;   // Đơn giản / Mặt đá: đá chốt 20, khung 825
   clampDims(state.dim); bindDims(); build();
 };
 function renderStoneInfo(){
