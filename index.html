@@ -341,7 +341,7 @@
   #viewbar{border-radius:28px;padding:6px;transform:none;left:394px;right:494px;margin:0 auto;width:max-content;max-width:calc(100vw - 900px)}
   @media (max-width:1380px){ #viewbar{right:444px;max-width:calc(100vw - 850px)} }
   @media (max-width:1100px){ #viewbar{left:354px;right:404px;max-width:calc(100vw - 770px)} }
-  @media (max-width:820px){ #viewbar{left:8px;right:8px;width:auto;max-width:none;margin:0} }
+  @media (max-width:820px){ #viewbar{left:8px;right:8px;width:auto;max-width:none;margin:0} body.ui-simple #viewbar{display:none} }
   .seg{background:transparent;border:1px solid var(--md-outline);border-radius:20px;padding:0;gap:0;overflow:hidden}
   .seg button{border-radius:0;background:transparent;border-right:1px solid var(--md-outline);color:var(--md-on-s);padding:7px 14px}
   .seg button:last-child{border-right:none}
@@ -1943,7 +1943,7 @@ function buildSlots(lay){
 // Mô hình: tường A ở z = 0 (khung cạnh A chạy theo x), tường B ở x = 0.
 const memberBox = m => { const c = memberCorners(m); const r = (k) => [Math.min(...c.map(p => p[k])), Math.max(...c.map(p => p[k]))]; return {x:r('x'), y:r('y'), z:r('z')}; };
 const drainOn = () => state.site.drain.x != null && state.site.drain.z != null;
-const supplyOn = () => state.site.supply.s != null && state.site.supply.y != null;
+const supplyOn = () => (state.site.supply.s != null || state.site.supply.sh != null) && state.site.supply.y != null;
 const slantMeasured = () => (state.site.gapA != null && state.site.gapB != null) || WMAX > 0;
 // Khối chậu / thân bếp nằm dưới mặt đá = lỗ khoét × độ sâu thân (chậu ~220, bếp gas theo thông số) – chạm thanh nào thì phải đổi vị trí
 const appBody = a => a.kind === 'sink' ? (SINK[a.key]?.body ?? 220) : (COOK[a.key]?.body ?? 120);
@@ -1971,7 +1971,7 @@ function siteChecks(){
   }
   if (supplyOn()){
     const run = state.slantSwap ? flipRun(sp.wall) : sp.wall, r = 25;   // ống + co / van ~Ø50
-    const pipes = [{name:'lạnh', s:sp.s, col:0x1e88e5}, ...(sp.sh != null ? [{name:'nóng', s:sp.sh, col:0xe53935}] : [])], hits = [];
+    const pipes = [...(sp.s != null ? [{name:'lạnh', s:sp.s, col:0x1e88e5}] : []), ...(sp.sh != null ? [{name:'nóng', s:sp.sh, col:0xe53935}] : [])], hits = [];
     pipes.forEach(pp => { pp.hits = [];
       members.forEach(m => {
         const b = memberBox(m), back = run === 'A' ? b.z[0] < 5 : b.x[0] < 5; if (!back) return;
@@ -1996,7 +1996,8 @@ function buildSitePipes(){
 }
 function siteResHTML(){
   const S = Q.site, dr = state.site.drain, sp = state.site.supply, list = (hits) => [...new Set(hits.map(h => `${h.m.userData.code} (${h.m.userData.role})`))].join(', ');
-  const drain = !drainOn() ? '' : S.drain.bad ? `<span class="bad">✗ Vướng khung:</span> ${list(S.drain.hits.filter(h => h.bad))}. Dời vị trí chậu (khung tự chia lại cột) hoặc báo thợ đổi vị trí cột.`
+  const outside = drainOn() && !((S.drain.x <= LA + 1 && S.drain.z <= D + 1) || (S.drain.z <= LB + 1 && S.drain.x <= D + 1));
+  const drain = !drainOn() ? '' : outside ? `<span class="wn">⚠ Ống nằm ngoài phạm vi tủ</span> – kiểm tra lại số đo (cách tường B ${state.site.drain.x}, cách tường A ${state.site.drain.z}).` : S.drain.bad ? `<span class="bad">✗ Vướng khung:</span> ${list(S.drain.hits.filter(h => h.bad))}. Dời vị trí chậu (khung tự chia lại cột) hoặc báo thợ đổi vị trí cột.`
     : S.drain.warn ? `<span class="wn">⚠ Thanh đáy nằm ngay trên miệng ống</span> (${list(S.drain.hits)}, cao ${Y_LEG}mm) – không chạm nhưng khó đấu nối, thông tắc; nên dời chậu cho ống lọt giữa khoang.`
     : `<span class="ok">✓ Không vướng khung</span>${S.drain.inSink ? ' – ống nằm trong khoang chậu, xả thẳng xuống.' : ' – nhưng ống không nằm trong khoang chậu, ống xả phải đi ngang.'}`;
   const supply = !supplyOn() ? '' : S.supply.bad ? `<span class="bad">✗ Khung đè lên ống / van:</span> ${S.supply.pipes.filter(pp => pp.hits.length).map(pp => `nước ${pp.name} – ${list(pp.hits)}`).join('; ')}. Dời ống, hoặc khoét chừa / dời cột tránh.`
@@ -2696,7 +2697,7 @@ function rulesData(){
     add('chung', !cb || dtop <= bodyBot - 20, 'Hộp ngăn kéo trên không chạm thân bếp', `Thân bếp sâu ${COOK[ck0.key].body}mm dưới mặt đá – hộp ngăn kéo trên cao tối đa ${bodyBot - 20 - (cb ? drawerSplit(cb) + 15 : 0)}mm.`, `đáy thân bếp cao ${bodyBot}`); }
   if (Q.roFit) add('chung', Q.roFit.ok, 'Máy lọc nước vừa chỗ đặt, có chỗ thay lõi', Q.roFit.R0.name, Q.roFit.ok ? `${Q.roFit.place} ✓` : 'không vừa');
   const needWalls = [...new Set(Q.apps.map(a => a.run))];
-  if (needWalls.length) add('chung', needWalls.every(w => state['sp' + w] !== 'none'), 'Tường sau chậu & bếp có ốp chống bẩn', 'Dầu mỡ, nước bắn lên tường; sau bếp ốp tới đáy hút mùi.',
+  if (needWalls.length && !UI.simple) add('chung', needWalls.every(w => state['sp' + w] !== 'none'), 'Tường sau chậu & bếp có ốp chống bẩn', 'Dầu mỡ, nước bắn lên tường; sau bếp ốp tới đáy hút mùi.',
     needWalls.map(w => `tường ${w}: ${state['sp' + w] === 'none' ? 'chưa ốp' : SPLASH[state['sp' + w]]}`).join(', '));
   // ---- khung inox ----
   add('khung', Y_LEG >= 100, 'Cánh tủ cách sàn ≥ 100mm', 'Mở cánh không vấp chân; chổi, cây lau, robot hút bụi vào gầm không vướng.', `${Y_LEG}mm`);
@@ -2872,7 +2873,7 @@ function build(){
   $('dSD').textContent = SD; $('dFH').textContent = Y_TOP;
   renderStoneInfo();
   renderPresets(); renderRules(); renderSpans(); renderTile(); $('ovSvg').innerHTML = overhangSVG();
-  $('sub').innerHTML = (UI.simple ? `Cạnh A ${LA} · Cạnh B ${LB} · Sâu khung ${D} · <b>Khung cao ${Y_TOP}</b> (chân ${Y_LEG} + thân ${Y_TOP - Y_LEG}) – chưa có mặt đá`
+  $('sub').innerHTML = (UI.simple ? `Cạnh A ${state.slantSwap ? LB : LA} · Cạnh B ${state.slantSwap ? LA : LB} · Sâu khung ${D} · <b>Khung cao ${Y_TOP}</b> (chân ${Y_LEG} + thân ${Y_TOP - Y_LEG}) – chưa có mặt đá`
     : `Cạnh A ${LA} · Cạnh B ${LB} · Sâu khung ${D} → <b>sâu tổng ${SD}</b> khi lắp đá · Khung cao ${Y_TOP} (chân ${Y_LEG} + thân ${Y_TOP - Y_LEG}) · Đá ${T_ST} → cao hoàn thiện <b>${Y_TOP + T_ST}</b>`) +
     (WMAX > 0 ? ` · Tường B chéo lệch ${WMAX}` : '') + (Q.stone.seams.length && !UI.simple ? ` · Đá ${Q.stone.pieces.length} tấm (${Q.stone.seams.length} mối nối)` : '');
   $('oReinf').disabled = WMAX <= REINF_MIN;
@@ -3022,6 +3023,7 @@ function setUI(mode){
     if (state.sink.type !== 'none' && state.sink.type !== 'ban'){ state.sink.type = 'ban'; $('oSink').value = 'ban'; }
     if (state.cook.type !== 'none' && state.cook.type !== 'mama6632'){ state.cook.type = 'mama6632'; $('oCook').value = 'mama6632'; }   // bếp gas âm theo thông số đã chốt
     if (state.corner === 'lienhoan'){ state.corner = 'mu'; $('oCorner').value = 'mu'; }
+    for (const k of ['dw', 'oven']) if (state[k].type !== 'none'){ state[k].type = 'none'; $('o' + ITEM_ID[k]).value = 'none'; }   // chỉ khung: không khoang thiết bị
     state.floor = 'none';   // chốt: đồ để thẳng xuống sàn → không giằng xám
     $('oFloor').value = state.floor;
     // chốt kích thước cố định: sâu khung 580, khung cao 825 (chưa đá), cạnh B bên phải cạnh A (theo cách gọi chủ nhà)
@@ -3090,7 +3092,9 @@ for (const k of ['sink', 'cook']){ const P0 = 'o' + ITEM_ID[k], C = k === 'sink'
   $('s' + C + 'Run').onchange = e => {
     const v = e.target.value, st = state[k];
     if (v === 'none'){ if (st.type !== 'none') simpleLast[k] = st.type; st.type = 'none'; }
-    else { if (st.type === 'none') st.type = simpleLast[k]; st.run = uRun(v); }
+    else { if (st.type === 'none') st.type = simpleLast[k]; st.run = uRun(v);
+      const o = state[k === 'sink' ? 'cook' : 'sink'];   // chậu & bếp cùng 1 cạnh thì chồng lên nhau → đẩy cái kia sang cạnh còn lại
+      if (o.type !== 'none' && o.run === st.run){ o.run = flipRun(st.run); $('o' + ITEM_ID[k === 'sink' ? 'cook' : 'sink'] + 'Run').value = o.run; } }
     $(P0).value = st.type; $(P0 + 'Run').value = st.run; build();
   };
   $('s' + C + 'D').onchange = e => { state[k].d = Math.max(0, +e.target.value || 0); build(); };
@@ -3193,16 +3197,18 @@ function renderSimple(){
     $('todoCnt').textContent = bad ? `✗ vướng · ${done}/${N}` : `${done}/${N}`; }
   $('sSite').innerHTML = '<ol class="dlist">' + siteCheckList(1).map(x => `<li>${x}</li>`).join('') + '</ol><div class="small">Cùng các việc trên, danh sách này in ở đầu file gửi thợ.</div>';
   for (const k of ['sink', 'cook']){ const C = k === 'sink' ? 'Sink' : 'Cook', st = state[k], placed = Q.apps.find(a => a.kind === k);
-    $('s' + C + 'Run').value = st.type === 'none' ? 'none' : st.run;
+    $('s' + C + 'Run').value = st.type === 'none' ? 'none' : uRun(st.run);
     $('s' + C + 'D').value = placed?.dEff ?? st.d; $('s' + C + 'D').disabled = st.type === 'none'; }
   // kết quả: khung có đạt không + tiền khung + cây inox theo tiết diện
   const C = costData(), plans = C.plans, bad = (Q.spans || []).filter(x => !x.ok), pw = Q.post?.worst, dw = (Q.dos || []).reduce((m, x) => !m || x.d / x.lim > m.d / m.lim ? x : m, null);
-  const ok = !bad.length && (!pw || pw.kg >= pw.load) && (!dw || dw.ok);
+  const cutBad = (Q.cut || []).filter(c => c.bad), siteBad = [Q.site?.drain?.bad && 'ống thoát sàn vướng chân cột / thanh đáy', Q.site?.supply?.bad && 'khung đè lên ống nước cấp'].filter(Boolean);
+  const ok = !bad.length && (!pw || pw.kg >= pw.load) && (!dw || dw.ok) && !cutBad.length && !siteBad.length;
   const wH = (Q.spans || []).filter(x => x.hole).sort((a, b) => b.d / b.lim - a.d / a.lim)[0];
   $('sRes').innerHTML = `<div class="sres${ok ? '' : ' bad'}">
     <div class="big">${ok ? '✓ Khung đạt' : '✗ Khung chưa đạt'} · ≈ <span id="sBigAmt">${short(frameTotal())}</span></div>
     ${wH ? `Khoang chậu/bếp: xà ${wH.st} nhịp ${wH.L}mm võng ${wH.d.toFixed(1)} / cho phép ${wH.lim.toFixed(1)}mm (đá + chậu + 100kg tì).<br>` : ''}
     ${bad.length ? `Nhịp không đạt: ${bad.map(x => `${x.run} ${x.s0}→${x.s1}`).join(', ')} – tô đỏ trên mô hình.<br>` : ''}
+    ${cutBad.map(c => `<b>✗ ${c.a.kind === 'sink' ? 'Chậu' : 'Bếp'} chạm khung</b> (${[...new Set(c.hits.map(m => m.userData.code))].join(', ')}) – dời vị trí hoặc tăng kích thước tủ.<br>`).join('')}${siteBad.map(t => `<b>✗ ${t}</b> – xem thẻ Việc cần đo.<br>`).join('')}
     ${dw ? `Đố đỡ đá ${dw.st} dài ${Math.round(dw.L)}: võng ${dw.d.toFixed(1)} / cho phép ${dw.lim.toFixed(1)}mm (ứng suất ${Math.round(dw.sig / FY_INOX * 100)}%).<br>` : ''}
     ${pw ? `Cột: tải nặng nhất ~${Math.round(pw.load)}kg, chịu ~${Math.round(pw.kg)}kg (dư ${(pw.kg / pw.load).toFixed(1)} lần).<br>` : ''}
     </div>`;
@@ -3483,8 +3489,10 @@ function fitSinkToDrain(){
   const L = sk.run === 'A' ? LA : LB, d0 = sk.d, half = sp.W/2 + 150, cands = [];   // ống trong khoang chậu (giữa 2 cột), không cần ngay dưới lỗ
   for (let c = along - half; c <= along + half; c += 10){ const d = Math.round(L + OV_E - c); if (c - sp.W/2 >= D + 50 && d >= sp.W/2 + 80) cands.push(d); }
   cands.sort((a, b) => Math.abs(a - d0) - Math.abs(b - d0));
-  for (const d of cands.slice(0, 30)){ sk.d = d; build(); if (Q.site?.drain && !Q.site.drain.warn && Q.site.drain.inSink) return; }
-  sk.d = d0;
+  const fits = () => Q.site?.drain && !Q.site.drain.warn && Q.site.drain.inSink, rao = () => ((Q.zones || []).find(x => x.key === 'rao')?.len ?? 999) >= 400;
+  let fallback = null;
+  for (const d of cands.slice(0, 40)){ sk.d = d; build(); if (fits()){ if (rao()) return; fallback ??= d; } }
+  sk.d = fallback ?? d0;
 }
 // chỗ sơ chế = mặt đá từ mép chậu qua góc tới mép bếp (cùng cạnh: khoảng giữa 2 lỗ)
 function prepOf(sk, ck){
@@ -4318,8 +4326,8 @@ function siteCheckList(extra){   // extra: chỉ các mục kiểm tra thêm (b�
   const pos = run => postsOf(run).join(' · '), yRB = Y_TOP - RB.h, dr = state.site.drain, sp = state.site.supply, R = Q.site ? siteResHTML() : {};
   const strip = h => h.replace(/<[^>]+>/g, '');
   const L = [
-    drainOn() ? `<b>Ống thoát sàn (đã đo)</b>: cách tường B ${dr.x}mm, cách tường A ${dr.z}mm, Ø${dr.d}, nhô ${dr.h}mm → ${strip(R.drain)}` : '',
-    supplyOn() ? `<b>Nước cấp trên tường ${sp.wall} (đã đo)</b>: lạnh cách góc ${sp.s}mm${sp.sh != null ? `, nóng cách góc ${sp.sh}mm` : ''}, cao ${sp.y}mm → ${strip(R.supply)}` : '',
+    drainOn() ? `<b>Ống thoát sàn (số đã nhập)</b>: cách tường B ${dr.x}mm, cách tường A ${dr.z}mm, Ø${dr.d}, nhô ${dr.h}mm → ${strip(R.drain)}` : '',
+    supplyOn() ? `<b>Nước cấp trên tường ${sp.wall} (số đã nhập)</b>: ${[sp.s != null && `lạnh cách góc ${sp.s}mm`, sp.sh != null && `nóng cách góc ${sp.sh}mm`].filter(Boolean).join(', ')}, cao ${sp.y}mm → ${strip(R.supply)}` : '',
     slantMeasured() ? '' : `<b>Độ chéo tường</b> dọc 2 cạnh (đo khe khung – tường ở góc và 2 đầu hồi): khe > ${REINF_MIN}mm phải làm ke đỡ đá.`,
     `<b>Ống cấp nước, van khoá trên tường</b> (âm tường hay đi nổi): đánh dấu vị trí & cao độ. Không để trùng <b>xà sau</b> (cao ${yRB}→${Y_TOP}, áp tường), <b>cột sau</b> hay chỗ bắt vít nở xà sau vào tường – khoan trúng ống âm tường là thủng ống.`,
     `<b>Ống thoát nước dưới sàn</b>: đo vị trí (cách 2 tường), đường kính, cao nhô khỏi sàn. Không để <b>chân cột</b> đứng trên miệng ống, không để <b>đố đáy / xà đáy</b> (cao ${Y_LEG}→${Y_BR}) chắn ngang miệng ống; tốt nhất lỗ thoát nằm trong khoang chậu – nếu trùng thì dời vị trí chậu (khung tự chia lại cột).`,
