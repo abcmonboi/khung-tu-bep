@@ -76,6 +76,18 @@
   #ovSvg{background:#f7f9fc;border-radius:10px;padding:2px 8px}
   .roBad{background:#fde7e4 !important;color:#8c1d18 !important}
   .steps{margin:4px 0 2px 16px;padding:0}.steps li{margin:3px 0}
+  /* chế độ Đơn giản: panel phải = 1 thẻ chứa 2 thẻ gập (cắt phôi / dự toán) */
+  #sCards{display:none;padding:2px 0 4px}
+  body.ui-simple #sCards{display:block}
+  body.ui-simple #rHead{display:none}
+  body.ui-simple #costBody{display:none !important}
+  .scard{border:1px solid var(--md-outline-v,#e1e4ea);border-radius:12px;margin:8px 0;background:#fff;overflow:hidden}
+  .scard>summary{cursor:pointer;list-style:none;padding:9px 12px;font-weight:700;font-size:13px;background:var(--md-s2,#f1f4f9);display:flex;align-items:center;gap:8px}
+  .scard>summary::-webkit-details-marker{display:none}
+  .scard>summary::before{content:"▸";color:#889;font-size:11px}
+  .scard[open]>summary::before{content:"▾"}
+  .scard>summary .scs{margin-left:auto;font-weight:500;font-size:12px;color:var(--md-on-sv,#556)}
+  .scard>div{padding:0 10px 10px}
   /* chế độ Đơn giản: chỉ khung, phương án Tối ưu */
   #uiMode{display:flex;margin:0 0 8px}#uiMode button{flex:1;font-size:12.5px}
   #simple{display:none}
@@ -340,7 +352,7 @@ setTimeout(() => { const l = document.getElementById('loading');
       <span>Dài cạnh A (tính từ góc tường)</span><input id="sA" type="number" step="10">
       <span>Dài cạnh B (tính từ góc tường)</span><input id="sB" type="number" step="10">
       <span>Sâu khung</span><input id="sD" type="number" step="10">
-      <span>Cao mặt đá hoàn thiện</span><input id="sH" type="number" step="5">
+      <span><b>Chiều cao khung</b> (từ sàn tới mặt khung, chưa có đá)</span><input id="sFH" type="number" step="5">
     </div>
     <div class="opt2" style="margin-top:6px"><span>Tường chéo</span><select id="sSlantRun"><option value="none">Chưa đo / tường thẳng</option><option value="A">Cạnh A bị chéo – đã đo</option><option value="B">Cạnh B bị chéo – đã đo</option></select></div>
     <div class="dimg" id="sSlantBox">
@@ -582,7 +594,11 @@ setTimeout(() => { const l = document.getElementById('loading');
     <button id="cutMin">Thu gọn</button>
   </div>
   <div id="sum" title="Bấm để xem chi tiết dự toán"></div>
-  <div id="rBody"><div id="cutBody"></div><div id="costBody" style="display:none"></div></div>
+  <div id="rBody"><div id="cutBody"></div><div id="costBody" style="display:none"></div>
+    <div id="sCards">
+      <details class="scard" open><summary>📋 Cắt phôi <span class="scs" id="sCutSum"></span></summary><div id="sCutHost"></div></details>
+      <details class="scard" open><summary>💰 Dự toán chi phí <span class="scs" id="sCostSum"></span></summary><div id="sCostBody"></div></details>
+    </div></div>
 </div>
 
 <div id="mbar">
@@ -1727,14 +1743,14 @@ function buildDims(lay){
   dim(gDims, V(0,Y_TOP,LB), V(D,Y_TOP,LB), V(0,H0+175,LB), V(D,H0+175,LB), `sâu ${D}`, mid);
   // sâu tổng sau khi lắp đá (khung + đua trước)
   const so = {h:50, color:0x0b7a75, textColor:'#0b6b66', border:'#0b7a75', off:V(0,40,0), pri:2.8};
-  dim(gDims, V(LA+OV_E,H0,0), V(LA+OV_E,H0,SD), V(LA+OV_E,H0+455,0), V(LA+OV_E,H0+455,SD), `sâu tổng có đá ${SD}`, so);
+  if (!UI.simple){ dim(gDims, V(LA+OV_E,H0,0), V(LA+OV_E,H0,SD), V(LA+OV_E,H0+455,0), V(LA+OV_E,H0+455,SD), `sâu tổng có đá ${SD}`, so);
   dim(gDims, V(xw(ZW),H0,ZW), V(SD,H0,ZW), V(xw(ZW),H0+455,ZW), V(SD,H0+455,ZW),
-    WMAX > 0 ? `sâu tổng đầu hồi B ${Math.round(SD - xw(ZW))}\n(${SD} + vát tường ${WMAX})` : `sâu tổng có đá ${SD}`, so);
+    WMAX > 0 ? `sâu tổng đầu hồi B ${Math.round(SD - xw(ZW))}\n(${SD} + vát tường ${WMAX})` : `sâu tổng có đá ${SD}`, so); }
   const hx = LA + 40, hz = SD + 10, hv = {h:46, off:V(150,0,0), pri:2.2};
   dim(gDims, V(LA,0,hz), V(LA,Y_LEG,hz), V(hx+170,0,hz), V(hx+170,Y_LEG,hz), `chân ${Y_LEG}`, {...hv, h:42, arrow:30});
   dim(gDims, V(LA,Y_LEG,hz), V(LA,Y_TOP,hz), V(hx+170,Y_LEG,hz), V(hx+170,Y_TOP,hz), `thân ${Y_TOP - Y_LEG}`, hv);
   dim(gDims, V(LA,0,hz), V(LA,Y_TOP,hz), V(hx+420,0,hz), V(hx+420,Y_TOP,hz), `khung ${Y_TOP}`, hv);
-  dim(gDims, V(LA+OV_E,0,hz), V(LA+OV_E,H0,hz), V(hx+680,0,hz), V(hx+680,H0,hz), `hoàn thiện ${H0}`, {...hv, off:V(185,0,0)});
+  if (!UI.simple) dim(gDims, V(LA+OV_E,0,hz), V(LA+OV_E,H0,hz), V(hx+680,0,hz), V(hx+680,H0,hz), `hoàn thiện ${H0}`, {...hv, off:V(185,0,0)});
   const bo = {h:50, arrow:32, color:0x1f5fd6, textColor:'#1f5fd6', pri:1.2};
   for (const run of ['A','B']){
     const st = lay[run].st.filter(t => t.post);
@@ -2638,8 +2654,9 @@ function build(){
   $('dSD').textContent = SD; $('dFH').textContent = Y_TOP;
   renderStoneInfo();
   renderPresets(); renderRules(); renderSpans(); renderTile(); $('ovSvg').innerHTML = overhangSVG();
-  $('sub').innerHTML = `Cạnh A ${LA} · Cạnh B ${LB} · Sâu khung ${D} → <b>sâu tổng ${SD}</b> khi lắp đá · Khung cao ${Y_TOP} (chân ${Y_LEG} + thân ${Y_TOP - Y_LEG}) · Đá ${T_ST} → cao hoàn thiện <b>${Y_TOP + T_ST}</b>` +
-    (WMAX > 0 ? ` · Tường B chéo lệch ${WMAX}` : '') + (Q.stone.seams.length ? ` · Đá ${Q.stone.pieces.length} tấm (${Q.stone.seams.length} mối nối)` : '');
+  $('sub').innerHTML = (UI.simple ? `Cạnh A ${LA} · Cạnh B ${LB} · Sâu khung ${D} · <b>Khung cao ${Y_TOP}</b> (chân ${Y_LEG} + thân ${Y_TOP - Y_LEG}) – chưa có mặt đá`
+    : `Cạnh A ${LA} · Cạnh B ${LB} · Sâu khung ${D} → <b>sâu tổng ${SD}</b> khi lắp đá · Khung cao ${Y_TOP} (chân ${Y_LEG} + thân ${Y_TOP - Y_LEG}) · Đá ${T_ST} → cao hoàn thiện <b>${Y_TOP + T_ST}</b>`) +
+    (WMAX > 0 ? ` · Tường B chéo lệch ${WMAX}` : '') + (Q.stone.seams.length && !UI.simple ? ` · Đá ${Q.stone.pieces.length} tấm (${Q.stone.seams.length} mối nối)` : '');
   $('oReinf').disabled = WMAX <= REINF_MIN;
   $('cornerDesc').textContent = CORNER[state.corner];
   mdlSync();
@@ -2696,7 +2713,7 @@ function syncItem(kind){
 function applyVis(){
   const m = state.mode, frameOn = m !== 3, fin = m === 5;
   gDims.visible = vis.dims && !fin; gWalls.visible = vis.wall; gCodes.visible = vis.code && frameOn && !fin;
-  gStone.visible = m === 2 || m === 3 || fin; gSD.visible = !fin; gCutLines.visible = !fin;
+  gStone.visible = m === 2 || m === 3 || fin; gSD.visible = gCutLines.visible = !fin && !UI.simple;   // chế độ Đơn giản: chỉ khung, không chú thích mặt đá
   if (Q.stoneMesh){ const sm = Q.stoneMesh.material, solid = m === 3 || fin; sm.opacity = solid ? 0.97 : 0.55; sm.depthWrite = solid; sm.needsUpdate = true; }
   gFrame.visible = gFinish.visible = frameOn; gSlots.visible = frameOn && !fin;
   gFn.visible = vis.fn; gMep.visible = vis.fn || vis.mep; gHood.visible = vis.fn || vis.mep || fin; gAppl.visible = vis.fn || fin;
@@ -2780,16 +2797,20 @@ function setUI(mode){
     if (tab === 'cost') setTab('cut');
     if (state.dim.t !== 20){ state.dim.t = 20; bindDims(); }
     $('sCheck').appendChild($('spanBox'));
+    setTab('cut'); $('sCutHost').appendChild($('cutBody')); $('right').classList.remove('min');
     // chỉ khung, không phụ kiện: chậu bán âm (vành tì lên đá, không cần khung đỡ chậu), không kệ góc liên hoàn
     if (state.sink.type !== 'none' && state.sink.type !== 'ban'){ state.sink.type = 'ban'; $('oSink').value = 'ban'; }
     if (state.corner === 'lienhoan'){ state.corner = 'mu'; $('oCorner').value = 'mu'; }
     state.floor = 'none';   // đồ để thẳng xuống sàn → không giằng xám đỡ đồ (đổi lại được ở ô "Đáy tủ")
-  } else { document.querySelector('#left details.sec[data-key="gloss"]').classList.remove('glshow'); SPAN_HOME.parent.insertBefore($('spanBox'), SPAN_HOME.next); openTab(localStorage.getItem('kb_tab') || 'dim'); }
+  } else { $('rBody').insertBefore($('cutBody'), $('costBody')); setTab('cut');
+    document.querySelector('#left details.sec[data-key="gloss"]').classList.remove('glshow'); SPAN_HOME.parent.insertBefore($('spanBox'), SPAN_HOME.next); openTab(localStorage.getItem('kb_tab') || 'dim'); }
   build();
 }
 document.querySelectorAll('#uiMode button').forEach(b => b.onclick = () => setUI(b.dataset.ui));
 // ô nhập đơn giản ghi thẳng vào ô đầy đủ rồi kích hoạt → dùng chung đúng 1 đường xử lý
-const S_DIM = {sA:'dLA', sB:'dLB', sD:'dD', sH:'dH', sW:'dW', sWS:'dWS'};
+const S_DIM = {sA:'dLA', sB:'dLB', sD:'dD', sW:'dW', sWS:'dWS'};
+// chiều cao khung = cao hoàn thiện − dày đá (đá cố định 20mm ở chế độ này)
+$('sFH').onchange = e => { const v = +e.target.value; if (!(v > 0)) return; $('dH').value = v + state.dim.t; $('dH').onchange({target:$('dH')}); };
 // chưa đo tường → tắt (coi như thẳng); bật lại nhớ số đo trước
 // Mô hình chỉ tính tường chéo ở cạnh B → nếu tường A chéo thì đổi tên 2 cạnh (đối xứng gương, hình học giữ nguyên).
 // Ô nhập đơn giản luôn theo cách gọi của người dùng; bản vẽ / bảng cắt theo tên trong mô hình (có dòng báo khi đã đổi).
@@ -2822,9 +2843,26 @@ for (const k of ['sink', 'cook']){ const P0 = 'o' + ITEM_ID[k], C = k === 'sink'
   };
   $('s' + C + 'D').onchange = e => { state[k].d = Math.max(0, +e.target.value || 0); build(); };
 }
+// Thẻ "Dự toán chi phí" (chế độ Đơn giản): giá khung = kg thành phẩm × đơn giá gia công – chỉ ô đơn giá chỉnh được
+function renderSimpleCards(){
+  const K = kgQuote(), plans = stockPlans(), bars = Object.values(plans).reduce((t, p) => t + p.bins.length, 0);
+  $('sCutSum').textContent = `${groups.length} mã · ${bars} cây inox`;
+  $('sCostSum').innerHTML = `≈ <b>${short(K.amount)}</b>`;
+  $('sCostBody').innerHTML = `<table style="margin-top:6px"><tbody>
+      <tr><td>Khung inox thành phẩm</td><td class="n">${K.kg.toFixed(1)} kg</td></tr>
+      <tr><td>Đơn giá gia công (inox + công cắt, hàn, mài)</td><td class="n"><input id="sKgPrice" class="pr" type="number" step="5000" min="0" value="${K.price}"> đ/kg</td></tr>
+      <tr class="tot"><td>Giá khung</td><td class="n" id="sKgAmt2">${vnd(K.amount)}</td></tr>
+    </tbody></table>
+    <div class="lbl">Cần mua</div>
+    <div style="font-size:12px;margin-top:3px">${Object.entries(plans).map(([st, pl]) => `Hộp ${st} × <b>${pl.bins.length}</b> cây 6m`).join(' · ')}${Q.plate ? ' + tấm 3mm gia cố tường chéo' : ''}</div>
+    <div class="small">Mặc định 150.000 đ/kg. Chưa gồm đá, cánh, phụ kiện. Hỏi thợ giá đã gồm đế tăng chỉnh, vận chuyển, lắp chưa.</div>`;
+  $('sKgPrice').onchange = e => { PRICE.kg_tron = Math.max(0, +e.target.value || PRICE_DEF.kg_tron); priceFromLink = 0; localStorage.setItem(PRICE_KEY, JSON.stringify(PRICE));
+    const Q2 = kgQuote(); $('sKgAmt2').textContent = $('sKgAmt').textContent = vnd(Q2.amount); $('sBigAmt').textContent = short(Q2.amount); $('sCostSum').innerHTML = `≈ <b>${short(Q2.amount)}</b>`; buildCost(); writeHash(); };
+}
 function renderSimple(){
   if (!UI.simple) return;
   for (const sid of Object.keys(S_DIM)) if (document.activeElement !== $(sid)) $(sid).value = $(fidOf(sid)).value;
+  if (document.activeElement !== $('sFH')) $('sFH').value = Y_TOP;
   $('sSide').value = state.slantSwap ? flipSide(state.side) : state.side; $('sFloor').value = state.floor;
   const slantU = WMAX > 0 ? (state.slantSwap ? 'A' : 'B') : 'none';
   $('sSlantRun').value = slantU; $('sSlantBox').style.display = $('sReinfRow').style.display = WMAX > 0 ? '' : 'none';
@@ -2850,14 +2888,11 @@ function renderSimple(){
     ${bad.length ? `Nhịp không đạt: ${bad.map(x => `${x.run} ${x.s0}→${x.s1}`).join(', ')} – tô đỏ trên mô hình.<br>` : ''}
     ${dw ? `Đố đỡ đá ${dw.st} dài ${Math.round(dw.L)}: võng ${dw.d.toFixed(1)} / cho phép ${dw.lim.toFixed(1)}mm (ứng suất ${Math.round(dw.sig / FY_INOX * 100)}%).<br>` : ''}
     ${pw ? `Cột: tải nặng nhất ~${Math.round(pw.load)}kg, chịu ~${Math.round(pw.kg)}kg (dư ${(pw.kg / pw.load).toFixed(1)} lần).<br>` : ''}
-    ${(() => { const K = kgQuote(); return `<div class="row" style="margin:6px 0 2px"><b>Giá khung:</b> ${K.kg.toFixed(1)} kg × <input id="sKgPrice" type="number" step="5000" min="0" value="${K.price}" style="width:96px;text-align:right"> đ/kg = <b id="sKgAmt">${vnd(K.amount)}</b></div>`; })()}
-    <div class="small">Đơn giá gia công khung inox thành phẩm theo kg (gồm inox + công cắt, hàn, mài), mặc định 150.000 đ/kg – chưa gồm đá, cánh, phụ kiện.</div>
-    <b>Mua:</b> ${Object.entries(plans).map(([st, p]) => `hộp ${st} × ${p.bins.length} cây`).join(' · ')}${Q.plate ? ' + tấm 3mm gia cố tường chéo' : ''}.
+    ${(() => { const K = kgQuote(); return `<div style="margin-top:4px"><b>Giá khung ≈ <span id="sKgAmt">${vnd(K.amount)}</span></b> <span class="small">(chi tiết & chỉnh đơn giá ở thẻ 💰 Dự toán chi phí bên phải)</span></div>`; })()}
     <div class="dh2" style="margin-top:8px">📤 Gửi cho thợ</div>
     <div class="row">${canShareFile() ? '<button id="sShare">📤 Gửi file (Zalo, Messenger…)</button>' : ''}<button id="sFile">⬇ Tải file bản vẽ (.html)</button><button id="sCsv">📊 Bảng cắt Excel (.csv)</button><button id="sPrint">🖨 In / Lưu PDF</button></div>
     <div class="small">File .html gồm đủ ảnh 3D, 3 – 4 bản vẽ 2D có kích thước, bảng cắt, vật tư, lưu ý thi công – thợ mở được trên điện thoại hoặc máy tính, không cần mạng. Muốn PDF: bấm In rồi chọn "Lưu dưới dạng PDF".</div></div>`;
-  $('sKgPrice').onchange = e => { PRICE.kg_tron = Math.max(0, +e.target.value || PRICE_DEF.kg_tron); priceFromLink = 0; localStorage.setItem(PRICE_KEY, JSON.stringify(PRICE));
-    const K = kgQuote(); $('sKgAmt').textContent = vnd(K.amount); $('sBigAmt').textContent = short(K.amount); buildCost(); writeHash(); };
+  renderSimpleCards();
   $('sPrint').onclick = printReport; $('sFile').onclick = exportReport; $('sCsv').onclick = exportCSV; if ($('sShare')) $('sShare').onclick = shareReport;
 }
 
@@ -3808,11 +3843,11 @@ function frameSVG(kind, maxH){
     const X = (x, z) => pr(V(x, 0, z)), zE = ZW + 60, xE = xw(ZW);
     back.push({pts:[X(-60,-60), X(LA+OV_E+60,-60), X(LA+OV_E+60,0), X(0,0)], st:'fill="#e2e2e2" stroke="#888"'});
     back.push({pts:[X(0,-60), X(0,ZS), X(xE,ZW), X(xE,zE), X(xE-60,zE), X(-60,ZS), X(-60,-60)].filter((p,i,a) => !i || p[0] !== a[i-1][0] || p[1] !== a[i-1][1]), st:'fill="#e2e2e2" stroke="#888"'});
-    if (kind === 'top') back.push({pts:[X(0,0), X(LA+OV_E,0), X(LA+OV_E,SD), X(SD,SD), X(SD,ZW), X(xE,ZW), ...(WMAX > 0 ? [X(0,ZS)] : [])],
+    if (kind === 'top' && !UI.simple) back.push({pts:[X(0,0), X(LA+OV_E,0), X(LA+OV_E,SD), X(SD,SD), X(SD,ZW), X(xE,ZW), ...(WMAX > 0 ? [X(0,ZS)] : [])],
       st:'fill="none" stroke="#8a8a8a"', stone:true});
   } else {
     const run = kind, end = run === 'A' ? LA + OV_E : ZW;
-    back.push({pts:[P2(run,0,Y_TOP,0), P2(run,end,Y_TOP,0), P2(run,end,Y_TOP+T_ST,0), P2(run,0,Y_TOP+T_ST,0)], st:'fill="#f1f1f1" stroke="#8a8a8a"', stone:true});
+    if (!UI.simple) back.push({pts:[P2(run,0,Y_TOP,0), P2(run,end,Y_TOP,0), P2(run,end,Y_TOP+T_ST,0), P2(run,0,Y_TOP+T_ST,0)], st:'fill="#f1f1f1" stroke="#8a8a8a"', stone:true});
   }
   const ext = bbox2([...items.flatMap(o => [[o.bb[0], o.bb[1]], [o.bb[2], o.bb[3]]]), ...back.flatMap(b => b.pts)]);
   const S = sheet(ext, 182, maxH), k = S.k;
@@ -3828,7 +3863,7 @@ function frameSVG(kind, maxH){
       const [u0,v0,u1,v1] = bbox2([pr(V(r.x0,0,r.z0)), pr(V(r.x1,0,r.z1))]);
       S.rect(u0, v0, u1, v1, `fill="none" stroke="${ORANGE}" stroke-dasharray="${f1(3*k)} ${f1(2*k)}"`, a.R);
       S.text((u0+u1)/2, (v0+v1)/2 - S.fs*0.7, `${a.name} – lỗ ${a.W}×${a.D}`, {size:0.9, keep:true, st:`fill="${ORANGE}" font-weight="700"`});
-      S.text((u0+u1)/2, (v0+v1)/2 + S.fs*0.7, `mép lỗ cách mép đá trước ${r.f}`, {size:0.85, keep:true, st:`fill="${ORANGE}"`});
+      S.text((u0+u1)/2, (v0+v1)/2 + S.fs*0.7, UI.simple ? 'vị trí lỗ – đố viền quanh lỗ' : `mép lỗ cách mép đá trước ${r.f}`, {size:0.85, keep:true, st:`fill="${ORANGE}"`});
     } else if (!plan){
       const vS = -(Y_TOP + T_ST), vB = vS - 3*k, [ua, ub] = [P2(a.run, r.s0, 0, 0)[0], P2(a.run, r.s1, 0, 0)[0]];
       [ua, ub].forEach(u => S.line(u, -Y_TOP, u, vB - 1.2*k, `stroke="${ORANGE}" stroke-dasharray="${f1(2*k)} ${f1(1.5*k)}"`));
@@ -3870,7 +3905,7 @@ function frameSVG(kind, maxH){
     const run = kind, U = s => P2(run, s, 0, 0)[0];
     const out = ordU(S, marks(run).map(o => ({u:U(o.s), t:o.t})), 4*k, 1);
     dimTotal(S, U(0), out + 4*k, U(RUN[run].len), out + 4*k, `Khung cạnh ${run}: ${RUN[run].len}`, 1);
-    ordV(S, [[0,'sàn'], [Y_LEG,'đáy xà đáy'], [Y_BR,'mặt xà đáy'], [Y_RED,'đáy xà đỏ'], [Y_TOP,'mặt khung'], [Y_TOP+T_ST,'mặt đá']]
+    ordV(S, [[0,'sàn'], [Y_LEG,'đáy xà đáy'], [Y_BR,'mặt xà đáy'], [Y_RED,'đáy xà đỏ'], [Y_TOP,'mặt khung'], ...(UI.simple ? [] : [[Y_TOP+T_ST,'mặt đá']])]
       .map(([y, n]) => ({v:-y, t:`${n} ${y}`})), ext[0] - 6*k, -1);
     // cao độ các thanh riêng (ray, đỡ lò, đỡ chậu) – ghi bên phải
     const tag = r => /^Thanh bắt ray/.test(r) ? 'ray' : /^Đố đỡ lò/.test(r) ? 'đỡ lò' : /^Thanh đỡ/.test(r) ? 'đỡ chậu' : '';
@@ -3946,10 +3981,10 @@ function reportHTML(autoPrint){
   const fnWas = vis.fn; vis.fn = true; applyVis(); const fnImg = capture('frontA'); vis.fn = fnWas; applyVis();
   const C = costData();
   const opt = [
-    `Cạnh A <b>${LA}</b> · Cạnh B <b>${LB}</b> · Sâu khung <b>${D}</b> → sâu tổng có đá <b>${SD}</b>`,
-    `Chân ${Y_LEG} · Khung inox cao <b>${Y_TOP}</b> · Đá ${T_ST} → cao hoàn thiện <b>${Y_TOP + T_ST}</b> · Lợi đá trước ${OV_F}, hông ${OV_E}`,
+    UI.simple ? `Cạnh A <b>${LA}</b> · Cạnh B <b>${LB}</b> · Sâu khung <b>${D}</b>` : `Cạnh A <b>${LA}</b> · Cạnh B <b>${LB}</b> · Sâu khung <b>${D}</b> → sâu tổng có đá <b>${SD}</b>`,
+    UI.simple ? `Chân ${Y_LEG} · <b>Khung inox cao ${Y_TOP}</b> (từ sàn tới mặt khung, chưa có mặt đá)` : `Chân ${Y_LEG} · Khung inox cao <b>${Y_TOP}</b> · Đá ${T_ST} → cao hoàn thiện <b>${Y_TOP + T_ST}</b> · Lợi đá trước ${OV_F}, hông ${OV_E}`,
     `Hướng: cạnh B bên ${state.side === 'R' ? 'phải' : 'trái'} cạnh A` + (WMAX > 0 ? ` · Tường B chéo lệch ${WMAX} (từ ${ZS}) · Gia cố: ${$('oReinf').selectedOptions[0].text}` : ''),
-    `Góc chữ L: ${$('oCorner').selectedOptions[0].text} · Mặt đá: <b>${STONES[state.stone].name}</b>`,
+    `Góc chữ L: ${$('oCorner').selectedOptions[0].text}` + (UI.simple ? '' : ` · Mặt đá: <b>${STONES[state.stone].name}</b>`),
   ];
   const warns = $('warn').innerHTML;
   const costRows = C.secs.map(s => `<tr><td>${s.t}</td><td class="n">${vnd(s.sub)}</td></tr>`).join('') +
