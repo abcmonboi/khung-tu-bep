@@ -486,7 +486,7 @@ setTimeout(() => { const l = document.getElementById('loading');
       <div class="row"><button id="stEditFrame">✏️ Sửa kích thước, chậu, bếp ở tab Đơn giản</button></div>
     </div></details>
     <details class="scard" open><summary>🪨 Loại đá & lợi đá</summary><div>
-      <select id="stStone" style="width:100%;margin-top:4px"></select>
+      <select id="stStone" style="display:none"></select><div style="margin-top:4px;font-weight:700">Granite đen kim sa trung <span class="small" style="font-weight:400">– đã chốt, không đổi</span></div>
       <div id="stStoneInfo" class="desc" style="margin-top:4px"></div>
       <div class="dimg">
         <span>Đá dày (chốt theo khung)</span><b class="dv" id="stT"></b>
@@ -1032,6 +1032,7 @@ const STONES = {
   s_invisible: {group:'Đá nung kết (sintered)', name:'Đá nung kết Invisible White (phổ thông)', md:1150000, fab:30, slab:3200, t:12, color:0xf5f5f3, src:SRC_TK, note:'Chịu nhiệt & trầy tốt nhất, không thấm. Thường dày 12mm, cạnh giòn – cần thợ có kinh nghiệm.'},
   s_chauau:    {group:'Đá nung kết (sintered)', name:'Đá nung kết châu Âu (Dekton, Neolith, Laminam)', md:8000000, fab:15, slab:3200, t:12, color:0xe8e6e2, src:SRC_LX, note:'6,5–12+ tr/md tuỳ mã (giá nhập tay, chưa có nguồn đọc tự động).'},
 };
+const STONE_FIXED = 'g_kimsatrung';   // tab Đơn giản / Mặt đá / Cánh: chủ nhà chốt granite đen kim sa trung
 const STONE_DEF = 'g_kimsatrung';
 let STONE_DATE = 'tổng hợp 12/2026';
 
@@ -3245,6 +3246,7 @@ function setUI(mode){
   UI.simple = mode === 'simple' || UI.stone || UI.door;   // Mặt đá & Cánh dùng chung khung tab Đơn giản
   document.body.classList.toggle('ui-simple', UI.simple); document.body.classList.toggle('ui-stone', UI.stone); document.body.classList.toggle('ui-door', UI.door);
   if (UI.door) state.doorEval = 'mdf';
+  if (UI.simple && state.stone !== STONE_FIXED){ state.stone = STONE_FIXED; $('oStone').value = STONE_FIXED; }   // Đơn giản / Mặt đá / Cánh: đá chốt kim sa
   document.querySelectorAll('#uiMode button').forEach(b => b.classList.toggle('on', b.dataset.ui === mode));
   setRoute(mode);
   if (UI.simple){
