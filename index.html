@@ -1677,7 +1677,7 @@ function buildFrame(lay){
   boxRun('A','BLUE','Xà đáy sau – cạnh A',`Đáy mặt sau cạnh A, ${bLoc}`, 0,LA, yL,yB, 0,BW,'s',`Đặt đứng (${BH} dọc). Chân đế hàn bên dưới, cột đứng hàn bên trên.`);
   boxRun('B','BLUE','Xà đáy sau – cạnh B',`Đáy mặt sau cạnh B, ${bLoc}`, BW,LB, yL,yB, 0,BW,'s','Đặt đứng. Đầu ở góc hàn giáp vào mặt trong xà đáy sau A.');
   for (const run of ['A','B']){
-    const a0 = run === 'A' ? D - Q.fseg.A[0].S.w : D, a1 = RUN[run].len;
+    const a0 = run === 'A' ? D - BW : D, a1 = RUN[run].len;   // xà đáy trước A chỉ cần ló tới hết bề rộng xà đáy trước B (để B hàn tì vào)
     const gaps = lay[run].slots.filter(t => t.kind === 'dw').map(t => [t.bay[0] + 20, t.bay[1] - 20]);
     let segs = [[a0, a1]];
     gaps.forEach(([g0, g1]) => { segs = segs.flatMap(([u, v]) => g1 <= u || g0 >= v ? [[u, v]] : [[u, g0], [g1, v]].filter(([p, q]) => q - p > 1)); });
@@ -4691,6 +4691,7 @@ function siteNotesHTML(){
     ]) + ol('Gia công', [
       'Mọi vị trí "cách góc tường" đo từ mặt tường ở góc (mốc 0) tới tim thanh. Cắt đúng cột "Dài cắt" – đã tính kiểu hàn giáp mối: xà dọc chạy suốt, đố ngang kẹp giữa.',
       'Hàn TIG. Hàn đính trước, kiểm tra vuông từng khoang (2 đường chéo chênh ≤ 2mm) rồi mới hàn kín.',
+      'Trình tự: (1) ghép khung đáy chữ L trên mặt phẳng – xà đáy sau A & trước A chạy suốt, xà đáy B hàn tì vào mặt trong xà A, đố đáy kẹp giữa; (2) lật lên hàn chân đế dưới xà đáy, thẳng trục cột; (3) dựng cột đứng trên xà đáy, đính tạm, kiểm tra dọi; (4) đặt khung trên (xà trên, đố trên) – mặt trên phẳng một mặt để đặt đá; (5) kiểm tra vuông, phẳng rồi hàn kín 4 mặt mọi mối.',
       'Mặt trên xà đỏ và đố ngang trên là mặt đặt đá: phải phẳng một mặt, mài phẳng mối hàn, không để gồ.',
       'Tẩy mối hàn (hoá chất tẩy inox hoặc đánh bóng) cho hết vết cháy vàng / xanh – không tẩy sẽ ố gỉ ở mối hàn. Mài hết ba via, cạnh sắc.',
       `Bịt đầu tất cả hộp hở. Chân đế hàn kín 4 mặt dưới xà đáy, thẳng trục cột. Lắp ${Q.legs} đế tăng chỉnh inox 304 ren M10, đế tròn ≥ Ø${FOOT_D} có đệm cao su; chân hộp cắt ${Y_LEG - FOOT_H} + đế ~${FOOT_H} = cách sàn ${Y_LEG}.`,
