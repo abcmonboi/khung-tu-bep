@@ -757,7 +757,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 // "B bên phải" được tạo bằng cách lật gương toàn bộ mô hình theo trục X.
 const G = 60;                                         // mép lỗ → tim đố ngang (mặt đố cách mép lỗ 50)
 const SLOT_HALF = 320;                                // khoang thiết bị: tim cột cách tâm 320 → lọt lòng 600
-const DIM_DEF = {A:2200, B:2200, D:580, w:0, ws:580, leg:100, H:845, t:20, ovF:65, ovE:40, slab:2800};   // lợi đá: trước 60–70, hông 30–50 (tính từ mặt khung)
+const DIM_DEF = {A:2200, B:2200, D:585, w:0, ws:580, leg:100, H:845, t:20, ovF:65, ovE:40, slab:2800};   // lợi đá: trước 60–70, hông 30–50 (tính từ mặt khung)
 const DIM_KEYS = ['A','B','D','w','ws','leg','H','t','ovF','ovE','slab'];   // thứ tự trong link (kt=...)
 // Kích thước động – tính lại bởi recalc() mỗi lần build()
 let LA, LB, D, SD, ZS, ZW, WMAX, BRACKETS, RUN;
@@ -1026,7 +1026,7 @@ const state = {
   fn:{}, fnCorner:'trong', dish:'treo', stone:STONE_DEF, plinth:'ho', tile:{size:'75x150', h:75, w:150, joint:2, waste:10, mode:'m2', box:0}, doorCfg:{}, done:[], base:{mode:'none', mat:'inox'}, site:{gapA:null, gapB:null, drain:{x:1800, z:200, d:110, h:150}, supply:{wall:'A', s:1570, sh:1630, y:500}, feet:''}, doorEval:'pvc_hi', floor:'frame', prof:'toiuu', sec:{redH:'30×60×0.8', red:'30×60×0.8', redB:'30×60×0.8', doT:'30×60×0.8', postH:'25×25×0.8', post:'25×25×0.8', blue:'25×25×0.8', gray:'25×25×0.8'}, load:100, maxBay:800, hood:'shb6118b', hb:{mat:'inox', ceil:2700}, hoodMount:'lung', ro:{model:'karofi_u95pro', loc:'chau', W:300, Dp:250, H:450},   // công năng: chỉ lưu khoang người dùng đổi khác gợi ý
 };
 const CORNER = {
-  mu:'Ô góc 580×580 thông với khoang đầu cạnh A (và B) – cất đồ ít dùng, với tay vào. Rẻ nhất, không cần phụ kiện.',
+  mu:'Ô góc vuông (cạnh bằng sâu khung) thông với khoang đầu cạnh A (và B) – cất đồ ít dùng, với tay vào. Rẻ nhất, không cần phụ kiện.',
   lienhoan:'Khung tự chừa khoang đầu cạnh A lọt lòng 500 cho bộ kệ góc liên hoàn (magic corner): kéo cánh ra là rổ trong góc trượt theo. Cộng giá phụ kiện vào dự toán.',
   kin:'Bịt kín ô góc bằng tấm chặn, không dùng. Khoang đầu A trở thành khoang thường.',
 };
@@ -3062,7 +3062,7 @@ function setUI(mode){
     for (const k of ['dw', 'oven']) if (state[k].type !== 'none'){ state[k].type = 'none'; $('o' + ITEM_ID[k]).value = 'none'; }   // chỉ khung: không khoang thiết bị
     state.floor = 'none';   // chốt: đồ để thẳng xuống sàn → không giằng xám
     $('oFloor').value = state.floor;
-    // chốt kích thước cố định: sâu khung 580, khung cao 825 (chưa đá), cạnh B bên phải cạnh A (theo cách gọi chủ nhà)
+    // chốt kích thước cố định: sâu khung 585 (đá 650, vẫn 2 cây 30×60), khung cao 825 (chưa đá), cạnh B bên phải cạnh A (theo cách gọi chủ nhà)
     state.dim.D = DIM_DEF.D; state.dim.H = 825 + state.dim.t; state.side = state.slantSwap ? 'L' : 'R'; clampDims(state.dim); bindDims(); $('oSide').value = state.side;
   } else { $('rBody').insertBefore($('cutBody'), $('costBody')); setTab('cut');
     document.querySelector('#left details.sec[data-key="gloss"]').appendChild($('glossBox')); SPAN_HOME.parent.insertBefore($('spanBox'), SPAN_HOME.next); openTab(LS.get('kb_tab') || 'dim'); }
