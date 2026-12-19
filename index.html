@@ -465,6 +465,7 @@ setTimeout(() => { const l = document.getElementById('loading');
   <div id="doorL">
     <details class="scard" open><summary>🚪 Cánh MDF 18mm – bấm cánh để mở / đóng</summary><div>
       <div id="dInfo"></div>
+      <div class="opt2"><span>Tay nắm</span><select id="dHandle"><option value="am">Âm – rãnh nhôm trên mép trên cánh (không vướng)</option><option value="giua">Nhô ra – thanh ngang giữa phía trên cánh</option></select></div>
       <div class="row"><button id="dOpenAll">▶ Mở hết</button><button id="dCloseAll">◀ Đóng hết</button><button id="dDemo">🎬 Mở lần lượt</button></div>
     </div></details>
     <details class="scard" open><summary>🔩 Bản lề bắt lên khung thế nào</summary><div id="dHinge"></div></details>
@@ -1077,7 +1078,7 @@ const state = {
   dw:{type:'none', run:'A', d:1500}, oven:{type:'none', run:'B', d:730},
   doors:'none', spA:'none', spB:'none', spH:600,
   bar:{L:6000, trim:20},
-  fn:{}, fnCorner:'trong', dish:'treo', stone:STONE_DEF, plinth:'ho', tile:{size:'75x150', h:75, w:150, joint:2, waste:10, mode:'m2', box:0}, doorCfg:{}, done:[], base:{mode:'none', mat:'inox'}, site:{gapA:null, gapB:null, drain:{x:1800, z:200, d:110, h:150}, supply:{wall:'A', s:1570, sh:1630, y:500}, feet:'', floorDev:null}, doorEval:'pvc_hi', floor:'frame', prof:'toiuu', sec:{redH:'30×60×0.8', red:'30×60×0.8', redB:'30×60×0.8', doT:'30×60×0.8', postH:'25×25×0.8', post:'25×25×0.8', blue:'25×25×0.8', gray:'25×25×0.8'}, load:100, maxBay:800, hood:'shb6118b', hb:{mat:'inox', ceil:2700}, hoodMount:'lung', ro:{model:'karofi_u95pro', loc:'chau', W:300, Dp:250, H:450},   // công năng: chỉ lưu khoang người dùng đổi khác gợi ý
+  fn:{}, fnCorner:'trong', dish:'treo', stone:STONE_DEF, plinth:'ho', tile:{size:'75x150', h:75, w:150, joint:2, waste:10, mode:'m2', box:0}, doorCfg:{}, done:[], base:{mode:'none', mat:'inox'}, site:{gapA:null, gapB:null, drain:{x:1800, z:200, d:110, h:150}, supply:{wall:'A', s:1570, sh:1630, y:500}, feet:'', floorDev:null}, doorEval:'pvc_hi', doorHandle:'am', floor:'frame', prof:'toiuu', sec:{redH:'30×60×0.8', red:'30×60×0.8', redB:'30×60×0.8', doT:'30×60×0.8', postH:'25×25×0.8', post:'25×25×0.8', blue:'25×25×0.8', gray:'25×25×0.8'}, load:100, maxBay:800, hood:'shb6118b', hb:{mat:'inox', ceil:2700}, hoodMount:'lung', ro:{model:'karofi_u95pro', loc:'chau', W:300, Dp:250, H:450},   // công năng: chỉ lưu khoang người dùng đổi khác gợi ý
 };
 const CORNER = {
   mu:'Ô góc vuông (cạnh bằng sâu khung) thông với khoang đầu cạnh A (và B) – cất đồ ít dùng, với tay vào. Rẻ nhất, không cần phụ kiện.',
@@ -1152,6 +1153,7 @@ const STATE_KEY = 'kb_state_v1';   // cấu hình lưu trong máy thay vì để
   if (q.get('sel')) initSel = q.get('sel');
   if (q.get('tab')) initTab = q.get('tab');
   if (['simple','stone','door','full'].includes(q.get('ui'))) initUI = q.get('ui');
+  if (['am','giua'].includes(q.get('tn'))) state.doorHandle = q.get('tn');
 })();
 // Đường dẫn theo tab: …/khung (thợ inox) · …/mat-da (thợ đá) · …/canh · …/day-du – link gửi từng thợ mở thẳng đúng tab.
 // GitHub Pages không có máy chủ chia đường dẫn: 404.html chuyển về trang chính, đoạn đầu trang trả lại địa chỉ đẹp; sw.js phục vụ thẳng khi đã cài.
@@ -1168,7 +1170,7 @@ function hashStr(){
   return `#m=${s.mode}&L=${s.side}&kt=${DIM_KEYS.map(k => s.dim[k]).join(',')}&g=${s.reinf}&goc=${s.corner}` +
     `&bep=${it(s.cook)}&chau=${it(s.sink)}&mrb=${it(s.dw)}&lo=${it(s.oven)}` +
     `&canh=${s.doors}&opA=${s.spA}&opB=${s.spB}&h=${s.spH}&cay=${s.bar.L},${s.bar.trim}&cng=${s.fnCorner}&bat=${s.dish}&da=${s.stone}&gt=${[s.tile.size, s.tile.h, s.tile.w, s.tile.joint, s.tile.waste, s.tile.mode, s.tile.box].join(',')}` + (s.cook.model ? `&tb=${encodeURIComponent(s.cook.model)}` : '') + (s.sink.model ? `&tc=${encodeURIComponent(s.sink.model)}` : '') +
-    (s.cook.type === 'custom' ? `&kb=${s.cook.cw},${s.cook.cd},${s.cook.fuel}` : '') + (s.sink.type === 'custom' ? `&kc=${s.sink.cw},${s.sink.cd},${s.sink.cr},${s.sink.mount}` : '') + `&lc=${s.plinth}&day=${s.base.mode},${s.base.mat}&pa=${s.prof}&tk=${SEC_HASH.map(k => s.sec[k].replace(/×/g, 'x')).join(',')}&tai=${s.load}&bk=${s.maxBay}&kd=${s.floor}&ce=${s.doorEval}&od=${[s.site.drain.x ?? '', s.site.drain.z ?? '', s.site.drain.d, s.site.drain.h].join(',')}&oc=${[s.site.supply.wall, s.site.supply.s ?? '', s.site.supply.y ?? '', s.site.supply.sh ?? ''].join(',')}&kc=${[s.site.gapA ?? '', s.site.gapB ?? ''].join(',')}${s.slantSwap ? '&ab=1' : ''}${s.site.feet ? `&dc=${s.site.feet}` : ''}${s.site.floorDev != null ? `&ps=${s.site.floorDev}` : ''}&hm=${s.hood}&hb=${s.hb.mat},${s.hb.ceil}&tm=${s.hoodMount}&ro=${s.ro.model},${s.ro.loc},${s.ro.W},${s.ro.Dp},${s.ro.H}` + (s.done.length ? `&xong=${s.done.join(',')}` : '') + (Object.keys(s.doorCfg).length ? `&cc=${Object.entries(s.doorCfg).map(([k, v]) => `${k}:${v}`).join(',')}` : '') +
+    (s.cook.type === 'custom' ? `&kb=${s.cook.cw},${s.cook.cd},${s.cook.fuel}` : '') + (s.sink.type === 'custom' ? `&kc=${s.sink.cw},${s.sink.cd},${s.sink.cr},${s.sink.mount}` : '') + `&lc=${s.plinth}&day=${s.base.mode},${s.base.mat}&pa=${s.prof}&tk=${SEC_HASH.map(k => s.sec[k].replace(/×/g, 'x')).join(',')}&tai=${s.load}&bk=${s.maxBay}&kd=${s.floor}&ce=${s.doorEval}&tn=${s.doorHandle}&od=${[s.site.drain.x ?? '', s.site.drain.z ?? '', s.site.drain.d, s.site.drain.h].join(',')}&oc=${[s.site.supply.wall, s.site.supply.s ?? '', s.site.supply.y ?? '', s.site.supply.sh ?? ''].join(',')}&kc=${[s.site.gapA ?? '', s.site.gapB ?? ''].join(',')}${s.slantSwap ? '&ab=1' : ''}${s.site.feet ? `&dc=${s.site.feet}` : ''}${s.site.floorDev != null ? `&ps=${s.site.floorDev}` : ''}&hm=${s.hood}&hb=${s.hb.mat},${s.hb.ceil}&tm=${s.hoodMount}&ro=${s.ro.model},${s.ro.loc},${s.ro.W},${s.ro.Dp},${s.ro.H}` + (s.done.length ? `&xong=${s.done.join(',')}` : '') + (Object.keys(s.doorCfg).length ? `&cc=${Object.entries(s.doorCfg).map(([k, v]) => `${k}:${v}`).join(',')}` : '') +
     (Object.keys(s.fn).length ? `&cn=${Object.entries(s.fn).map(([k, v]) => `${k}:${v}`).join(',')}` : '') + (gia ? `&gia=${gia}` : '') + (UI.stone ? '&ui=stone' : UI.door ? '&ui=door' : UI.simple ? '&ui=simple' : '&ui=full');
 }
 function writeHash(){
@@ -3341,7 +3343,11 @@ function buildDoors(){
     const door = boxL(L.W, L.H, DOOR_T, loc(L.sgn * L.W / 2, (L.y0 + L.y1) / 2, -DOOR_T / 2), mdf);
     door.add(Object.assign(new THREE.LineSegments(new THREE.EdgesGeometry(door.geometry), edge), {raycast(){}}));
     door.userData = {kind:'door', idx}; pivot.add(door); pickables.push(door);
-    const hd = boxL(12, 160, 8, loc(L.sgn * (L.W - 40), L.y1 - 150, 4), handleM); hd.raycast = () => {}; pivot.add(hd);   // tay nắm ở mép đối diện bản lề
+    const hl = state.doorHandle === 'am'
+      ? [boxL(L.W - 30, 26, 6.4, loc(L.sgn * L.W / 2, L.y1 - 16, -3), handleM), boxL(L.W - 30, 4, 9, loc(L.sgn * L.W / 2, L.y1 - 2, 0.5), handleM)]   // rãnh âm + gờ nhôm mép trên
+      : [boxL(Math.min(160, L.W - 80), 12, 10, loc(L.sgn * L.W / 2, L.y1 - 60, 27), handleM),   // thanh ngang giữa phía trên, nhô 32
+         ...[-1, 1].map(e => boxL(8, 8, 24, loc(L.sgn * L.W / 2 + e * (Math.min(160, L.W - 80) / 2 - 8), L.y1 - 60, 12), handleM))];
+    hl.forEach(h => { h.raycast = () => {}; pivot.add(h); });
     const lb = makeLabel(`${L.id} · ${L.W}×${L.H}`, {h:24, color:'#5a4a30', border:'#b9a98a', pri:1.4}); lb.position.copy(loc(L.sgn * L.W / 2, L.y0 + L.H * 0.62, 6)); pivot.add(lb);
     const hinges = L.ys.map(y => {
       const cup = new THREE.Mesh(new THREE.CylinderGeometry(CUP_D / 2, CUP_D / 2, 13, 24), steel); cup.raycast = () => {};
@@ -3413,7 +3419,7 @@ function doorElevSVG(L){
   return `<svg viewBox="0 0 ${W + 215} ${H + 60}" width="100%" style="max-width:380px;display:block;background:#fff;border:1px solid #e1e4ea;border-radius:8px;margin:6px 0" font-family="Segoe UI,Roboto,Arial" font-size="10.5">
     <rect x="${ox}" y="${oy}" width="${W}" height="${H}" fill="#efe9dd" stroke="#1a1a1a"/>
     ${L.ys.map(y => { const cy = oy + (L.y1 - y) * k; return `<circle cx="${ox + cxs}" cy="${cy}" r="${CUP_D / 2 * k}" fill="#c3c9cf" stroke="#1a1a1a"/><line x1="${ox - 8}" y1="${cy}" x2="${ox + cxs}" y2="${cy}" stroke="#b3261e" stroke-dasharray="3 2"/><text x="${ox - 10}" y="${cy + 3.5}" text-anchor="end" fill="#b3261e" font-weight="700">${y} từ sàn</text>`; }).join('')}
-    <rect x="${ox + (left ? W - 40 * k - 3 : 40 * k - 3)}" y="${oy + 70 * k}" width="6" height="${160 * k}" fill="#3a3f45"/>
+    ${state.doorHandle === 'am' ? `<rect x="${ox + 15 * k}" y="${oy}" width="${W - 30 * k}" height="${26 * k}" fill="#3a3f45"/>` : `<rect x="${ox + W / 2 - Math.min(160, L.W - 80) * k / 2}" y="${oy + 54 * k}" width="${Math.min(160, L.W - 80) * k}" height="${12 * k}" fill="#3a3f45"/>`}
     <text x="${ox + W / 2}" y="${oy + H / 2}" text-anchor="middle" font-weight="700" fill="#5a4a30">${L.id}</text><text x="${ox + W / 2}" y="${oy + H / 2 + 14}" text-anchor="middle" fill="#5a4a30">${L.W} × ${L.H}</text>
     <text x="${ox + W + 8}" y="${oy + 10}" fill="#333">đầu cánh</text><text x="${ox + W + 8}" y="${oy + 24}" fill="#555">cốc cách đầu/chân ${HINGE_END}</text>
     <text x="${ox + W + 8}" y="${oy + H}" fill="#333">chân cánh ${L.y0} từ sàn</text>
@@ -3445,12 +3451,14 @@ function renderDoorTab(){
       <tr><td>MDF chống ẩm ${DOOR_T}mm phủ melamine / laminate</td><td class="n">${area.toFixed(2)} m²</td><td class="n">${vnd(area * PRICE.door_laminate)}</td></tr>
       <tr><td>Bản lề bật giảm chấn inox 304</td><td class="n">${nH} cái</td><td class="n">${vnd(nH * PRICE.hinge)}</td></tr>
       <tr><td>Pát inox 2mm + tán rút ren M4</td><td class="n">${nH} bộ</td><td class="n">–</td></tr>
-      <tr><td>Tay nắm</td><td class="n">${plan.length} cái</td><td class="n">${vnd(plan.length * PRICE.handle)}</td></tr>
+      <tr><td>${state.doorHandle === 'am' ? 'Tay nắm âm (rãnh nhôm mép trên)' : 'Tay nắm thanh ngang (lỗ 128mm)'}</td><td class="n">${plan.length} cái</td><td class="n">${vnd(plan.length * PRICE.handle)}</td></tr>
       <tr class="tot"><td colspan="2">Cánh + bản lề + tay nắm</td><td class="n">${vnd(area * PRICE.door_laminate + nH * PRICE.hinge + plan.length * PRICE.handle)}</td></tr></tbody></table>
     <div class="small">Giá tham khảo (sửa ở bản ⚙️ Đầy đủ → Dự toán). Chưa gồm vách hồi, len chân, công lắp.</div>`;
   $('dListSum').textContent = `${plan.length} cánh · ${nH} bản lề`;
   $('dEval').innerHTML = doorEvalHTML(false);
+  $('dHandle').value = state.doorHandle;
 }
+$('dHandle').onchange = e => { state.doorHandle = e.target.value; build(); };
 $('dOpenAll').onclick = () => setAllDoors(true);
 $('dCloseAll').onclick = () => setAllDoors(false);
 $('dDemo').onclick = () => { setAllDoors(false); setTimeout(() => setAllDoors(true, true), 900); };
