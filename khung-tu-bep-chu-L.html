@@ -2855,7 +2855,7 @@ function renderSimpleCards(){
   $('sRuleSum').textContent = bad ? `✗ ${bad} mục chưa đạt / ${R.length}` : `✓ Đạt hết ${R.length}/${R.length}`;
   $('sRuleHost').innerHTML = rulesHTML(R) + '<div class="small">Cùng danh sách với bản ⚙️ Đầy đủ. Mục ốp tường, cánh, công năng… chỉnh ở bản Đầy đủ; khu sơ chế chỉnh bằng vị trí chậu & bếp.</div>';
   const K = kgQuote(), plans = stockPlans(), bars = Object.values(plans).reduce((t, p) => t + p.bins.length, 0);
-  $('sCutSum').textContent = `${groups.length} mã · ${bars} cây inox`;
+  $('sCutSum').textContent = `${groups.length} mã · ${K.kg.toFixed(1)} kg · ${bars} cây inox`;
   $('sCostSum').innerHTML = `≈ <b>${short(K.amount)}</b>`;
   $('sCostBody').innerHTML = `<table style="margin-top:6px"><tbody>
       <tr><td>Khung inox thành phẩm</td><td class="n">${K.kg.toFixed(1)} kg</td></tr>
@@ -3436,8 +3436,9 @@ function locList(items){
 }
 // full = bản in cho thợ: thêm cột vị trí từng thanh + cách cắt/hàn
 function cutListHTML(full = false){
-  const nc = full ? 7 : 5;
-  let h = `<table><thead><tr><th>Mã</th><th>Tên thanh</th><th class="n">Dài cắt</th><th class="n">SL</th><th class="n">Tổng m</th>${full ? '<th>Vị trí (đo từ góc tường)</th><th>Cách cắt / hàn</th>' : ''}</tr></thead><tbody>`;
+  const nc = full ? 8 : 6, kgOf = g => g.cut * g.items.length / 1000 * kgm(g.stock);   // kg lý thuyết theo bảng cắt
+  let totM = 0, totKg = 0;
+  let h = `<table><thead><tr><th>Mã</th><th>Tên thanh</th><th class="n">Dài cắt</th><th class="n">SL</th><th class="n">Tổng m</th><th class="n">kg</th>${full ? '<th>Vị trí (đo từ góc tường)</th><th>Cách cắt / hàn</th>' : ''}</tr></thead><tbody>`;
   for (const t of TYPE_ORDER) for (const stk of [...new Set(groups.filter(g => g.type === t).map(g => g.stock))]){
     const gs = groups.filter(g => g.type === t && g.stock === stk);
     const tot = gs.reduce((s,g) => s + g.cut*g.items.length, 0), n = gs.reduce((s,g) => s + g.items.length, 0);
@@ -3445,11 +3446,12 @@ function cutListHTML(full = false){
     h += `<tr class="grp"><td colspan="${nc}"><span class="chip" style="background:${col.css}"></span>Hộp ${stk}mm (${col.name.toLowerCase()})${TYPE_TAG[t] ? ' – ' + TYPE_TAG[t] : ''}</td></tr>`;
     gs.forEach(g => {
       const ex = full ? `<td class="loc">${locList(g.items)}</td><td class="loc">${[...new Set(g.items.map(m => m.userData.note))].join('<br>')}</td>` : '';
-      h += `<tr class="it" data-k="${g.key}"><td><b>${g.code}</b></td><td>${g.role}${g.items[0].userData.angled ? ' <span class="small">(vát)</span>' : ''}</td><td class="n"><b>${g.cut}</b></td><td class="n">${g.items.length}</td><td class="n">${(g.cut*g.items.length/1000).toFixed(2)}</td>${ex}</tr>`;
+      h += `<tr class="it" data-k="${g.key}"><td><b>${g.code}</b></td><td>${g.role}${g.items[0].userData.angled ? ' <span class="small">(vát)</span>' : ''}</td><td class="n"><b>${g.cut}</b></td><td class="n">${g.items.length}</td><td class="n">${(g.cut*g.items.length/1000).toFixed(2)}</td><td class="n">${kgOf(g).toFixed(2)}</td>${ex}</tr>`;
     });
-    h += `<tr class="sum"><td></td><td>Cộng nhóm</td><td></td><td class="n">${n}</td><td class="n"><b>${(tot/1000).toFixed(2)}</b></td>${full ? '<td></td><td></td>' : ''}</tr>`;
+    const kg = gs.reduce((s, g) => s + kgOf(g), 0); totM += tot / 1000; totKg += kg;
+    h += `<tr class="sum"><td></td><td>Cộng nhóm</td><td></td><td class="n">${n}</td><td class="n"><b>${(tot/1000).toFixed(2)}</b></td><td class="n"><b>${kg.toFixed(1)}</b></td>${full ? '<td></td><td></td>' : ''}</tr>`;
   }
-  return h + `</tbody></table>`;
+  return h + `<tr class="tot"><td></td><td>Tổng khung</td><td></td><td class="n">${groups.reduce((s, g) => s + g.items.length, 0)}</td><td class="n">${totM.toFixed(2)}</td><td class="n">${totKg.toFixed(1)} kg</td>${full ? '<td></td><td></td>' : ''}</tr></tbody></table>`;
 }
 function stockHTML(plans){
   const bl = state.bar.L;
