@@ -1697,7 +1697,9 @@ function buildFrame(lay){
     const c = postDim(postStock(run, t.s)), hv = c.st !== state.sec.post ? ' (cột gia cường khoang chậu/bếp)' : '';
     const [p0, p1] = t.s === RUN[run].s1 ? [RUN[run].len - c.PS, RUN[run].len] : [t.s - c.PS/2, t.s + c.PS/2];   // cột đầu hồi phẳng mặt đầu khung
     postLeg(run, (i===0 ? `Cột sau cạnh ${run} tại trục góc giao` : `Cột sau cạnh ${run} – cách góc tường ${t.s}mm`) + hv, c.st, p0,p1, 0,c.PD, yT-RB.h);
-    postLeg(run, (i===0 ? `Cột góc giao chữ L – phía cạnh ${run}` : `Cột trước cạnh ${run} – cách góc tường ${t.s}mm`) + hv, c.st, p0,p1, D-c.PD,D, yT-frontAt(run, t.s).h);
+    // góc giao chữ L: 1 cột (phía cạnh A) đỡ chung đầu xà trước A & B – xà trước B hàn giáp vào mặt xà trước A; cánh 2 bên không bắt bản lề vào góc nên không cần cột thứ 2
+    if (i === 0 && run === 'B') return;
+    postLeg(run, (i===0 ? 'Cột góc giao chữ L (đỡ chung xà trước A & B)' : `Cột trước cạnh ${run} – cách góc tường ${t.s}mm`) + hv, c.st, p0,p1, D-c.PD,D, yT-frontAt(run, t.s).h);
   });
   // XANH – đố ngang chia khoang
   for (const run of ['A','B']) lay[run].st.forEach(t => {
