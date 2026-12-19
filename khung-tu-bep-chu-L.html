@@ -600,9 +600,9 @@ setTimeout(() => { const l = document.getElementById('loading');
   <div id="sum" title="Bấm để xem chi tiết dự toán"></div>
   <div id="rBody"><div id="cutBody"></div><div id="costBody" style="display:none"></div>
     <div id="sCards">
-      <details class="scard srule" id="sRuleCard"><summary>📐 Nguyên tắc thiết kế <span class="scs" id="sRuleSum"></span></summary><div id="sRuleHost"></div></details>
       <details class="scard" open><summary>📋 Cắt phôi <span class="scs" id="sCutSum"></span></summary><div id="sCutHost"></div></details>
-      <details class="scard" open><summary>💰 Dự toán chi phí <span class="scs" id="sCostSum"></span></summary><div id="sCostBody"></div></details>
+      <details class="scard srule" id="sRuleCard"><summary>📐 Nguyên tắc thiết kế <span class="scs" id="sRuleSum"></span></summary><div id="sRuleHost"></div></details>
+      <details class="scard"><summary>💰 Dự toán chi phí <span class="scs" id="sCostSum"></span></summary><div id="sCostBody"></div></details>
     </div></div>
 </div>
 
@@ -2849,14 +2849,11 @@ for (const k of ['sink', 'cook']){ const P0 = 'o' + ITEM_ID[k], C = k === 'sink'
   $('s' + C + 'D').onchange = e => { state[k].d = Math.max(0, +e.target.value || 0); build(); };
 }
 // Thẻ "Dự toán chi phí" (chế độ Đơn giản): giá khung = kg thành phẩm × đơn giá gia công – chỉ ô đơn giá chỉnh được
-let lastRuleBad = -1;
 function renderSimpleCards(){
   const R = rulesData(), bad = R.filter(x => !x.ok).length, rc = $('sRuleCard');
   rc.classList.toggle('ok', !bad); rc.classList.toggle('bad', bad > 0);
   $('sRuleSum').textContent = bad ? `✗ ${bad} mục chưa đạt / ${R.length}` : `✓ Đạt hết ${R.length}/${R.length}`;
   $('sRuleHost').innerHTML = rulesHTML(R) + '<div class="small">Cùng danh sách với bản ⚙️ Đầy đủ. Mục ốp tường, cánh, công năng… chỉnh ở bản Đầy đủ; khu sơ chế chỉnh bằng vị trí chậu & bếp.</div>';
-  if (bad > lastRuleBad && bad > 0) rc.open = true;   // có thêm mục sai → tự mở cho người dùng thấy
-  lastRuleBad = bad;
   const K = kgQuote(), plans = stockPlans(), bars = Object.values(plans).reduce((t, p) => t + p.bins.length, 0);
   $('sCutSum').textContent = `${groups.length} mã · ${bars} cây inox`;
   $('sCostSum').innerHTML = `≈ <b>${short(K.amount)}</b>`;
