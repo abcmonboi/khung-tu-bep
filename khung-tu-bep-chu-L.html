@@ -2847,7 +2847,7 @@ function renderSimple(){
     ${bad.length ? `Nhịp không đạt: ${bad.map(x => `${x.run} ${x.s0}→${x.s1}`).join(', ')} – tô đỏ trên mô hình.<br>` : ''}
     ${dw ? `Đố đỡ đá ${dw.st} dài ${Math.round(dw.L)}: võng ${dw.d.toFixed(1)} / cho phép ${dw.lim.toFixed(1)}mm (ứng suất ${Math.round(dw.sig / FY_INOX * 100)}%).<br>` : ''}
     ${pw ? `Cột: tải nặng nhất ~${Math.round(pw.load)}kg, chịu ~${Math.round(pw.kg)}kg (dư ${(pw.kg / pw.load).toFixed(1)} lần).<br>` : ''}
-    ${(() => { const K = kgQuote(); return `<b>Theo cân:</b> vật liệu gốc ${K.kgBuy.toFixed(1)} kg × ${vnd(K.pMat)}/kg ≈ ${short(K.mat)} · thành phẩm ${K.kg.toFixed(1)} kg × ${vnd(K.price)}/kg ≈ <b>${short(K.amount)}</b> (chênh ≈ ${short(K.rest)} là công + lời; dự toán chi tiết ≈ ${short(C.secs[0].sub)}).<br>`; })()}
+    ${(() => { const K = kgQuote(); return `<b>Vật liệu:</b> ${K.kgBuy.toFixed(1)} kg × ${vnd(K.pMat)}/kg ≈ ${short(K.mat)}<br><b>Thành phẩm:</b> ${K.kg.toFixed(1)} kg × ${vnd(K.price)}/kg ≈ <b>${short(K.amount)}</b><br>`; })()}
     <b>Mua:</b> ${Object.entries(plans).map(([st, p]) => `hộp ${st} × ${p.bins.length} cây`).join(' · ')} + ${Q.legs} đế tăng chỉnh${Q.plate ? ' + tấm 3mm gia cố tường chéo' : ''}.
     <div class="small">Tiền khung gồm vật tư, công hàn, vận chuyển + lắp và 5% dự phòng; chưa gồm đá, cánh, phụ kiện. Bảng cắt & đơn giá ở panel bên phải.</div>
     <div class="dh2" style="margin-top:8px">📤 Gửi cho thợ</div>
@@ -3508,10 +3508,9 @@ function exportCSV(){
   rows.push(['', '', 'Đế tăng chỉnh', '', '', Q.legs]);
   rows.push([]); rows.push(['Lỗ khoét đá','','','','Rộng','Sâu','Tâm cách đầu hồi','Mép lỗ cách mép trước']);
   Q.apps.forEach(a => rows.push(['', '', 'Cạnh ' + a.run, a.name, a.W, a.D, a.dEff, a.f]));
-  { const K = kgQuote(); rows.push([]); rows.push(['Đơn giá theo cân', '', 'Hạng mục', '', 'Khối lượng', 'Đơn giá', 'Thành tiền']);
-    rows.push(['', '', 'Vật liệu gốc (inox mua cả cây)', '', K.kgBuy.toFixed(1) + ' kg', K.pMat + ' đ/kg', Math.round(K.mat) + ' đ']);
-    rows.push(['', '', 'Thành phẩm (khung làm xong)', '', K.kg.toFixed(1) + ' kg', K.price + ' đ/kg', Math.round(K.amount) + ' đ']);
-    rows.push(['', '', 'Chênh (công + vật tư phụ + hao hụt + lời)', '', '', '', Math.round(K.rest) + ' đ']); }
+  { const K = kgQuote(); rows.push([]);
+    rows.push(['Vật liệu', '', 'Inox mua cả cây', '', K.kgBuy.toFixed(1) + ' kg', K.pMat + ' đ/kg', Math.round(K.mat) + ' đ']);
+    rows.push(['Thành phẩm', '', 'Khung làm xong', '', K.kg.toFixed(1) + ' kg', K.price + ' đ/kg', Math.round(K.amount) + ' đ']); }
   if (!UI.simple){ rows.push([]); rows.push(['Tấm đá','','','','Dài','Rộng']);
     Q.stone.pieces.forEach(p => rows.push(['', '', 'Cạnh ' + p.run, p.name, p.len, p.w])); }
   const csv = '﻿' + rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
@@ -3588,15 +3587,11 @@ function kgQuote(){
   return {kg:kgFrame, kgBuy, price:PRICE.kg_tron, pMat:PRICE.kg_vl, mat, amount, rest:amount - mat};
 }
 function kgQuoteHTML(forPrint){
-  const K = kgQuote(), C = costData(), fr = C.secs[0].sub, d = K.amount - fr;
-  const cell = (k, v) => forPrint ? `${vnd(v)}/kg` : `<input class="pr" type="number" step="5000" data-k="${k}" value="${v}"> đ/kg`;
-  return `<table style="margin-top:4px"><thead><tr><th>Hạng mục</th><th class="n">Khối lượng</th><th class="n">Đơn giá</th><th class="n">Thành tiền</th></tr></thead><tbody>
-    <tr><td><b>Vật liệu gốc</b> – inox 304 hộp mua cả cây 6m${Q.plate ? ' + tấm gia cố' : ''}</td><td class="n">${K.kgBuy.toFixed(1)} kg</td><td class="n">${cell('kg_vl', K.pMat)}</td><td class="n">${vnd(K.mat)}</td></tr>
-    <tr><td><b>Thành phẩm</b> – khung inox làm xong (kg theo bảng cắt)</td><td class="n">${K.kg.toFixed(1)} kg</td><td class="n">${cell('kg_tron', K.price)}</td><td class="n"><b>${vnd(K.amount)}</b></td></tr>
-    <tr class="sum"><td>Chênh = công cắt hàn mài + vật tư phụ + hao hụt đầu cây + lời thợ</td><td></td><td class="n">≈ ${vnd(K.kg ? K.rest / K.kg : 0)}/kg</td><td class="n">${vnd(K.rest)}</td></tr>
-    <tr class="sum"><td>So với dự toán chi tiết khung (vật tư theo cây + công theo kg + đế + lắp)</td><td></td><td></td><td class="n">${vnd(fr)} (theo cân ${d >= 0 ? 'cao hơn' : 'thấp hơn'} ${vnd(Math.abs(d))})</td></tr>
-  </tbody></table>
-  <div class="small">Thợ hay báo "khung inox … đ/kg" = giá thành phẩm (inox + công) theo kg khung làm xong. Hỏi rõ đã gồm đế tăng chỉnh (${Q.legs} cái), tẩy mối hàn, vận chuyển + lắp chưa. Kg tính lý thuyết (7,93 g/cm³); hộp thiếu dem thì cân thực tế nhẹ hơn – mua vật liệu nên cân / đo độ dày khi nhận.</div>`;
+  const K = kgQuote(), cell = (k, v) => forPrint ? `${vnd(v)}/kg` : `<input class="pr" type="number" step="5000" data-k="${k}" value="${v}"> đ/kg`;
+  return `<table style="margin-top:4px"><tbody>
+    <tr><td><b>Vật liệu</b> – inox mua cả cây</td><td class="n">${K.kgBuy.toFixed(1)} kg</td><td class="n">${cell('kg_vl', K.pMat)}</td><td class="n">${vnd(K.mat)}</td></tr>
+    <tr><td><b>Thành phẩm</b> – khung làm xong</td><td class="n">${K.kg.toFixed(1)} kg</td><td class="n">${cell('kg_tron', K.price)}</td><td class="n"><b>${vnd(K.amount)}</b></td></tr>
+  </tbody></table>`;
 }
 function buildCost(){
   const C = costData(), mdFrame = (LA + LB - D) / 1000;
@@ -3611,7 +3606,7 @@ function buildCost(){
   });
   h += `<tr class="sum"><td colspan="3">Dự phòng phát sinh 5%</td><td class="n">${vnd(C.cont)}</td></tr>`;
   h += `<tr class="tot"><td colspan="3">TỔNG DỰ TOÁN</td><td class="n">${vnd(C.grand)}</td></tr></tbody></table>`;
-  h += `<div class="lbl">Đơn giá theo cân: vật liệu gốc & thành phẩm</div>` + kgQuoteHTML(false);
+  h += `<div class="lbl">Theo cân</div>` + kgQuoteHTML(false);
   h += `<div class="row"><button id="priceReset">Khôi phục giá mặc định</button></div>`;
   if (PRICE_SRC.length) h += `<details class="cut"><summary>Nguồn giá tham khảo</summary>${PRICE_SRC.map(s => `<div class="bar">${s}</div>`).join('')}</details>`;
   h += `<div class="small">• Đối chiếu: khung inox 304 trọn gói ngoài thị trường 2,5–4,5 tr/md × ${mdFrame.toFixed(2)} md tủ (${LA/1000} + ${LB/1000} − ${D/1000} góc) ≈ ${(2.5*mdFrame).toFixed(1)}–${(4.5*mdFrame).toFixed(1)} triệu.<br>
@@ -3979,7 +3974,7 @@ function reportHTML(autoPrint){
     <h2 class="pb">Lưu ý thi công & nghiệm thu</h2>${siteNotesHTML()}
     <h2>Nếu lắp cánh – tải bản lề & lưu ý bắn cánh</h2>${doorEvalHTML(true)}
     <h2>${UI.simple ? 'Dự toán khung' : 'Dự toán (tóm tắt)'}</h2><table><tbody>${costRows}</tbody></table>
-    <h3>Đơn giá theo cân: vật liệu gốc & thành phẩm</h3>${kgQuoteHTML(true)}`, gl = glossPrintHTML(body);
+    <h3>Theo cân</h3>${kgQuoteHTML(true)}`, gl = glossPrintHTML(body);
   return `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Khung tủ bếp chữ L ${LA}×${LB} – bản vẽ cho thợ</title><style>${css}</style></head><body>
     ${body}
     ${gl ? `<h2 class="pb">Giải thích thuật ngữ</h2>${gl}` : ''}
