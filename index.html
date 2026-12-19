@@ -838,7 +838,7 @@ let RF, RFH, RB, PS = 40;
 let BW = 20, BH = 40, DW = 20, DH = 40, GW = 20;   // khung đáy (xà đáy, đố đáy…) · đố trên · giằng: rộng ngang × cao                             // PS = bề rộng cột thường dọc cạnh tủ (dùng cho lọt lòng khoang thiết bị)
 const railSec = st => { const [w, h] = st.split('×').map(Number); return {st, w, h}; };
 const postDim = st => { const [a, b] = st.split('×').map(Number); return {st, PS:Math.max(a, b), PD:Math.min(a, b)}; };   // cột 20×40: 40 dọc cạnh tủ, 20 theo chiều sâu
-let REINF_MIN = 80;   // khe tường tối đa đá tự đỡ được (đua không cần đỡ ≈ 4 × độ dày, tối đa ~80mm với đá 20mm) – lớn hơn mới cần gia cố
+let REINF_MIN = 50;   // khe tường tối đa đá tự đỡ được phía sát tường (~2,5 × độ dày, tối đa 50mm): đá đặt thẳng lên khung, không tấm lót, sát tường hay để đồ nặng lâu → chặt hơn lợi đá trước (60–70, ít tải). Tham khảo: NSI ~150mm cho đá 2cm có tấm lót, tải nhẹ
 const ZSPAN = () => Math.max(1, LB - ZS);   // khe lớn nhất đo tại đầu hồi khung (cách góc = cạnh B)
 const atS = (run, s) => s === RUN[run].s1 ? 'ở đầu hồi (phẳng mặt đầu khung)' : `cách góc tường ${s}mm`;
 const xw = z => (WMAX <= 0 || z <= ZS) ? 0 : -WMAX * (z - ZS) / ZSPAN();   // tường chéo: khe 0 tại ZS → WMAX tại đầu hồi khung, ra tới mép đá thì lớn hơn chút
@@ -872,7 +872,7 @@ function recalc(){
   // trục góc giao: cột trước A nằm trong dải xà trước B (x = D−PD…D), cột trước B áp ngay sau mặt trước A (z = D…D+PS) → 2 cột áp sát nhau, hàn được
   { const pc = postDim(PF.post); RUN = { A:{s0:Math.round(D - pc.PD/2), s1:LA-20, end:LA+OV_E, len:LA}, B:{s0:Math.floor(D + pc.PS/2), s1:LB-20, end:ZW, len:LB} }; }
   // tay đỡ gia cố: từ đầu hồi B lùi vào mỗi 450, chỉ đặt nơi khe tường đủ rộng (~40mm)
-  REINF_MIN = Math.min(80, 4 * T_ST);
+  REINF_MIN = Math.min(50, Math.round(2.5 * T_ST));
   BRACKETS = [];
   if (WMAX > REINF_MIN){
     const zMin = Math.max(100, ZS + Math.min(40, WMAX/2) * ZSPAN() / WMAX);
@@ -953,7 +953,7 @@ const SINK = {
   am: {name:'Chậu âm toàn phần', W:742, D:442, R:48, note:'Góc bo 4×R48, đánh bóng cạnh lỗ. Chậu treo dưới đá + khung đỡ chậu xanh lá.'},
 };
 const REINF = {
-  dau: 'Chỉ gia cố đoạn khe > ~80mm (đá 20mm). Đã gia cố thì đỡ sát tường: 1 thanh nối chạy song song tường, chừa 20mm trám silicone, đặt trên các tay đỡ tại cột sau B (tay > 80mm có thanh xiên 45° → ke tam giác). Cắt từ đầu thanh thừa.',
+  dau: 'Chỉ gia cố đoạn khe > ~50mm (đá 20mm, sát tường hay đặt đồ nặng). Đã gia cố thì đỡ sát tường: 1 thanh nối chạy song song tường, chừa 20mm trám silicone, đặt trên các tay đỡ tại cột sau B (tay > 80mm có thanh xiên 45° → ke tam giác). Cắt từ đầu thanh thừa.',
   Lwall: 'Ke góc chữ L inox 304 (100×100 hoặc 150×150, dày 3–4mm) bắn vít nở / bu lông nở M6 vào tường, mặt trên ngang mặt khung, cách nhau ~400mm dọc đoạn tường chéo. Đá tựa 2 đầu: xà sau khung ↔ ke tường, nên không cần ke dài. Không hàn gì vào khung. Mua sẵn, hoặc thợ hàn chữ L từ đầu thừa hộp 25×25 rồi khoan lỗ bắn tường. Tường phải là gạch đặc / bê tông.',
   tam: 'Một tấm inox 304 dày 3mm cắt hình thang đúng theo tường (rộng 0 → khe lớn nhất), hàn cạnh vào mặt sau xà trên B, mặt trên phẳng với xà trên. Bên dưới hàn gân tam giác 3mm mỗi ~450mm. Đỡ trọn dải đá, không có khối đệm nhỏ, cắt laser/plasma theo dưỡng tường thật. Gọn & chắc nhất.',
   ke:  'Tay đỡ ngang đua ra từ mặt sau xà trên, bên dưới có thanh xiên 45° tạo tam giác đứng; chân thanh xiên hàn vào cột phụ. Đầu các tay đỡ nối bằng thanh giằng chạy dọc tường. Cứng, dễ làm, phổ biến.',
