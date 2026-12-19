@@ -472,7 +472,7 @@ setTimeout(() => { const l = document.getElementById('loading');
   <div id="doorL">
     <details class="scard" open><summary>🚪 Cánh MDF 18mm – bấm cánh để mở / đóng</summary><div>
       <div id="dInfo"></div>
-      <div class="opt2"><span>Tay nắm</span><select id="dHandle"><option value="am">Âm – rãnh dọc ở cạnh mở của cánh (không vướng)</option><option value="giua">Nhô ra – thanh ngang giữa phía trên cánh</option></select></div>
+      <div class="opt2"><span>Tay nắm</span><select id="dHandle"><option value="am">Âm – rãnh nhôm (dọc cạnh mở; cánh sát góc: ngang mép trên)</option><option value="giua">Nhô ra – thanh ngang giữa phía trên cánh</option></select></div>
       <div class="row"><button id="dOpenAll">▶ Mở hết</button><button id="dCloseAll">◀ Đóng hết</button><button id="dDemo">🎬 Mở lần lượt</button></div>
     </div></details>
     <details class="scard" open><summary>🔩 Bản lề bắt lên khung thế nào</summary><div id="dHinge"></div></details>
@@ -1618,7 +1618,7 @@ function doorEvalHTML(forPrint){
       <li>Bắt đế bản lề lên pát bằng <b>tán rút ren</b> M4 inox (thân lục giác hoặc có khía) + vít máy inox M4. Vít bắn tôn thẳng vào thành ${E.tPost}mm chịu được lúc mới, nhưng đóng mở hằng ngày + siết lại dễ toác lỗ.</li>
       <li>Bản lề cách đầu & chân cánh ~100mm; cánh cao trên 900 dùng 3 bản lề. Cánh rộng ≤ 620 – khoang rộng hơn làm cánh đôi.</li>
       <li>Dùng <b>bản lề giảm chấn</b> inox 304 (khoang chậu ẩm); cánh đóng êm thì tán rút ren không bị giật lỏng mỗi lần đóng.</li>
-      <li>Khe giữa các cánh 2–3mm; lợi đá trước ≥ 25mm trùm kín mép cánh (đang ${OV_F}mm).</li>
+      <li>Khe giữa các cánh 3mm; lợi đá trước ≥ 25mm trùm kín mép cánh (đang ${OV_F}mm).</li>
       <li>Tay nắm bắt xuyên cánh bằng vít M4 + long đen. Cánh nhựa rỗng phải chèn cốt đặc chỗ tay nắm & bản lề.</li>
       <li>Pát bắt vào cột bằng 2 tán rút ren inox M5 (lắp sau khi khung & đá xong, không cần hàn) – đánh dấu vị trí theo cánh thật.</li>
     </ol></div>`;
@@ -3172,7 +3172,8 @@ function applyVis(){
   // chế độ công năng: khung inox mờ đi để thấy rõ đồ bên trong
   members.forEach(m => { if (m.material.userData.f) return; m.material.transparent = vis.fn; m.material.opacity = vis.fn ? 0.22 : 1; m.material.depthWrite = !vis.fn; m.material.needsUpdate = true; });
   members.forEach(m => { const on = (ROLE_COLOR.has(m.userData.type) ? vis.types[m.userData.type] !== false : vis.stocks[stockOf(m)] !== false) && (!UI.stone || memberBox(m).y[1] >= Y_TOP - 1); m.visible = on; m.userData.label.visible = on; });
-  gFrame.children.forEach(o => { if (o.userData.foot) o.visible = !UI.stone; });   // Mặt đá: chỉ lớp khung đỡ đá 30×60
+  gFrame.children.forEach(o => { if (o.userData.foot) o.visible = !UI.stone; });
+  if (UI.door){ gDims.visible = gCutBox.visible = gSlots.visible = false; gWalls.children.forEach(o => { if (o.isSprite) o.visible = false; }); gFrame.children.forEach(o => { if (o.isSprite) o.visible = false; }); }   // tab Cánh: bỏ nhãn khung che cánh   // Mặt đá: chỉ lớp khung đỡ đá 30×60
 }
 
 /* ======================= GÓC NHÌN ======================= */
@@ -3466,7 +3467,8 @@ function renderStone(){
 // Bản lề bật giảm chấn cốc Ø35: cốc khoét trên mặt sau cánh, đế bản lề bắt lên pát inox; pát ốp mặt trong cột (phía khoang), bắt bằng tán rút ren – không hàn.
 // Độ trùm bản lề = khoảng từ MẶT BẮT ĐẾ (mặt pát) tới mép cánh = trùm lên cột + dày pát. Bản lề thẳng trùm 16, cong vừa 9, cong nhiều 0 (đế cao 0mm);
 // đế cao h mm thì trùm giảm h → chọn loại + chiều cao đế (0–3mm) cho đúng số trùm.
-const DOOR_T = 18, CUP_D = 35, CUP_K = 4, HINGE_END = 100, OPEN_DEG = 105, OPEN_PAIR = 90;
+const DOOR_T = 18, CUP_D = 35, CUP_K = 4, HINGE_END = 100, OPEN_DEG = 105;
+const pairDeg = () => state.doorHandle === 'am' ? 90 : 80;   // 2 cánh chung cột cùng mở: tay nắm âm chạm nhau ở 90°, tay nắm thanh (nhô 32) phải dừng sớm hơn
 const PAT = {t:2, h:50, d:60}, PLATE = {t:12, h:40, d0:8, d1:52};   // pát inox 2mm 50×60; đế bản lề cách mặt trước khung 8–52
 const HINGE_TYPES = [{ov:16, name:'trùm ngoài (tay thẳng)', short:'thẳng'}, {ov:9, name:'trùm nửa (tay cong vừa)', short:'cong vừa'}, {ov:0, name:'lọt lòng (tay cong nhiều)', short:'cong nhiều'}];
 const PLATE_MAX = 3, END_OV = 16;   // đế cao tối đa 3mm; cánh đầu hồi chỉnh để trùm bản lề đúng 16 (thẳng, đế 0)
@@ -3501,6 +3503,13 @@ function doorPlan(){
   return out;
 }
 const hingeTxt = L => L.ht ? `${L.ht.name}, đế cao ${L.plateH}mm` : 'không loại nào vừa';
+const handleOf = L => state.doorHandle !== 'am' ? `thanh ngang ${BAR.L}, lỗ ${BAR.hole}, tâm cách mép trên ${BAR.top}`
+  : L.cornerFree ? `rãnh âm ngang mép trên dài ${HANDLE_AM}, cách cạnh mở 20` : `rãnh âm dọc cạnh mở dài ${HANDLE_AM}, cách mép trên 30`;
+const handleRows = (plan, money) => { const g = {}; plan.forEach(L => { const k = handleOf(L); g[k] = (g[k] || 0) + 1; });
+  return Object.entries(g).map(([k, n]) => `<tr><td>Tay nắm: ${k}</td><td class="n">${n} cái</td>${money ? `<td class="n">${vnd(n * PRICE.handle)}</td>` : ''}</tr>`).join(''); };
+const hingeRows = (plan, money) => { const g = {}; plan.forEach(L => { const k = hingeTxt(L); g[k] = (g[k] || 0) + L.ys.length; });
+  return Object.entries(g).map(([k, n]) => `<tr><td>Bản lề bật giảm chấn inox 304 – ${k}</td><td class="n">${n} cái</td>${money ? `<td class="n">${vnd(n * PRICE.hinge)}</td>` : ''}</tr>`).join(''); };
+const pairIds = plan => plan.filter(L => L.pair >= 0).map(L => L.id);
 const handleTxt = L => state.doorHandle !== 'am' ? `thanh ngang dài ${BAR.L}, lỗ ${BAR.hole}, tâm cách mép trên ${BAR.top}`
   : L?.cornerFree ? `âm – rãnh ngang mép trên dài ${HANDLE_AM} (mép mở ở góc chữ L)` : `âm – rãnh dọc cạnh mở dài ${HANDLE_AM}`;
 const boxW = (run, s0, s1, y0, y1, d0, d1, mat) => { const a = P(run, s0, y0, d0), b = P(run, s1, y1, d1);
@@ -3529,7 +3538,7 @@ function buildDoors(){
         ? [boxL(HANDLE_AM, 26, 6.4, loc(L.sgn * (L.W - 20 - HANDLE_AM / 2), L.y1 - 16, -3), handleM), boxL(HANDLE_AM, 4, 9, loc(L.sgn * (L.W - 20 - HANDLE_AM / 2), L.y1 - 2, 0.5), handleM)]
         : [boxL(26, HANDLE_AM, 6.4, loc(L.sgn * (L.W - 15), L.y1 - 30 - HANDLE_AM / 2, -3), handleM), boxL(4, HANDLE_AM, 9, loc(L.sgn * (L.W - 2), L.y1 - 30 - HANDLE_AM / 2, 0.5), handleM)];
     hl.forEach(h => { h.raycast = () => {}; pivot.add(h); });
-    const lb = makeLabel(L.id, {h:24, color:'#5a4a30', border:'#b9a98a', pri:1.4}); lb.position.copy(loc(L.sgn * L.W / 2, L.y0 + L.H * 0.62, 6)); pivot.add(lb);
+    const lb = makeLabel(L.id, {h:38, color:'#5a4a30', border:'#b9a98a', pri:3}); lb.position.copy(loc(L.sgn * L.W / 2, L.y0 + L.H * 0.62, 6)); pivot.add(lb);
     const hinges = L.ys.map(y => {
       const cup = new THREE.Mesh(new THREE.CylinderGeometry(CUP_D / 2, CUP_D / 2, 13, 24), steel); cup.raycast = () => {};
       cup.rotation[L.run === 'A' ? 'x' : 'z'] = Math.PI / 2; cup.position.copy(loc(L.sgn * (CUP_K + CUP_D / 2), y, -DOOR_T + 6)); pivot.add(cup);
@@ -3557,7 +3566,7 @@ function doorPose(){
 function doorTick(){
   if (!DOORS3D.length) return;
   let moving = false;
-  DOORS3D.forEach(d => { const t = DOOR_OPEN[d.L.id] ? 1 : 0, p = d.L.pair >= 0 && DOOR_OPEN[DOORS3D[d.L.pair]?.L.id], lt = p ? OPEN_PAIR : OPEN_DEG;   // cánh chung cột đang mở → dừng 90°
+  DOORS3D.forEach(d => { const t = DOOR_OPEN[d.L.id] ? 1 : 0, p = d.L.pair >= 0 && DOOR_OPEN[DOORS3D[d.L.pair]?.L.id], lt = p ? pairDeg() : OPEN_DEG;   // cánh chung cột đang mở → dừng 90°
     if (Math.abs(d.cur - t) > 1e-3){ d.cur += Math.sign(t - d.cur) * Math.min(Math.abs(t - d.cur), 0.022); moving = true; }
     if (Math.abs(d.lim - lt) > 0.05){ d.lim += Math.sign(lt - d.lim) * Math.min(Math.abs(lt - d.lim), 1.2); moving = true; } });
   if (moving) doorPose();
@@ -3586,8 +3595,8 @@ function hingeSVG(L){
     ${R(cx - CUP_D / 2, 0, cx + CUP_D / 2, 13, 'fill="#c3c9cf" stroke="#1a1a1a"')}
     ${L.isEnd ? '' : R(x0, 0, -ov - 3, DOOR_T, 'fill="#f6f3ec" stroke="#999" stroke-dasharray="4 3"')}
     <line x1="${X(-ov)}" y1="${Y(-58)}" x2="${X(-ov)}" y2="${Y(DOOR_T + 2)}" stroke="#b3261e" stroke-dasharray="3 2"/><line x1="${X(pt)}" y1="${Y(-58)}" x2="${X(pt)}" y2="${Y(-PAT.d)}" stroke="#b3261e" stroke-dasharray="3 2"/>
-    ${dimH(-ov, pt, -64, `trùm ${L.O}`, '#b3261e')}${dimH(-ov, -ov + CUP_K, DOOR_T + 9, String(CUP_K), '#444')}
-    ${N(-12.5, -12.5, 1)}${N(-9, -PAT.d + 8, 2)}${N(pt + ph + 10, -PLATE.d1 + 8, 3)}${N((ax + cx) / 2 + 10, (-PLATE.d0 + DOOR_T - 6) / 2, 4)}${N(cx, 6.5, 5)}${N(xE - 14, DOOR_T / 2, 6)}${L.isEnd ? '' : N(x0 + 14, DOOR_T / 2, 7)}
+    ${dimH(-ov, pt, -64, `trùm ${L.O}`, '#b3261e')}${dimH(-ov, -ov + CUP_K, DOOR_T + 9, CUP_K + 'mm', '#444')}
+    ${N(-12.5, -12.5, 1)}${N(-9, -42, 2)}${N(pt + ph + 10, -PLATE.d1 + 8, 3)}${N((ax + cx) / 2 + 10, (-PLATE.d0 + DOOR_T - 6) / 2, 4)}${N(cx, 6.5, 5)}${N(xE - 14, DOOR_T / 2, 6)}${L.isEnd ? '' : N(x0 + 14, DOOR_T / 2, 7)}
     ${T(x0, DOOR_T + 24, '↓ phía người đứng · nhìn từ trên xuống', 'fill="#777" font-size="10"')}
   </svg>`;
   return svg + `<div class="small" style="line-height:1.55"><b>Cánh ${L.id}</b>, bản lề bên ${L.side}: dùng bản lề <b style="color:#b3261e">${L.ht ? hingeTxt(L) : '⚠ không loại nào vừa'}</b>${L.isEnd && L.endBack ? ` – cánh đầu hồi lùi ${L.endBack}mm so với mặt đầu khung (bản lề thường chỉ trùm tới ~16)` : ''}<br>
@@ -3602,16 +3611,20 @@ function doorElevSVG(L){
   const hd = state.doorHandle !== 'am' ? `<rect x="${ox + W / 2 - Math.min(BAR.L, L.W - 80) * k / 2}" y="${oy + (BAR.top - 6) * k}" width="${Math.min(BAR.L, L.W - 80) * k}" height="${12 * k}" fill="#3a3f45"/>`
     : L.cornerFree ? `<rect x="${ox + (left ? W - (20 + HANDLE_AM) * k : 20 * k)}" y="${oy}" width="${HANDLE_AM * k}" height="${26 * k}" fill="#3a3f45"/>`
     : `<rect x="${ox + (left ? W - 28 * k : 2 * k)}" y="${oy + 30 * k}" width="${26 * k}" height="${HANDLE_AM * k}" fill="#3a3f45"/>`;
-  return `<svg viewBox="0 0 ${W + 215} ${H + 60}" width="100%" style="max-width:380px;display:block;background:#fff;border:1px solid #e1e4ea;border-radius:8px;margin:6px 0" font-family="Segoe UI,Roboto,Arial" font-size="10.5">
+  return `<svg viewBox="0 0 ${W + 290} ${H + 60}" width="100%" style="max-width:420px;display:block;background:#fff;border:1px solid #e1e4ea;border-radius:8px;margin:6px 0" font-family="Segoe UI,Roboto,Arial" font-size="10.5">
     <rect x="${ox}" y="${oy}" width="${W}" height="${H}" fill="#efe9dd" stroke="#1a1a1a"/>
     ${L.ys.map(y => { const cy = oy + (L.y1 - y) * k; return `<circle cx="${ox + cxs}" cy="${cy}" r="${CUP_D / 2 * k}" fill="#c3c9cf" stroke="#1a1a1a"/><line x1="${ox - 8}" y1="${cy}" x2="${ox + cxs}" y2="${cy}" stroke="#b3261e" stroke-dasharray="3 2"/><text x="${ox - 10}" y="${cy + 3.5}" text-anchor="end" fill="#b3261e" font-weight="700">${y} từ sàn</text>`; }).join('')}
     ${hd}
     <text x="${ox + W / 2}" y="${oy + H / 2}" text-anchor="middle" font-weight="700" fill="#5a4a30">${L.id}</text><text x="${ox + W / 2}" y="${oy + H / 2 + 14}" text-anchor="middle" fill="#5a4a30">${L.W} × ${L.H}</text>
     <text x="${ox + W + 8}" y="${oy + 10}" fill="#333">đầu cánh</text><text x="${ox + W + 8}" y="${oy + 24}" fill="#555">cốc cách đầu/chân ${HINGE_END}</text>
     <text x="${ox + W + 8}" y="${oy + H}" fill="#333">chân cánh ${L.y0} từ sàn</text>
-    <text x="${ox + (hx ? W : 0)}" y="${oy + H + 18}" text-anchor="${hx ? 'end' : 'start'}" fill="#1f3b66" font-weight="700">← bản lề bên ${L.side}</text>
+    <text x="${ox + (hx ? W : 0)}" y="${oy + H + 18}" text-anchor="${hx ? 'end' : 'start'}" fill="#1f3b66" font-weight="700">${hx ? '' : '← '}bản lề bên ${L.side}${hx ? ' →' : ''}</text>
+    <text x="${ox + W + 8}" y="${oy + 40}" fill="#3a3f45" font-weight="700">tay nắm:</text><text x="${ox + W + 8}" y="${oy + 53}" fill="#3a3f45" font-size="9.5">${handleOf(L)}</text>
+    <text x="${ox}" y="${oy - 8}" fill="#777" font-size="9.5">nhìn từ mặt trước cánh · cốc bản lề khoét ở mặt sau</text>
   </svg>`;
 }
+// mặt đứng: 1 cánh cho mỗi kiểu tay nắm (rãnh ngang mép trên ở cánh sát góc / rãnh dọc / thanh)
+const elevSet = (plan, L0) => { const seen = new Set(), out = []; [L0, ...plan].forEach(L => { const k = handleOf(L); if (L && !seen.has(k)){ seen.add(k); out.push(doorElevSVG(L)); } }); return out.join(''); };
 // vị trí pát trên từng cột: cột nào, mặt nào (phía khoang nào), cao độ
 function patList(plan){
   const m = new Map();
@@ -3619,18 +3632,18 @@ function patList(plan){
   return [...m.values()].sort((a, b) => a.run.localeCompare(b.run) || a.s - b.s);
 }
 // Các bước lắp (dùng chung panel & file thợ)
-const doorSteps = L0 => `<ol class="dlist">
+const doorSteps = (L0, plan = Q.doorPlan || []) => `<ol class="dlist">
   <li><b>Bắt pát</b> inox ${PAT.t}mm (cao ${PAT.h} × sâu ${PAT.d}) ốp mặt trong cột phía khoang bằng <b>2 tán rút ren inox M5</b>, mép trước phẳng mặt trước cột, tâm pát ngang tâm bản lề. Lắp sau khi khung & đá xong – không hàn.</li>
   <li>Cột có pát ở cả 2 mặt (2 cánh chung cột): <b>lệch lỗ tán 2 mặt nhau ~15mm theo chiều cao</b> (trong phạm vi pát cao ${PAT.h}) để thân tán M5 không chạm nhau trong lòng hộp 25×25.</li>
   <li>Trên pát khoan + đóng <b>2 tán rút ren M4</b> theo lỗ đế bản lề, bắt đế bằng vít máy inox M4. Chọn đế đúng chiều cao ghi ở bảng (0–3mm).</li>
   <li>Trên cánh: khoét <b>cốc Ø${CUP_D} sâu 13</b>, mép cốc cách mép cánh ${CUP_K}mm, tâm cốc cách đầu & chân cánh ${HINGE_END}mm${L0 ? ` (cao ${L0.ys.join(' và ')} từ sàn khi lắp)` : ''}; bắt 2 vít gỗ.</li>
-  <li>Gài cánh vào đế, chỉnh 3 vít: <b>trái–phải</b> (khe 3 đều), <b>trước–sau</b> (cánh áp sát khung), <b>lên–xuống</b> (mép trên thẳng hàng). Bản lề giảm chấn inox 304, mở ${OPEN_DEG}–110°.</li>
-  <li>2 cánh bắt bản lề chung 1 cột mở cùng lúc thì chạm nhau ở ~${OPEN_PAIR}° – mở lần lượt, hoặc lắp miếng chặn góc mở ${OPEN_PAIR}° cho bản lề.</li></ol>`;
+  <li>Gài cánh vào đế, chỉnh 3 vít: <b>trái–phải</b> (khe 3 đều), <b>trước–sau</b> (cánh áp sát khung), <b>lên–xuống</b> (mép trên thẳng hàng). Bản lề giảm chấn inox 304, mở ${OPEN_DEG}–110°${pairIds(plan).length ? ` (trừ các cánh chung cột ở bước sau)` : ''}.</li>
+  ${pairIds(plan).length ? `<li>Cánh bắt bản lề chung 1 cột (<b>${pairIds(plan).join(', ')}</b>): lắp <b>chặn góc mở ${pairDeg()}°</b> vào 1 bản lề mỗi cánh để 2 cánh mở cùng lúc không va nhau${state.doorHandle === 'am' ? '' : ' (tay nắm thanh nhô 32mm)'}.</li>` : ''}</ol>`;
 const doorMatRows = (plan, nH, area) => `
   <tr><td>MDF chống ẩm ${DOOR_T}mm phủ melamine / laminate, dán kín 4 cạnh</td><td class="n">${area.toFixed(2)} m² (${plan.length} cánh)</td>`;
 function doorReportHTML(autoPrint){
   clearSel(); tween = null;
-  const plan = Q.doorPlan || [], keep = {...DOOR_OPEN}, snap = open => { plan.forEach(L => DOOR_OPEN[L.id] = open); DOORS3D.forEach(d => { d.cur = open ? 1 : 0; d.lim = open && d.L.pair >= 0 ? OPEN_PAIR : OPEN_DEG; }); doorPose(); };
+  const plan = Q.doorPlan || [], keep = {...DOOR_OPEN}, snap = open => { plan.forEach(L => DOOR_OPEN[L.id] = open); DOORS3D.forEach(d => { d.cur = open ? 1 : 0; d.lim = open && d.L.pair >= 0 ? pairDeg() : OPEN_DEG; }); doorPose(); };
   snap(false); const imgC = capture('iso'); snap(true); const imgO = capture('iso'), imgT = capture('top');
   plan.forEach(L => DOOR_OPEN[L.id] = !!keep[L.id]); DOORS3D.forEach(d => { d.cur = DOOR_OPEN[d.L.id] ? 1 : 0; d.lim = OPEN_DEG; }); doorPose();
   const nH = plan.reduce((t, L) => t + L.ys.length, 0), area = plan.reduce((t, L) => t + L.W * L.H / 1e6, 0), L0 = plan.find(L => !L.isEnd && L.ht) || plan[0], LE = plan.find(L => L.isEnd);
@@ -3643,17 +3656,18 @@ function doorReportHTML(autoPrint){
     <div>Khung inox: cạnh A ${LA} · cạnh B ${LB} · sâu ${D} · khung cao ${Y_TOP} · chân ${Y_LEG}. Cánh trùm lên cột, chân cánh cách sàn ${Y_LEG}, mép trên dưới đá 3, khe giữa cánh 3${LE ? `; cánh đầu hồi lùi ${LE.endBack}mm so với mặt đầu khung` : ''}.
     Tay nắm: ${handleTxt()}${state.doorHandle === 'am' && plan.some(L => L.cornerFree) ? `; 2 cánh có mép mở ở góc chữ L (${plan.filter(L => L.cornerFree).map(L => L.id).join(', ')}) dùng rãnh ngang mép trên` : ''}.</div>
     <div class="imgs"><img src="${imgC}"><img src="${imgO}"></div><img src="${imgT}" style="width:60%">
-    <h2>Danh sách cánh</h2><table class="dtab"><thead><tr><th>Cánh</th><th class="n">Rộng × cao × dày</th><th>Bản lề</th><th>Loại bản lề (trùm)</th><th>Pát trên cột</th></tr></thead><tbody>${plan.map(L => `<tr><td><b>${L.id}</b></td><td class="n">${L.W} × ${L.H} × ${DOOR_T}</td><td>bên ${L.side} · ${L.ys.length} cái</td><td>${hingeTxt(L)} (trùm ${L.O})</td><td>${L.postTxt}</td></tr>`).join('')}</tbody></table>
+    <h2>Danh sách cánh</h2><table class="dtab"><thead><tr><th>Cánh</th><th class="n">Rộng × cao × dày</th><th>Bản lề</th><th>Loại bản lề (trùm)</th><th>Pát trên cột</th><th>Tay nắm</th></tr></thead><tbody>${plan.map(L => `<tr><td><b>${L.id}</b></td><td class="n">${L.W} × ${L.H} × ${DOOR_T}</td><td>bên ${L.side} · ${L.ys.length} cái</td><td>${hingeTxt(L)} (trùm ${L.O})</td><td>${L.postTxt}</td><td>${handleOf(L)}</td></tr>`).join('')}</tbody></table>
     <h2>Pát bắt bản lề trên khung – bắt tán rút ren, không hàn (${nH} pát inox ${PAT.t}mm, cao ${PAT.h} × sâu ${PAT.d})</h2><table class="dtab"><thead><tr><th>Cột</th><th>Pát cho cánh</th><th class="n">Tâm pát cao từ sàn</th></tr></thead><tbody>${patList(plan).map(g => `<tr><td>Cột trước cạnh ${g.run} ${g.items[0].isEnd ? 'ở đầu hồi' : `cách góc ${g.s}`}</td><td>${g.items.map(L => `${L.id} (mặt phía khoang ${L.id.replace(/[ab]$/, '')})`).join(' · ')}${g.items.length > 1 ? ' – lệch lỗ tán 2 mặt ~15mm' : ''}</td><td class="n">${g.items[0].ys.join(' · ')}</td></tr>`).join('')}</tbody></table>
     <h2 class="pb">Chi tiết bản lề – mặt cắt ngang</h2>${L0 ? hingeSVG(L0) : ''}${LE && LE !== L0 ? hingeSVG(LE) : ''}
-    <h2>Vị trí bản lề trên cánh</h2>${L0 ? doorElevSVG(L0) : ''}
+    <h2>Vị trí bản lề & tay nắm trên cánh</h2>${L0 ? elevSet(plan, L0) : ''}
     <h2>Lắp đặt</h2>${doorSteps(L0)}
     <h2>Vật tư cánh</h2><table><tbody>${doorMatRows(plan, nH, area)}</tr>
-      <tr><td>Bản lề bật giảm chấn inox 304 (${[...new Set(plan.filter(L => L.ht).map(L => hingeTxt(L)))].join('; ')})</td><td class="n">${nH} cái</td></tr>
+      ${hingeRows(plan)}
+      ${pairIds(plan).length ? `<tr><td>Chặn góc mở ${pairDeg()}° gắn vào bản lề (cánh ${pairIds(plan).join(', ')})</td><td class="n">${pairIds(plan).length} cái</td></tr>` : ''}
       <tr><td>Pát inox ${PAT.t}mm ${PAT.h}×${PAT.d}</td><td class="n">${nH} cái</td></tr>
       <tr><td>Tán rút ren inox M5 (bắt pát vào cột) + vít M5</td><td class="n">${nH * 2} bộ</td></tr>
       <tr><td>Tán rút ren inox M4 (bắt đế bản lề lên pát) + vít M4</td><td class="n">${nH * 2} bộ</td></tr>
-      <tr><td>Tay nắm: ${handleTxt()}</td><td class="n">${plan.length} cái</td></tr></tbody></table>`;
+      ${handleRows(plan)}</tbody></table>`;
   return `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cánh tủ bếp chữ L – bản vẽ cho thợ làm cánh</title><style>${css}</style></head><body>
     ${body}
     ${autoPrint ? '<script>window.onload = () => setTimeout(() => window.print(), 300);<\/script>' : ''}
@@ -3668,18 +3682,18 @@ function renderDoorTab(){
   $('dInfo').innerHTML = `<table><tbody>${Object.entries(grp).map(([k, n]) => `<tr><td>Cánh ${k} × ${DOOR_T}</td><td class="n"><b>${n}</b> cánh</td></tr>`).join('')}
     <tr><td>Tổng diện tích MDF</td><td class="n">${area.toFixed(2)} m²</td></tr><tr><td>Đang mở</td><td class="n">${open} / ${plan.length}</td></tr></tbody></table>`;
   const L0 = plan.find(L => !L.isEnd && L.ht) || plan[0], LE = plan.find(L => L.isEnd);
-  $('dHinge').innerHTML = !L0 ? '' : hingeSVG(L0) + (LE && LE !== L0 ? `<div class="small" style="margin-top:6px"><b>Cánh ở đầu hồi</b> (${LE.id}): bản lề thường trùm tối đa ~16 nên cánh lùi ${LE.endBack}mm so với mặt đầu khung (lộ 1 dải cột) – muốn phẳng thì sau này ốp vách hồi rồi cánh trùm lên vách:</div>` + hingeSVG(LE) : '')
+  $('dHinge').innerHTML = !L0 ? '' : hingeSVG(L0) + (LE && LE !== L0 ? `<div class="small" style="margin-top:6px"><b>Cánh ở đầu hồi</b> (${plan.filter(L => L.isEnd).map(L => L.id).join(', ')}): bản lề thường trùm tối đa ~16 nên cánh lùi ${LE.endBack}mm so với mặt đầu khung (lộ 1 dải cột) – muốn phẳng thì sau này ốp vách hồi rồi cánh trùm lên vách:</div>` + hingeSVG(LE) : '')
     + doorSteps(L0);
-  $('dElev').innerHTML = L0 ? doorElevSVG(L0) + '<div class="small">Mọi cánh cùng chiều cao nên cốc bản lề ở cùng cao độ: ' + L0.ys.map(y => `<b>${y}</b>`).join(' và ') + ' mm tính từ sàn (tâm pát trên cột cũng ở cao độ này).</div>' : '';
-  $('dList').innerHTML = `<table class="dtab"><thead><tr><th>Cánh</th><th class="n">Rộng × cao</th><th>Bản lề</th><th>Loại (trùm)</th><th>Pát trên cột</th></tr></thead><tbody>${plan.map((L, i) => `<tr class="dRow${DOOR_OPEN[L.id] ? ' on' : ''}" data-i="${i}">
+  $('dElev').innerHTML = L0 ? elevSet(plan, L0) + '<div class="small">Mọi cánh cùng chiều cao nên cốc bản lề ở cùng cao độ: ' + L0.ys.map(y => `<b>${y}</b>`).join(' và ') + ' mm tính từ sàn (tâm pát trên cột cũng ở cao độ này).</div>' : '';
+  $('dList').innerHTML = `<table class="dtab"><thead><tr><th>Cánh</th><th class="n">Rộng × cao</th><th>Bản lề</th><th>Loại (trùm)</th><th>Pát trên cột</th><th>Tay nắm</th></tr></thead><tbody>${plan.map((L, i) => `<tr class="dRow${DOOR_OPEN[L.id] ? ' on' : ''}" data-i="${i}">
       <td><b>${L.id}</b> ${DOOR_OPEN[L.id] ? '🔓' : ''}</td><td class="n">${L.W} × ${L.H}</td><td>bên ${L.side} · ${L.ys.length} cái</td>
-      <td>${L.ht ? `${L.ht.short}, đế ${L.plateH}` : '<b style="color:#b3261e">không vừa</b>'} (${L.O})</td><td>${L.postTxt}</td></tr>`).join('')}</tbody></table>
+      <td>${L.ht ? `${L.ht.short}, đế ${L.plateH}` : '<b style="color:#b3261e">không vừa</b>'} (${L.O})</td><td>${L.postTxt}</td><td>${state.doorHandle !== 'am' ? 'thanh' : L.cornerFree ? 'rãnh ngang trên' : 'rãnh dọc'}</td></tr>`).join('')}</tbody></table>
     <div class="small">Bấm 1 dòng hoặc bấm vào cánh trên mô hình để mở / đóng. Cao độ tâm bản lề: ${L0 ? L0.ys.join(' và ') : ''} mm từ sàn.</div>
     <div class="lbl">Vật tư cánh</div><table><tbody>
       <tr><td>MDF chống ẩm ${DOOR_T}mm phủ melamine / laminate</td><td class="n">${area.toFixed(2)} m²</td><td class="n">${vnd(area * PRICE.door_laminate)}</td></tr>
-      <tr><td>Bản lề bật giảm chấn inox 304</td><td class="n">${nH} cái</td><td class="n">${vnd(nH * PRICE.hinge)}</td></tr>
+      ${hingeRows(plan, true)}
       <tr><td>Pát inox 2mm + 2 tán rút ren M5 + 2 tán rút ren M4</td><td class="n">${nH} bộ</td><td class="n">–</td></tr>
-      <tr><td>Tay nắm: ${handleTxt()}</td><td class="n">${plan.length} cái</td><td class="n">${vnd(plan.length * PRICE.handle)}</td></tr>
+      ${handleRows(plan, true)}
       <tr class="tot"><td colspan="2">Cánh + bản lề + tay nắm</td><td class="n">${vnd(area * PRICE.door_laminate + nH * PRICE.hinge + plan.length * PRICE.handle)}</td></tr></tbody></table>
     <div class="small">Giá tham khảo (sửa ở bản ⚙️ Đầy đủ → Dự toán). Chưa gồm vách hồi, len chân, công lắp.</div>`;
   $('dListSum').textContent = `${plan.length} cánh · ${nH} bản lề`;
