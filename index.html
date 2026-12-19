@@ -89,8 +89,16 @@
   .hlbox .small{margin-top:5px}
   #simple .scard>div{padding:4px 10px 10px}
   /* thẻ nổi "Việc cần đo" (chỉ chế độ Đơn giản) */
-  #todoCard{display:none;left:394px;top:76px;width:300px;padding:0;font-size:12.5px;overflow:hidden}
-  body.ui-simple #todoCard{display:block}
+  #todoCard{display:none;left:394px;top:76px;width:330px;max-height:calc(100vh - 96px);padding:0;font-size:12.5px;overflow:hidden;flex-direction:column}
+  #todoList{overflow:auto}
+  .tdHint{padding:0 12px 8px}
+  #todoCard .todo{padding:0;border-top:0}
+  .tdIn{display:none;padding:0 12px 10px 39px}
+  .todo.open .tdIn{display:block}
+  .todo.open>.tdItem{background:var(--md-s2,#f1f4f9)}
+  .tdItem::after{content:"▸";margin-left:auto;color:#889;font-size:11px;padding-top:2px}
+  .todo.open>.tdItem::after{content:"▾"}
+  body.ui-simple #todoCard{display:flex}
   #todoCard .tdch{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 12px;cursor:pointer}
   #todoCard .tdch b{flex:1}
   #todoCard .tdch span{font-weight:700;font-size:12px}
@@ -101,13 +109,14 @@
   .tdItem{display:flex;gap:9px;align-items:flex-start;padding:8px 12px;border-top:1px solid var(--md-outline-v,#e1e4ea);cursor:pointer}
   .tdItem:hover{background:var(--md-s2,#f1f4f9)}
   .tdItem .ic{flex:0 0 18px;font-size:15px;line-height:1.2;text-align:center}
-  .tdItem .ic.todo{color:#9aa3ad;font-size:17px}
+  .tdItem .ic.pend{color:#9aa3ad;font-size:17px}
   .tdItem .tt{font-weight:700;color:#1b1c1f}
   .tdItem.done .tt{font-weight:600;color:#3d4450}
   .tdItem .sb{font-size:11.5px;color:#5b6573;margin-top:1px;line-height:1.35}
-  .tdItem.bad .sb{color:#b3261e}.tdItem.warn .sb{color:#8a4500}
+  .tdItem.bad .sb{color:#b3261e}.tdItem.wn .sb{color:#8a4500}
   @media (max-width:1100px){ #todoCard{left:354px;width:270px} }
-  @media (max-width:820px){ #todoCard{display:none !important} }
+  /* điện thoại: thẻ nằm trong panel trái, ngay dưới Kích thước */
+  @media (max-width:820px){ #todoCard{position:static;width:auto;max-height:none;margin:8px 0;border:1px solid var(--md-outline-v,#e1e4ea);border-radius:12px;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none} }
   .todo{border-top:1px dashed var(--md-outline-v,#e1e4ea);padding:6px 0}
   .todo:first-child{border-top:none}
   .tdh{display:flex;align-items:center;gap:6px;font-size:12.5px;flex-wrap:wrap}
@@ -395,34 +404,11 @@ setTimeout(() => { const l = document.getElementById('loading');
   <div class="sub" id="sub"></div>
   <div class="warn" id="warn"></div>
   <div id="simple">
-    <details class="scard" open><summary>📏 Kích thước</summary><div>
+    <details class="scard" open id="sDimCard"><summary>📏 Kích thước</summary><div>
       <div class="dimg">
         <span>Dài cạnh A (tính từ góc tường)</span><input id="sA" type="number" step="10">
         <span>Dài cạnh B (tính từ góc tường)</span><input id="sB" type="number" step="10">
       </div>
-    </div></details>
-    <details class="scard hlc" open id="sTodoCard"><summary>✅ Việc cần đo để bản vẽ chuẩn <span class="scs" id="sTodoSum"></span></summary><div>
-      <div class="small" style="margin:2px 0 6px">Ô trống = chưa đo. Điền số là xong việc đó – trang tự tính gia cố, kiểm tra vướng khung và vẽ lên mô hình (đỏ = vướng).</div>
-      <div class="todo"><div class="tdh"><span class="tdi" id="tdiGapA"></span><b>Khe tường chéo – cạnh A</b></div>
-        <div class="dimg"><span>Khe lớn nhất khung ↔ tường ở đầu hồi A (mm, 0 = tường thẳng)</span><input id="sGapA" type="number" step="5" min="0" placeholder="chưa đo"></div></div>
-      <div class="todo"><div class="tdh"><span class="tdi" id="tdiGapB"></span><b>Khe tường chéo – cạnh B</b></div>
-        <div class="dimg"><span>Khe lớn nhất khung ↔ tường ở đầu hồi B (mm, 0 = tường thẳng)</span><input id="sGapB" type="number" step="5" min="0" placeholder="chưa đo"></div>
-        <div class="dimg" id="sSlantMore"><span>Bắt đầu chéo từ (cách góc, mm)</span><input id="sWS" type="number" step="50" min="0"></div>
-        <div class="opt2" id="sReinfRow"><span>Cách gia cố</span><select id="sReinf"><option value="dau">Ke tay đỡ hàn từ đầu thanh thừa (rẻ)</option><option value="tam">Tấm inox 3mm cắt laser + gân</option></select></div>
-        <div class="tdRes" id="sSlantNote"></div></div>
-      <div class="todo"><div class="tdh"><span class="tdi" id="tdiDrain"></span><b>Ống thoát nước dưới sàn</b> <span class="small">– có vướng chân cột / đố đáy không?</span></div>
-        <div class="dimg">
-          <span>Cách tường B (tới tâm ống, mm)</span><input id="odX" type="number" step="10" min="0" placeholder="chưa đo">
-          <span>Cách tường A (tới tâm ống, mm)</span><input id="odZ" type="number" step="10" min="0" placeholder="chưa đo">
-          <span>Đường kính ống (mm)</span><input id="odD" type="number" step="5" min="20">
-          <span>Nhô cao khỏi sàn (mm, 0 = bằng sàn)</span><input id="odH" type="number" step="10" min="0">
-        </div><div class="tdRes" id="odRes"></div></div>
-      <div class="todo"><div class="tdh"><span class="tdi" id="tdiSupply"></span><b>Nguồn nước cấp trên tường</b> <span class="small">– khung có đè lên ống / van không?</span></div>
-        <div class="dimg">
-          <span>Trên tường</span><select id="ocW"><option value="A">Tường A</option><option value="B">Tường B</option></select>
-          <span>Cách góc tường (tới tâm ống, mm)</span><input id="ocS" type="number" step="10" min="0" placeholder="chưa đo">
-          <span>Cao từ sàn (tới tâm ống, mm)</span><input id="ocY" type="number" step="10" min="0" placeholder="chưa đo">
-        </div><div class="tdRes" id="ocRes"></div></div>
     </div></details>
     <details class="scard" open><summary>🍳 Chậu & bếp <span class="scs">2 khoang được gia cường</span></summary><div>
       <div class="sapp"><b>Chậu</b><select id="sSinkRun"><option value="A">Cạnh A</option><option value="B">Cạnh B</option><option value="none">Không có</option></select>
@@ -435,7 +421,6 @@ setTimeout(() => { const l = document.getElementById('loading');
     </div></details>
     <div id="sRes"></div>
     <details class="scard"><summary>🚪 Nếu lắp cánh – bản lề & bắn cánh</summary><div id="sDoor"></div></details>
-    <details class="scard"><summary>📏 Cần đo / kiểm tra tại công trình</summary><div><div id="sSite"></div></div></details>
     <div id="sActions">
       <button id="sFile" class="primary" title="File .html gồm ảnh 3D, bản vẽ 2D, bảng cắt, vật tư, lưu ý thi công – mở trên điện thoại / máy tính không cần mạng">⬇ Tải file cho thợ</button>
       <button id="sShare" title="Gửi file qua Zalo, Messenger… bằng bảng chia sẻ của máy">📤 Gửi</button>
@@ -644,8 +629,32 @@ setTimeout(() => { const l = document.getElementById('loading');
 <div id="ruleCard" class="panel"></div>
 
 <div id="todoCard" class="panel">
-  <div class="tdch" id="todoHead"><b>✅ Việc cần đo</b><span id="todoCnt"></span><button class="mini" id="todoMin" title="Thu gọn / mở">–</button></div>
-  <div id="todoList"></div>
+  <div class="tdch" id="todoHead"><b>✅ Việc cần đo để bản vẽ chuẩn</b><span id="todoCnt"></span><button class="mini" id="todoMin" title="Thu gọn / mở">–</button></div>
+  <div id="todoList">
+    <div class="small tdHint">Bấm từng việc để nhập số. Ô trống = chưa đo, điền số là xong – trang tự tính gia cố, kiểm tra vướng khung và vẽ lên mô hình (đỏ = vướng).</div>
+    <div class="todo" id="tdGapA"><div class="tdItem"><span class="ic" id="tdiGapA"></span><div><div class="tt">Đo khe tường chéo – cạnh A</div><div class="sb" id="tdsGapA"></div></div></div>
+      <div class="tdIn"><div class="dimg"><span>Khe lớn nhất khung ↔ tường ở đầu hồi A (mm, 0 = tường thẳng)</span><input id="sGapA" type="number" step="5" min="0" placeholder="chưa đo"></div></div></div>
+    <div class="todo" id="tdGapB"><div class="tdItem"><span class="ic" id="tdiGapB"></span><div><div class="tt">Đo khe tường chéo – cạnh B</div><div class="sb" id="tdsGapB"></div></div></div>
+      <div class="tdIn"><div class="dimg"><span>Khe lớn nhất khung ↔ tường ở đầu hồi B (mm, 0 = tường thẳng)</span><input id="sGapB" type="number" step="5" min="0" placeholder="chưa đo"></div>
+        <div class="dimg" id="sSlantMore"><span>Bắt đầu chéo từ (cách góc, mm)</span><input id="sWS" type="number" step="50" min="0"></div>
+        <div class="opt2" id="sReinfRow"><span>Cách gia cố</span><select id="sReinf"><option value="dau">Ke tay đỡ hàn từ đầu thanh thừa (rẻ)</option><option value="tam">Tấm inox 3mm cắt laser + gân</option></select></div>
+        <div class="tdRes" id="sSlantNote"></div></div></div>
+    <div class="todo" id="tdDrain"><div class="tdItem"><span class="ic" id="tdiDrain"></span><div><div class="tt">Ống thoát nước dưới sàn</div><div class="sb" id="tdsDrain"></div></div></div>
+      <div class="tdIn"><div class="small">Có vướng chân cột / đố đáy không?</div><div class="dimg">
+          <span>Cách tường B (tới tâm ống, mm)</span><input id="odX" type="number" step="10" min="0" placeholder="chưa đo">
+          <span>Cách tường A (tới tâm ống, mm)</span><input id="odZ" type="number" step="10" min="0" placeholder="chưa đo">
+          <span>Đường kính ống (mm)</span><input id="odD" type="number" step="5" min="20">
+          <span>Nhô cao khỏi sàn (mm, 0 = bằng sàn)</span><input id="odH" type="number" step="10" min="0">
+        </div><div class="tdRes" id="odRes"></div></div></div>
+    <div class="todo" id="tdSupply"><div class="tdItem"><span class="ic" id="tdiSupply"></span><div><div class="tt">Nguồn nước cấp trên tường</div><div class="sb" id="tdsSupply"></div></div></div>
+      <div class="tdIn"><div class="small">Khung có đè lên ống / van không?</div><div class="dimg">
+          <span>Trên tường</span><select id="ocW"><option value="A">Tường A</option><option value="B">Tường B</option></select>
+          <span>Cách góc tường (tới tâm ống, mm)</span><input id="ocS" type="number" step="10" min="0" placeholder="chưa đo">
+          <span>Cao từ sàn (tới tâm ống, mm)</span><input id="ocY" type="number" step="10" min="0" placeholder="chưa đo">
+        </div><div class="tdRes" id="ocRes"></div></div></div>
+    <div class="todo" id="tdMore"><div class="tdItem"><span class="ic">📏</span><div><div class="tt">Kiểm tra thêm tại công trình</div><div class="sb">vị trí cột, ổ điện / ống gas, gạch len chân tường, sàn phẳng</div></div></div>
+      <div class="tdIn"><div id="sSite"></div></div></div>
+  </div>
 </div>
 
 <div id="hint" class="panel">Chuột trái: xoay 360° · Lăn: zoom theo con trỏ · Chuột phải: kéo · <b>Click vào thanh</b> để xem thông số</div>
@@ -963,11 +972,11 @@ const linkPriceKeys = new Set();
 const state = {
   mode:1, side:'R', reinf:'dau', corner:'mu', dim:{...DIM_DEF},
   cook:{type:'mama6632', run:'B', d:730, f:null, model:'', fuel:'gas', cw:650, cd:350},
-  sink:{type:'am', run:'A', d:900, f:null, model:'', mount:'am', cw:742, cd:442, cr:48},
+  sink:{type:'am', run:'A', d:780, f:null, model:'', mount:'am', cw:742, cd:442, cr:48},
   dw:{type:'none', run:'A', d:1500}, oven:{type:'none', run:'B', d:730},
   doors:'none', spA:'none', spB:'none', spH:600,
   bar:{L:6000, trim:20},
-  fn:{}, fnCorner:'trong', dish:'treo', stone:STONE_DEF, plinth:'ho', tile:{size:'75x150', h:75, w:150, joint:2, waste:10, mode:'m2', box:0}, doorCfg:{}, done:[], base:{mode:'none', mat:'inox'}, site:{gapA:null, gapB:null, drain:{x:null, z:null, d:110, h:0}, supply:{wall:'A', s:null, y:null}}, doorEval:'pvc_hi', floor:'frame', prof:'toiuu', sec:{redH:'30×60×0.8', red:'30×60×0.8', redB:'30×60×0.8', doT:'30×60×0.8', postH:'25×25×0.8', post:'25×25×0.8', blue:'25×25×0.8', gray:'25×25×0.8'}, load:100, maxBay:800, hood:'shb6118b', hb:{mat:'inox', ceil:2700}, hoodMount:'lung', ro:{model:'karofi_u95pro', loc:'chau', W:300, Dp:250, H:450},   // công năng: chỉ lưu khoang người dùng đổi khác gợi ý
+  fn:{}, fnCorner:'trong', dish:'treo', stone:STONE_DEF, plinth:'ho', tile:{size:'75x150', h:75, w:150, joint:2, waste:10, mode:'m2', box:0}, doorCfg:{}, done:[], base:{mode:'none', mat:'inox'}, site:{gapA:null, gapB:null, drain:{x:1800, z:200, d:110, h:0}, supply:{wall:'A', s:null, y:null}}, doorEval:'pvc_hi', floor:'frame', prof:'toiuu', sec:{redH:'30×60×0.8', red:'30×60×0.8', redB:'30×60×0.8', doT:'30×60×0.8', postH:'25×25×0.8', post:'25×25×0.8', blue:'25×25×0.8', gray:'25×25×0.8'}, load:100, maxBay:800, hood:'shb6118b', hb:{mat:'inox', ceil:2700}, hoodMount:'lung', ro:{model:'karofi_u95pro', loc:'chau', W:300, Dp:250, H:450},   // công năng: chỉ lưu khoang người dùng đổi khác gợi ý
 };
 const CORNER = {
   mu:'Ô góc 580×580 thông với khoang đầu cạnh A (và B) – cất đồ ít dùng, với tay vào. Rẻ nhất, không cần phụ kiện.',
@@ -976,6 +985,7 @@ const CORNER = {
 };
 const vis = {stocks:{}, mep:false, fn:false, dims:true, wall:true, code:false, types:{RED:true,POST:true,BLUE:true,YEL:true,GREEN:true,GRAY:true}};
 let initView = 'iso', initSel = '', initTab = '', initUI = '';
+const HASH0 = location.hash;   // hash lúc mở trang (trước khi trang tự ghi hash)
 (function readHash(){
   const h = decodeURIComponent(location.hash.slice(1));
   if (!h) return;
@@ -1077,7 +1087,7 @@ const V = (x,y,z) => new THREE.Vector3(x,y,z);
 const P = (run, s, y, d) => run === 'A' ? V(s,y,d) : V(d,y,s);   // toạ độ theo cạnh → x,y,z
 
 let members = [], pickables = [], labels = [], groups = [], groupByKey = new Map();
-let gFrame, gCodes, gDims, gStone, gSD, gWalls, gFinish, gCutLines, gSlots, gFn, gMep, gHood, gAppl, Q, LAY;
+let gFrame, gCodes, gDims, gStone, gSD, gWalls, gFinish, gCutLines, gCutBox, gSlots, gFn, gMep, gHood, gAppl, Q, LAY;
 
 /* ======================= HÀM DỰNG HÌNH ======================= */
 function makeMesh(color, geo, matOpt = {}){
@@ -1726,6 +1736,17 @@ function stoneLayout(apps, warn){
 }
 
 /* ======================= MẶT ĐÁ + LỖ KHOÉT ======================= */
+function buildCutBox(){
+  (Q.cut || []).forEach(c => { const {a, r, y0, H0} = c, col = c.bad ? 0xd93025 : 0xe53935;
+    const g = new THREE.BoxGeometry(r.x1 - r.x0, H0 - y0, r.z1 - r.z0);
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineDashedMaterial({color:col, dashSize:16, gapSize:10}));
+    e.position.set((r.x0 + r.x1) / 2, (y0 + H0) / 2, (r.z0 + r.z1) / 2); e.computeLineDistances(); e.raycast = () => {}; gCutBox.add(e);
+    if (c.bad){ const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color:0xd93025, transparent:true, opacity:0.14, depthWrite:false})); m.position.copy(e.position); m.raycast = () => {}; gCutBox.add(m); }
+    const lb = makeLabel(`${a.kind === 'sink' ? 'Chậu' : 'Bếp'} chiếm ${a.W}×${a.D}, sâu ~${H0 - y0}
+${c.bad ? '✗ VƯỚNG ' + [...new Set(c.hits.map(m => m.userData.code))].join(', ') : '✓ không chạm khung'}`,
+      {h:30, color:c.bad ? '#b3261e' : '#c62828', border:'#d93025', pri:2.6});
+    lb.position.copy(P(a.run, a.c, H0 + 210, (r.dB + r.dF) / 2)); gCutBox.add(lb); });
+}
 function buildStone(lay, apps){
   const H0 = Y_TOP + T_ST;
   const sh = new THREE.Shape();
@@ -1873,6 +1894,15 @@ const memberBox = m => { const c = memberCorners(m); const r = (k) => [Math.min(
 const drainOn = () => state.site.drain.x != null && state.site.drain.z != null;
 const supplyOn = () => state.site.supply.s != null && state.site.supply.y != null;
 const slantMeasured = () => (state.site.gapA != null && state.site.gapB != null) || WMAX > 0;
+// Khối chậu / thân bếp nằm dưới mặt đá = lỗ khoét × độ sâu thân (chậu ~220, bếp gas theo thông số) – chạm thanh nào thì phải đổi vị trí
+const appBody = a => a.kind === 'sink' ? (SINK[a.key]?.body ?? 220) : (COOK[a.key]?.body ?? 120);
+function cutChecks(apps){
+  const H0 = Y_TOP + T_ST;
+  return apps.map(a => { const r = holeRect(a), y0 = H0 - appBody(a), hits = [];
+    members.forEach(m => { const b = memberBox(m), ov = (p, q0, q1) => Math.min(p[1], q1) - Math.max(p[0], q0);
+      if (ov(b.x, r.x0, r.x1) > 2 && ov(b.z, r.z0, r.z1) > 2 && ov(b.y, y0, H0) > 2) hits.push(m); });
+    return {a, r, y0, H0, hits, bad:hits.length > 0}; });
+}
 function siteChecks(){
   const out = {}, dr = state.site.drain, sp = state.site.supply;
   if (drainOn()){
@@ -2629,7 +2659,8 @@ function rulesData(){
   if (Q.site?.drain) add('khung', !Q.site.drain.bad, 'Ống thoát sàn không vướng chân cột / thanh đáy', 'Chân cột đứng trên miệng ống hoặc thanh đáy chạm ống nhô là phải đổi vị trí.', Q.site.drain.bad ? 'vướng – xem thẻ Việc cần đo' : Q.site.drain.warn ? 'thanh đáy nằm trên miệng ống' : 'không vướng');
   if (Q.site?.supply) add('khung', !Q.site.supply.bad, 'Khung không đè lên ống / van nước cấp', 'Cột sau, xà sau, xà đáy sau áp tường – trùng ống thì không lắp được, khoan vít nở dễ thủng ống.', Q.site.supply.bad ? 'bị đè – xem thẻ Việc cần đo' : 'không đè');
   if (Q.post?.worst){ const w = Q.post.worst; add('khung', w.kg >= w.load, 'Cột chịu nén đủ (hệ số an toàn 2)', `Tải đá + ${state.load}kg ngay trên đầu cột + 1/4 chậu / bếp ở khoang kề.`, `cột ${w.st} cạnh ${w.run} ${w.s}: tải ~${Math.round(w.load)}kg / chịu ~${Math.round(w.kg)}kg`); }
-  if (Q.apps.length) add('khung', Q.apps.every(a => a.f >= OV_F + RFH.w), 'Lỗ khoét không đè lên xà đỏ', `Mép lỗ phải nằm giữa 2 xà đỏ trước/sau (cách mép đá ≥ ${OV_F + RFH.w}).`, Q.apps.map(a => `${a.name} ${a.f}`).join(', '));
+  if (Q.cut?.length) add('khung', Q.cut.every(c => !c.bad), 'Lỗ khoét & thân chậu / bếp không chạm khung', `Khối lỗ khoét × sâu thân (chậu ~220, bếp gas ~${COOK.mama6632.body}) – nét đỏ đứt trên mô hình – không được cắt qua xà, đố, cột.`,
+    Q.cut.map(c => `${c.a.kind === 'sink' ? 'chậu' : 'bếp'} ${c.bad ? 'vướng ' + [...new Set(c.hits.map(m => m.userData.code))].join(', ') : 'không chạm'}`).join(' · '));
   if (WMAX > REINF_MIN) add('khung', !!Q.plate || BRACKETS.length > 0, 'Phần đá trùm tường chéo có gia cố đỡ', 'Dải đá vát theo tường (tới ' + WMAX + 'mm) phải được đỡ bên dưới.', Q.plate ? `tấm 3mm + ${Q.ribs.length} gân` : `${BRACKETS.length} tay đỡ`);
   else if (WMAX > 0) add('khung', true, `Tường chéo ≤ ${REINF_MIN}mm – đá tự đỡ, không cần gia cố`, 'Mép đá sau cắt theo tường, trùm qua khe; trám keo silicon kín khe với tường.', `lệch ${WMAX}mm`);
   // ---- mặt đá ----
@@ -2740,8 +2771,8 @@ function build(){
   members = []; pickables = []; labels = []; groups = []; groupByKey = new Map(); Q = {};
   world.scale.x = state.side === 'R' ? -1 : 1;
   gFrame = new THREE.Group(); gCodes = new THREE.Group(); gDims = new THREE.Group(); gStone = new THREE.Group();
-  gWalls = new THREE.Group(); gFinish = new THREE.Group(); gCutLines = new THREE.Group(); gSlots = new THREE.Group(); gFn = new THREE.Group(); gMep = new THREE.Group(); gHood = new THREE.Group(); gAppl = new THREE.Group(); gSD = new THREE.Group();
-  world.add(gFrame, gCodes, gDims, gStone, gWalls, gFinish, gCutLines, gSlots, gFn, gMep, gHood, gAppl); gStone.add(gSD);
+  gWalls = new THREE.Group(); gFinish = new THREE.Group(); gCutLines = new THREE.Group(); gCutBox = new THREE.Group(); gSlots = new THREE.Group(); gFn = new THREE.Group(); gMep = new THREE.Group(); gHood = new THREE.Group(); gAppl = new THREE.Group(); gSD = new THREE.Group();
+  world.add(gFrame, gCodes, gDims, gStone, gWalls, gFinish, gCutLines, gCutBox, gSlots, gFn, gMep, gHood, gAppl); gStone.add(gSD);
 
   const warn = [], apps = getApps(), slots = getSlots();
   if (state.slantSwap) warn.push('Tường chéo ở cạnh A theo cách gọi của chủ nhà → trên mô hình, bản vẽ & bảng cắt cạnh đó mang tên B, cạnh còn lại mang tên A.');
@@ -2761,7 +2792,7 @@ function build(){
   Q.stone = stoneLayout(placed, warn);
   Q.bays = computeBays(LAY, warn);
   Q.taps = tapHoles(placed, warn);
-  Q.fseg = null; buildFrame(LAY); Q.site = siteChecks(); Q.spans = spanChecks(); Q.post = postCheck(); Q.dos = doChecks(); buildSpanMarks(); buildRails(Q.bays); if (WMAX > REINF_MIN) buildReinf(LAY, warn); else { Q.plate = null; Q.ribs = []; } buildStone(LAY, placed); buildDims(LAY); buildWalls(); buildFinish(LAY); buildSlots(LAY); buildFn(Q.bays); Q.roFit = roFit(); buildRO(); buildFixtures(); Q.mep = computeMep(); buildMep(Q.mep);
+  Q.fseg = null; buildFrame(LAY); Q.site = siteChecks(); Q.cut = cutChecks(placed); Q.spans = spanChecks(); Q.post = postCheck(); Q.dos = doChecks(); buildSpanMarks(); buildRails(Q.bays); if (WMAX > REINF_MIN) buildReinf(LAY, warn); else { Q.plate = null; Q.ribs = []; } buildStone(LAY, placed); buildCutBox(); buildDims(LAY); buildWalls(); buildFinish(LAY); buildSlots(LAY); buildFn(Q.bays); Q.roFit = roFit(); buildRO(); buildFixtures(); Q.mep = computeMep(); buildMep(Q.mep);
   Q.apps = placed;
   Q.slots = [...LAY.A.slots, ...LAY.B.slots];
 
@@ -2848,7 +2879,7 @@ function syncItem(kind){
 function applyVis(){
   const m = state.mode, frameOn = m !== 3, fin = m === 5;
   gDims.visible = vis.dims && !fin; gWalls.visible = vis.wall; gCodes.visible = vis.code && frameOn && !fin;
-  gStone.visible = m === 2 || m === 3 || fin; gSD.visible = gCutLines.visible = !fin && !UI.simple;   // chế độ Đơn giản: chỉ khung, không chú thích mặt đá
+  gStone.visible = m === 2 || m === 3 || fin; gSD.visible = gCutLines.visible = !fin && !UI.simple; gCutBox.visible = !fin;   // chế độ Đơn giản: chỉ khung, không chú thích mặt đá
   if (Q.stoneMesh){ const sm = Q.stoneMesh.material, solid = m === 3 || fin; sm.opacity = solid ? 0.97 : 0.55; sm.depthWrite = solid; sm.needsUpdate = true; }
   gFrame.visible = gFinish.visible = frameOn; gSlots.visible = frameOn && !fin;
   gFn.visible = vis.fn; gMep.visible = vis.fn || vis.mep; gHood.visible = vis.fn || vis.mep || fin; gAppl.visible = vis.fn || fin;
@@ -2972,7 +3003,14 @@ for (const sid of Object.keys(S_DIM)) $(sid).onchange = e => { const fid = fidOf
 $('sOpt').onclick = () => $('optPos').click();
 // thẻ nổi việc cần đo: bấm 1 việc → mở thẻ nhập số bên trái, cuộn tới ô & đặt con trỏ
 $('todoList').addEventListener('click', e => { const it = e.target.closest('.tdItem'); if (!it) return;
-  if (isMobile()) openSheet('left'); $('sTodoCard').open = true; const inp = $(it.dataset.go); inp.scrollIntoView({block:'center', behavior:'smooth'}); setTimeout(() => inp.focus(), 350); });
+  const td = it.parentElement, on = td.classList.toggle('open');
+  if (on){ const inp = td.querySelector('input'); td.scrollIntoView({block:'nearest', behavior:'smooth'}); if (inp && !isMobile()) setTimeout(() => inp.focus(), 50); } });
+// điện thoại: thẻ nổi chuyển vào panel trái, dưới thẻ Kích thước
+const TODO_HOME = $('todoCard').nextSibling;
+function placeTodo(){ const c = $('todoCard');
+  if (isMobile()){ if (c.parentElement !== $('simple')) $('sDimCard').after(c); }
+  else if (c.parentElement === $('simple')) document.body.insertBefore(c, TODO_HOME); }
+addEventListener('resize', placeTodo); placeTodo();
 $('todoHead').onclick = () => { $('todoCard').classList.toggle('shut'); $('todoMin').textContent = $('todoCard').classList.contains('shut') ? '+' : '–'; };
 // việc cần đo: ống thoát sàn + nước cấp
 const siteIn = {odX:['drain', 'x'], odZ:['drain', 'z'], odD:['drain', 'd'], odH:['drain', 'h'], ocS:['supply', 's'], ocY:['supply', 'y']};
@@ -3036,19 +3074,18 @@ function renderSimple(){
     $('tdiDrain').textContent = ic(dOn, dOn && Q.site.drain?.bad, dOn && Q.site.drain?.warn);
     $('tdiSupply').textContent = ic(sOn, sOn && Q.site.supply?.bad);
     const done = [gA, gB, dOn, sOn].filter(Boolean).length, bad = (dOn && Q.site.drain.bad) || (sOn && Q.site.supply.bad);
-    $('sTodoCard').classList.toggle('hl-bad', bad || done < 4); $('sTodoCard').classList.toggle('hl-ok', !bad && done === 4);
-    $('sTodoSum').textContent = bad ? `✗ có chỗ vướng · ${done}/4 đã đo` : done === 4 ? '✓ Đã đo đủ 4/4' : `${done}/4 đã đo`;
     const strip = h => h.replace(/<[^>]+>/g, '');
     const items = [
-      {go:'sGapA', t:'Đo khe tường chéo – cạnh A', done:gA, sb:gA ? `khe ${state.site.gapA}mm${state.site.gapA > REINF_MIN ? ' → cần ke đỡ' : ''}` : 'chưa đo'},
-      {go:'sGapB', t:'Đo khe tường chéo – cạnh B', done:gB, sb:gB ? `khe ${state.site.gapB}mm${state.site.gapB > REINF_MIN ? ' → cần ke đỡ' : ''}` : 'chưa đo'},
-      {go:'odX', t:'Đo vị trí ống thoát nước dưới sàn', done:dOn, bad:dOn && Q.site.drain.bad, warn:dOn && Q.site.drain.warn, sb:dOn ? strip(R.drain).split(/[–.(]/)[0] : 'cách tường B và tường A tới tâm ống'},
-      {go:'ocS', t:'Đo vị trí nguồn nước cấp trên tường', done:sOn, bad:sOn && Q.site.supply.bad, sb:sOn ? strip(R.supply).split(/[–.:]/)[0] : 'cách góc + độ cao ống / van'},
+      {k:'GapA', done:gA, sb:gA ? `khe ${state.site.gapA}mm${state.site.gapA > REINF_MIN ? ' → cần ke đỡ' : ''}` : 'chưa đo'},
+      {k:'GapB', done:gB, sb:gB ? `khe ${state.site.gapB}mm${state.site.gapB > REINF_MIN ? ' → cần ke đỡ' : ''}` : 'chưa đo'},
+      {k:'Drain', done:dOn, bad:dOn && Q.site.drain.bad, warn:dOn && Q.site.drain.warn, sb:dOn ? strip(R.drain).split(/[–.(]/)[0] : 'cách tường B và tường A tới tâm ống'},
+      {k:'Supply', done:sOn, bad:sOn && Q.site.supply.bad, sb:sOn ? strip(R.supply).split(/[–.:]/)[0] : 'cách góc + độ cao ống / van'},
     ];
-    $('todoList').innerHTML = items.map(it => `<div class="tdItem${it.done ? ' done' : ''}${it.bad ? ' bad' : it.warn ? ' warn' : ''}" data-go="${it.go}"><span class="ic${it.done ? '' : ' todo'}">${ic(it.done, it.bad, it.warn)}</span><div><div class="tt">${it.t}</div><div class="sb">${it.sb}</div></div></div>`).join('');
+    for (const it of items){ const el = $('td' + it.k).firstElementChild; el.className = 'tdItem' + (it.done ? ' done' : '') + (it.bad ? ' bad' : it.warn ? ' wn' : '');
+      $('tdi' + it.k).classList.toggle('pend', !it.done); $('tds' + it.k).textContent = it.sb; }
     $('todoCard').classList.toggle('bad', bad || done < 4); $('todoCard').classList.toggle('ok', !bad && done === 4);
     $('todoCnt').textContent = bad ? `✗ vướng · ${done}/4` : `${done}/4`; }
-  $('sSite').innerHTML = '<ol class="dlist">' + siteCheckList().map(x => `<li>${x}</li>`).join('') + '</ol><div class="small">Danh sách này in ở đầu file gửi thợ.</div>';
+  $('sSite').innerHTML = '<ol class="dlist">' + siteCheckList(1).map(x => `<li>${x}</li>`).join('') + '</ol><div class="small">Cùng 4 việc trên, danh sách này in ở đầu file gửi thợ.</div>';
   for (const k of ['sink', 'cook']){ const C = k === 'sink' ? 'Sink' : 'Cook', st = state[k], placed = Q.apps.find(a => a.kind === k);
     $('s' + C + 'Run').value = st.type === 'none' ? 'none' : st.run;
     $('s' + C + 'D').value = placed?.dEff ?? st.d; $('s' + C + 'D').disabled = st.type === 'none'; }
@@ -3329,6 +3366,19 @@ function optimalD(kind, run, A = LA, B = LB){
 function optimizePositions(){
   recalc();
   ['sink','cook'].forEach(k => { const d = optimalD(k, state[k].run); if (d !== null) state[k].d = d; });
+  fitSinkToDrain();
+}
+// đã có vị trí ống thoát sàn: dời chậu ít nhất so với vị trí tối ưu sao cho ống nằm dưới lỗ chậu và không vướng thanh nào
+function fitSinkToDrain(){
+  const sk = state.sink, sp = SINK[sk.type]; if (!drainOn() || !sp || sk.run === 'none') return;
+  const dr = state.site.drain, x = state.slantSwap ? dr.z : dr.x, z = state.slantSwap ? dr.x : dr.z;
+  const along = sk.run === 'A' ? x : z, across = sk.run === 'A' ? z : x;
+  if (across > D) return;   // ống không nằm dưới cạnh có chậu
+  const L = sk.run === 'A' ? LA : LB, d0 = sk.d, half = sp.W/2 + 150, cands = [];   // ống trong khoang chậu (giữa 2 cột), không cần ngay dưới lỗ
+  for (let c = along - half; c <= along + half; c += 10){ const d = Math.round(L + OV_E - c); if (c - sp.W/2 >= D + 50 && d >= sp.W/2 + 80) cands.push(d); }
+  cands.sort((a, b) => Math.abs(a - d0) - Math.abs(b - d0));
+  for (const d of cands.slice(0, 30)){ sk.d = d; build(); if (Q.site?.drain && !Q.site.drain.warn && Q.site.drain.inSink) return; }
+  sk.d = d0;
 }
 // chỗ sơ chế = mặt đá từ mép chậu qua góc tới mép bếp (cùng cạnh: khoảng giữa 2 lỗ)
 function prepOf(sk, ck){
@@ -3846,7 +3896,7 @@ function updateSummary(total, bars, md){
   lastTotal = total;
   const bl = state.bar.L / 1000;
   $('sum').innerHTML = UI.simple ? `Khung ≈ <b>${short(kgQuote().amount)}</b> · ${bars} cây inox ${bl}m` : `Dự toán ≈ <b>${short(total)}</b> · ${bars} cây inox ${bl}m · đá ${md.toFixed(2)} md ${delta}`;
-  $('mtitle').innerHTML = `<b>Chữ L ${LA}×${LB}</b> · ≈ <b>${short(total)}</b> · ${bars} cây inox${delta}`;
+  $('mtitle').innerHTML = `<b>Chữ L ${LA}×${LB}</b> · ≈ <b>${short(UI.simple ? kgQuote().amount : total)}</b> · ${bars} cây inox${UI.simple ? "" : delta}`;   // Đơn giản: giá khung theo kg
 }
 
 /* ======================= NHÃN: CỠ CHỮ + CHỐNG CHỒNG ======================= */
@@ -4096,10 +4146,10 @@ function drawingsHTML(){
     <h3 class="pb">Mặt đứng cạnh A – đứng trước cạnh A nhìn vào tường</h3>${frameSVG('A', 112)}
     <h3>Mặt đứng cạnh B – đứng trước cạnh B nhìn vào tường</h3>${frameSVG('B', 112)}`;
 }
-function siteCheckList(){
+function siteCheckList(extra){   // extra: chỉ các mục kiểm tra thêm (bỏ 5 mục đầu đã có trong thẻ Việc cần đo)
   const pos = run => postsOf(run).join(' · '), yRB = Y_TOP - RB.h, dr = state.site.drain, sp = state.site.supply, R = Q.site ? siteResHTML() : {};
   const strip = h => h.replace(/<[^>]+>/g, '');
-  return [
+  const L = [
     drainOn() ? `<b>Ống thoát sàn (đã đo)</b>: cách tường B ${dr.x}mm, cách tường A ${dr.z}mm, Ø${dr.d}, nhô ${dr.h}mm → ${strip(R.drain)}` : '',
     supplyOn() ? `<b>Nước cấp trên tường ${sp.wall} (đã đo)</b>: cách góc ${sp.s}mm, cao ${sp.y}mm → ${strip(R.supply)}` : '',
     slantMeasured() ? '' : `<b>Độ chéo tường</b> dọc 2 cạnh (đo khe khung – tường ở góc và 2 đầu hồi): khe > ${REINF_MIN}mm phải làm ke đỡ đá.`,
@@ -4109,7 +4159,8 @@ function siteCheckList(){
     `<b>Ổ điện, aptomat, ống gas</b> (bếp từ cần dây riêng + aptomat; máy lọc, máy rửa bát cần ổ cắm): không bị xà, cột che, còn tay với tới.`,
     `<b>Chân tường có gạch len / phào</b> (thường cao 80–120mm) thì khung không áp sát tường được: đo độ dày len, trừ vào chiều sâu hoặc đục bỏ đoạn len sau tủ.`,
     `<b>Sàn phẳng không</b>: đo chênh cao lớn nhất dưới chân tủ – đế tăng chỉnh bù được khoảng ±15mm, chênh hơn phải kê / đổ lại sàn.`,
-  ].filter(Boolean);
+  ];
+  return (extra ? L.slice(5) : L).filter(Boolean);
 }
 function siteNotesHTML(){
   const ol = (t, a) => `<h3>${t}</h3><ol>${a.filter(Boolean).map(s => `<li>${s}</li>`).join('')}</ol>`;
@@ -4225,7 +4276,7 @@ if (innerWidth <= 1100 && innerWidth > 820) { $('right').classList.add('min'); $
 curView = VIEW_KEYS.includes(initView) ? initView : 'iso';
 { const v = viewOf(curView); camera.position.copy(v.p); controls.target.copy(v.t); }
 { const g = groups.find(g => g.code === initSel); if (g) selectGroup(g.key); }
-{ const m = initUI || (location.hash.length > 1 ? 'full' : (localStorage.getItem('kb_ui') || 'full')); if (m === 'simple') setUI('simple'); else document.querySelector('#uiMode [data-ui="full"]').classList.add('on'); }
+{ const m = initUI || (HASH0.length > 1 ? 'full' : 'simple'); if (m === 'simple') setUI('simple'); else document.querySelector('#uiMode [data-ui="full"]').classList.add('on'); }
 if (['cut','cost','left'].includes(initTab)){
   if (isMobile()) document.querySelector(`#mbar button[data-sheet="${initTab}"]`).click();
   else if (initTab !== 'left') setTab(initTab);
