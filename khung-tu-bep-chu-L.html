@@ -358,6 +358,8 @@ setTimeout(() => { const l = document.getElementById('loading');
     <div class="sapp"><b>Bếp</b><select id="sCookRun"><option value="A">Cạnh A</option><option value="B">Cạnh B</option><option value="none">Không có</option></select>
       <span>tâm cách đầu hồi</span><input id="sCookD" type="number" step="10"></div>
     <div id="sRes"></div>
+    <div class="dimg"><span class="dh">📏 Cần đo / kiểm tra tại công trình</span><span></span></div>
+    <div id="sSite" class="desc"></div>
     <div class="dimg"><span class="dh">🚪 Nếu lắp cánh – tải bản lề & lưu ý bắn cánh</span><span></span></div>
     <div id="sDoor"></div>
     <div class="dimg"><span class="dh">📐 Nguyên tắc thiết kế (giống bản Đầy đủ)</span><span></span></div>
@@ -2829,6 +2831,7 @@ function renderSimple(){
     : WMAX > REINF_MIN ? `Khe lớn nhất ${WMAX}mm > ${REINF_MIN}mm → thêm <b>tấm inox 3mm + gân</b> đỡ dải đá sát tường (phần màu vàng trên mô hình, có trong bảng cắt & dự toán).`
     : WMAX > 0 ? `Khe lớn nhất ${WMAX}mm ≤ ${REINF_MIN}mm (đá ${T_ST}mm tự đỡ tối đa ~${REINF_MIN}mm) → đá tự trùm qua, chỉ cần trám keo – không cần gia cố.`
     : `<b style="color:#b3261e">Chưa đo độ chéo tường.</b> Đo khe giữa khung và tường ở 2 đầu hồi: khe ≤ ${REINF_MIN}mm thì đá tự trùm qua (trám keo); lớn hơn thì chọn cạnh bị chéo + nhập khe để thêm ke đỡ. File gửi thợ sẽ có dòng đỏ nhắc đo.`);
+  $('sSite').innerHTML = '<ol class="dlist">' + siteCheckList().map(x => `<li>${x}</li>`).join('') + '</ol><div class="small">Danh sách này in ở đầu file gửi thợ.</div>';
   $('sRules').innerHTML = rulesHTML(rulesData()) + '<div class="small">Cùng danh sách với bản ⚙️ Đầy đủ. Mục ốp tường, cánh, công năng… chỉnh ở bản Đầy đủ; khu sơ chế chỉnh bằng vị trí chậu & bếp ở trên.</div>';
   for (const k of ['sink', 'cook']){ const C = k === 'sink' ? 'Sink' : 'Cook', st = state[k], placed = Q.apps.find(a => a.kind === k);
     $('s' + C + 'Run').value = st.type === 'none' ? 'none' : st.run;
@@ -3878,6 +3881,18 @@ function drawingsHTML(){
     <h3 class="pb">Mặt đứng cạnh A – đứng trước cạnh A nhìn vào tường</h3>${frameSVG('A', 112)}
     <h3>Mặt đứng cạnh B – đứng trước cạnh B nhìn vào tường</h3>${frameSVG('B', 112)}`;
 }
+function siteCheckList(){
+  const pos = run => postsOf(run).join(' · '), yRB = Y_TOP - RB.h;
+  return [
+    WMAX > 0 ? '' : `<b>Độ chéo tường</b> dọc 2 cạnh (đo khe khung – tường ở góc và 2 đầu hồi): khe > ${REINF_MIN}mm phải làm ke đỡ đá.`,
+    `<b>Ống cấp nước, van khoá trên tường</b> (âm tường hay đi nổi): đánh dấu vị trí & cao độ. Không để trùng <b>xà sau</b> (cao ${yRB}→${Y_TOP}, áp tường), <b>cột sau</b> hay chỗ bắt vít nở xà sau vào tường – khoan trúng ống âm tường là thủng ống.`,
+    `<b>Ống thoát nước dưới sàn</b>: đo vị trí (cách 2 tường), đường kính, cao nhô khỏi sàn. Không để <b>chân cột</b> đứng trên miệng ống, không để <b>đố đáy / xà đáy</b> (cao ${Y_LEG}→${Y_BR}) chắn ngang miệng ống; tốt nhất lỗ thoát nằm trong khoang chậu – nếu trùng thì dời vị trí chậu (khung tự chia lại cột).`,
+    `<b>Vị trí cột hiện tại</b> (từ góc tường tới tim cột, mỗi vị trí có 1 cột sau sát tường + 1 cột trước cách tường ${D}mm): cạnh A ${pos('A')}mm · cạnh B ${pos('B')}mm.`,
+    `<b>Ổ điện, aptomat, ống gas</b> (bếp từ cần dây riêng + aptomat; máy lọc, máy rửa bát cần ổ cắm): không bị xà, cột che, còn tay với tới.`,
+    `<b>Chân tường có gạch len / phào</b> (thường cao 80–120mm) thì khung không áp sát tường được: đo độ dày len, trừ vào chiều sâu hoặc đục bỏ đoạn len sau tủ.`,
+    `<b>Sàn phẳng không</b>: đo chênh cao lớn nhất dưới chân tủ – đế tăng chỉnh bù được khoảng ±15mm, chênh hơn phải kê / đổ lại sàn.`,
+  ].filter(Boolean);
+}
 function siteNotesHTML(){
   const ol = (t, a) => `<h3>${t}</h3><ol>${a.filter(Boolean).map(s => `<li>${s}</li>`).join('')}</ol>`;
   const has = re => members.some(m => re.test(m.userData.role));
@@ -3942,6 +3957,7 @@ function reportHTML(autoPrint){
   const body = `<h1>KHUNG TỦ BẾP DƯỚI CHỮ L – INOX 304 · ${profTitle()}</h1>
     <div>${opt.join('<br>')}</div>
     ${warns ? `<div class="warn">${warns}</div>` : ''}
+    <div class="warn" style="background:#fff4e0;color:#5c3300;border:2px solid #f3c27a"><b>📏 CẦN ĐO / KIỂM TRA TẠI CÔNG TRÌNH TRƯỚC KHI CẮT</b> (bản vẽ dựng theo số chủ nhà cung cấp, chưa đo thực tế)<ol style="margin:4px 0 0 18px">${siteCheckList().map(x => `<li>${x}</li>`).join('')}</ol></div>
     ${WMAX > 0 ? '' : `<div class="warn" style="background:#fde7e4;color:#b3261e;font-weight:700;border:2px solid #e57368">⚠ CHƯA ĐO ĐỘ CHÉO TƯỜNG. Kỹ thuật phải tới đo khe giữa mặt sau khung và tường dọc cả 2 cạnh (đo ở góc và ở 2 đầu hồi) trước khi cắt. Khe ≤ ${REINF_MIN}mm: đá ${T_ST}mm tự trùm qua, chỉ trám keo. Khe > ${REINF_MIN}mm: hàn ke tay đỡ inox (cắt từ đầu thanh thừa) vào mặt sau xà sau mỗi ~450mm, hoặc bắn ke inox chữ L vào tường bằng vít nở để đỡ dải đá sát tường.</div>`}
     <h2>Nguyên tắc thiết kế (kiểm tra trước khi làm)</h2>${rulesHTML(UI.simple ? rulesData().filter(r => r.g === 'khung') : rulesData())}
     ${UI.simple ? '' : `<h2>Chuẩn bị điện nước & hoàn thiện</h2>${checksData().map(c => `<div class="rk ${c.done ? 'ok' : 'bad'}"><i>${c.done ? '✓ đã chốt' : '☐ chưa chốt'}</i> <b>${c.title}</b><br>${c.lines.map(l => `<span class="why">${l}</span>`).join('<br>')}</div>`).join('')}`}
