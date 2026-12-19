@@ -1803,18 +1803,24 @@ function buildReinf(lay, warn){
     // Chỉ gia cố đoạn khe > REINF_MIN (đá tự đỡ được dải hẹp hơn). Đã gia cố thì đỡ SÁT tường: thanh nối chạy song song tường,
     // mặt ngoài cách tường CLR (chừa tường gồ ghề + trám silicone) → đá không còn dải chìa, khỏi nứt mép khi đặt đồ nặng sát tường.
     // Tay đỡ tại cột sau B dài = khe − CLR − bề rộng thanh nối; tay > 80 thêm thanh xiên 45° xuống cột → ke tam giác.
-    const CLR = 20, c = REINF_MIN, gapAt = z => -xw(z), zEnd = LB - BW / 2, line = z => xw(z) + CLR + BW;   // line = mặt trong thanh nối (phía xà)
+    const CLR = 20, KE_SP = 400, c = REINF_MIN, gapAt = z => -xw(z), zEnd = LB - BW / 2, line = z => xw(z) + CLR + BW;   // line = mặt trong thanh nối (phía xà)
     const zt0 = ZS + c * ZSPAN() / WMAX;   // từ đây khe > REINF_MIN mới cần đỡ
-    const arms = [], diags = [], arm = (z, role, why) => { const L = Math.max(20, Math.round(-line(z))), z0 = z - BW / 2;
+    const arms = [], diags = [], free = [], arm = (z, role, why, onPost = true) => { const L = Math.max(20, Math.round(-line(z))), z0 = z - BW / 2;
       addBox('YEL', role, `Mặt sau xà sau B, cách góc tường ${Math.round(z)}mm – khe tường ~${Math.round(gapAt(z))}mm`, -L, 0, Y_TOP - BH, Y_TOP, z0, z0 + BW, 'x',
         `Hộp ${state.sec.blue} cắt từ đầu thừa, dài ${L} = khe ${Math.round(gapAt(z))} − ${CLR} (chừa sát tường) − ${BW} (thanh nối). Hàn vào mặt sau xà sau B${why}; mặt trên phẳng ${Y_TOP}.`).userData.stock = state.sec.blue;
       arms.push(L);
-      if (L > 80){ const k1 = V(-L + 12, Y_TOP - BH, z), k2 = V(0, Y_TOP - BH - (L - 12), z);
+      if (L > 80 && onPost){ const k1 = V(-L + 12, Y_TOP - BH, z), k2 = V(0, Y_TOP - BH - (L - 12), z);
         addBeam('YEL', 'Thanh xiên 45° (ke tam giác)', `Dưới tay đỡ ke cách góc ${Math.round(z)}mm`, k1, k2, V(0, 0, 1), BW, BH, Math.round((L - 12) * Math.SQRT2),
           'Cắt vát 45° hai đầu. Đầu trên hàn dưới đầu tay đỡ, đầu dưới hàn vào mặt sau cột → tam giác cứng, không xệ.').userData.stock = state.sec.blue;
-        diags.push(L); } };
+        diags.push(L); } else free.push(L); };   // free: tay đỡ công-xôn không có thanh xiên
     const postsB = [...new Set(lay.B.st.filter(t => t.post).map(t => Math.min(t.s, zEnd)))].filter(z => z > zt0 + 60);
-    if (zt0 < zEnd - 100){ arm(zt0 + BW / 2, 'Tay đỡ ke (đầu thanh nối)', ', chỗ khe bắt đầu > ' + c); postsB.forEach(z => arm(z, 'Tay đỡ ke (tại cột sau B)', ', ngay trên cột')); }
+    if (zt0 < zEnd - 100){
+      // điểm đỡ: đầu thanh nối + các cột sau; chèn thêm tay đỡ để không đoạn nào > KE_SP (tay chèn không có cột bên dưới)
+      const pts = [zt0 + BW / 2, ...postsB], all = [];
+      pts.forEach((z, i) => { all.push({z, post:i > 0}); const nx = pts[i + 1]; if (nx == null) return;
+        const k = Math.ceil((nx - z) / KE_SP); for (let j = 1; j < k; j++) all.push({z:Math.round(z + (nx - z) * j / k), post:false}); });
+      all.forEach((o, i) => arm(o.z, o.post ? 'Tay đỡ ke (tại cột sau B)' : i ? 'Tay đỡ ke chèn giữa (không có cột)' : 'Tay đỡ ke (đầu thanh nối)', o.post ? ', ngay trên cột' : ' (đỡ thanh nối, khoảng cách tay đỡ ≤ ' + KE_SP + ')', o.post));
+      Q.keSpan = all.reduce((m, o, i) => i ? Math.max(m, o.z - all[i - 1].z) : m, 0); }
     else if (WMAX > c) arm(zEnd, 'Tay đỡ ke (tại cột sau B)', ', ngay trên cột đầu hồi');
     // thanh nối đầu ke: song song tường chéo, mặt ngoài cách tường CLR
     const pt = z => V(line(z) - BW / 2, Y_TOP - BH / 2, z);
@@ -1822,7 +1828,10 @@ function buildReinf(lay, warn){
     if (zt0 < zEnd - 100){ tie = Math.round(pt(zt0).distanceTo(pt(zEnd)));
       addBeam('YEL', 'Thanh nối đầu ke (sát tường)', `Dọc tường chéo cạnh B, cách tường ${CLR}mm, từ ${Math.round(zt0)}mm cách góc tới đầu hồi`, pt(zt0), pt(zEnd), V(0, 1, 0), BH, BW, tie,
         `Hộp ${state.sec.blue}, mặt trên phẳng ${Y_TOP}, mặt ngoài cách tường ${CLR}mm (chừa tường gồ ghề, trám silicone). Hàn lên đầu các tay đỡ. Đo lại tường thật trước khi cắt.`).userData.stock = state.sec.blue; }
-    Q.ke = {c, clr:CLR, arms, diags, tie, from:Math.round(zt0)};
+    // võng thanh nối giữa 2 tay đỡ dưới 50kg dồn 1 điểm (dầm 2 gối) – yêu cầu ≤ L/720 và ≤ 1mm
+    const span = Q.keSpan || 0, Iy = secProps(state.sec.blue).I, dTie = span ? 490 * span ** 3 / (48 * E_INOX * Iy) : 0;
+    Q.ke = {c, clr:CLR, arms, diags, free, tie, from:Math.round(zt0), span:Math.round(span), dTie, okTie:!span || (dTie <= Math.min(1, span / 720))};
+    if (Math.max(0, ...free) * 490 / secProps(state.sec.blue).W > FY_INOX / 1.5) warn.push('Tường chéo: tay đỡ chèn giữa (không có cột) quá dài để công-xôn – thêm cột phụ dưới tay đỡ đó hoặc chọn "Ke góc chữ L inox bắn vào tường".');
     if (WMAX > 300) warn.push(`Khe tường lớn nhất ~${Math.round(WMAX)}mm: nên dựng cột sát tường (kiểu khung thang) hoặc xây / ốp bù tường thay vì ke công-xôn.`);
     Q.reinfN = arms.length; return;
   }
@@ -2882,6 +2891,10 @@ function rulesData(){
   if (Q.spans?.length){ const bad = Q.spans.filter(x => !x.ok), w = worstSpan();
     add('khung', !bad.length, 'Xà trên đủ cứng: võng ≤ L/360 (nhịp có lỗ khoét ≤ L/400)', `Đá ${T_ST}mm + ${state.load}kg tì giữa nhịp (+ chậu / bếp ở khoang có lỗ). Chi tiết ở tab Kết cấu.`,
       bad.length ? bad.map(x => `${x.run} ${x.s0}→${x.s1}: ${x.d.toFixed(1)} > ${x.lim.toFixed(1)}mm`).join(', ') : `lớn nhất ${w.d.toFixed(1)} / ${w.lim.toFixed(1)}mm`); }
+  if (Q.ke?.arms.length){ const W = secProps(state.sec.blue).W, Lmax = Math.max(0, ...Q.ke.free), sig = 490 * Lmax / W;   // 50kg dồn ở đầu tay đỡ công-xôn dài nhất (tay có thanh xiên là tam giác, chịu tốt hơn nhiều)
+    add('khung', Q.ke.okTie && Q.ke.span <= 400 && sig <= FY_INOX / 1.5, 'Gia cố tường chéo đủ cứng để đá không nứt',
+      `Đá ${T_ST}mm tự đỡ dải ≤ ${REINF_MIN}mm (NSI: đá 2cm ≤ 150mm và ≤ 1/3 bề sâu). Tay đỡ cách nhau ≤ 400 (NSI, đá 2cm: ≤ 18" ≈ 457mm); thanh nối võng ≤ L/720 và ≤ 1mm; tay đỡ không có thanh xiên không quá ứng suất cho phép (hệ số an toàn 1,5) – tính với 50kg dồn 1 điểm.`,
+      `tay đỡ cách nhau ≤ ${Q.ke.span} · thanh nối võng ${Q.ke.dTie.toFixed(2)}mm · tay không thanh xiên dài nhất ${Lmax}mm: ${Math.round(sig)} / ${Math.round(FY_INOX / 1.5)} MPa`); }
   if (Q.dos?.length){ const w = Q.dos.reduce((m, x) => x.d / x.lim > m.d / m.lim ? x : m, Q.dos[0]);
     add('khung', Q.dos.every(x => x.ok), 'Đố ngang trên đỡ đá đủ cứng (võng ≤ L/360)', `Đố ${state.sec.doT}, đá ${T_ST}mm + ${state.load}kg dồn giữa đố.`, `xấu nhất cạnh ${w.run} ${w.s}: ${w.d.toFixed(1)} / ${w.lim.toFixed(1)}mm`); }
   if (Q.site?.drain) add('khung', !Q.site.drain.bad, 'Ống thoát sàn không vướng chân cột / thanh đáy', 'Chân cột đứng trên miệng ống hoặc thanh đáy chạm ống nhô là phải đổi vị trí.', Q.site.drain.bad ? 'vướng – xem thẻ Việc cần đo' : Q.site.drain.warn ? 'thanh đáy nằm trên miệng ống' : 'không vướng');
