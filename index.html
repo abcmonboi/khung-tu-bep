@@ -1605,7 +1605,7 @@ function doorEvalHTML(forPrint){
       <li>Dùng <b>bản lề giảm chấn</b> inox 304 (khoang chậu ẩm); cánh đóng êm thì mối hàn & tán không bị giật mỗi lần đóng.</li>
       <li>Khe giữa các cánh 2–3mm; lợi đá trước ≥ 25mm trùm kín mép cánh (đang ${OV_F}mm).</li>
       <li>Tay nắm bắt xuyên cánh bằng vít M4 + long đen. Cánh nhựa rỗng phải chèn cốt đặc chỗ tay nắm & bản lề.</li>
-      <li>Đánh dấu vị trí pát theo cánh thật (đo cánh trước), hàn pát trước khi tẩy mối hàn & lắp đá.</li>
+      <li>Pát bắt vào cột bằng 2 tán rút ren inox M5 (lắp sau khi khung & đá xong, không cần hàn) – đánh dấu vị trí theo cánh thật.</li>
     </ol></div>`;
 }
 function renderSecGrid(){
@@ -3474,7 +3474,7 @@ function hingeSVG(L){
     ${T(x0, DOOR_T + 24, '↓ phía người đứng · nhìn từ trên xuống', 'fill="#777" font-size="10"')}
   </svg>`;
   return svg + `<div class="small" style="line-height:1.55"><b>Cánh ${L.id}</b>, bản lề bên ${L.side}: dùng bản lề <b style="color:#b3261e">${L.ht ? L.ht.name : '⚠ không loại nào vừa – dời bản lề sang cột khác'}</b><br>
-    ① Cột 25×25 · ② Pát inox ${PAT.t}mm${L.spacer ? ` + đệm ${L.spacer}mm` : ''} (cao ${PAT.h} × sâu ${PAT.d}) hàn ốp mặt trong cột · ③ Đế bản lề, 2 vít M4 vào tán rút ren trên pát ·
+    ① Cột 25×25 · ② Pát inox ${PAT.t}mm${L.spacer ? ` + đệm ${L.spacer}mm` : ''} (cao ${PAT.h} × sâu ${PAT.d}) ốp mặt trong cột, bắt 2 tán rút ren inox M5 · ③ Đế bản lề, 2 vít M4 vào tán rút ren trên pát ·
     ④ Tay bản lề · ⑤ Cốc Ø${CUP_D} sâu 13 khoét trong cánh, mép cốc cách mép cánh ${CUP_K} · ⑥ Cánh MDF ${DOOR_T}mm${L.isEnd ? '' : ' · ⑦ Cánh bên cạnh, khe 3'} ·
     <b style="color:#b3261e">trùm ${ov}</b> = phần cánh che lên cột, tính từ mặt bắt pát.</div>`;
 }
@@ -3514,8 +3514,8 @@ function doorReportHTML(autoPrint){
     Tay nắm: ${state.doorHandle === 'am' ? `âm – rãnh nhôm dọc cạnh mở, dài ${HANDLE_AM}` : 'thanh ngang nhô ở giữa phía trên'}.</div>
     <div class="imgs"><img src="${imgC}"><img src="${imgO}"></div><img src="${imgT}" style="width:60%">
     <h2>Danh sách cánh</h2><table class="dtab"><thead><tr><th>Cánh</th><th class="n">Rộng × cao × dày</th><th>Bản lề</th><th>Độ trùm · loại bản lề</th><th>Pát trên cột</th></tr></thead><tbody>${plan.map(L => `<tr><td><b>${L.id}</b></td><td class="n">${L.W} × ${L.H} × ${DOOR_T}</td><td>bên ${L.side} · ${L.ys.length} cái</td><td>${L.ov} · ${L.ht ? L.ht.name : 'không loại nào vừa'}</td><td>cột cách góc ${L.postAt}${L.spacer ? `, đệm ${L.spacer}` : ''}</td></tr>`).join('')}</tbody></table>
-    <h2>Pát bắt bản lề hàn trên khung (${nH} pát inox ${PAT.t}mm, cao ${PAT.h} × sâu ${PAT.d})</h2><table class="dtab"><thead><tr><th>Cột</th><th>Pát cho cánh</th><th class="n">Tâm pát cao từ sàn</th></tr></thead><tbody>${patList(plan).map(g => `<tr><td>Cột trước cạnh ${g.run} cách góc ${g.s}</td><td>${g.items.map(L => `${L.id} (mặt phía khoang ${L.id.replace(/[ab]$/, '')})`).join(' · ')}</td><td class="n">${g.items[0].ys.join(' · ')}</td></tr>`).join('')}</tbody></table>
-    <div class="small">Pát hàn ốp mặt trong cột phía khoang, mép trước phẳng mặt trước cột. Đóng 2 tán rút ren M4 theo lỗ đế bản lề. Hàn pát trước khi tẩy mối hàn và trước khi lắp đá.</div>
+    <h2>Pát bắt bản lề trên khung – bắt tán rút ren, không hàn (${nH} pát inox ${PAT.t}mm, cao ${PAT.h} × sâu ${PAT.d})</h2><table class="dtab"><thead><tr><th>Cột</th><th>Pát cho cánh</th><th class="n">Tâm pát cao từ sàn</th></tr></thead><tbody>${patList(plan).map(g => `<tr><td>Cột trước cạnh ${g.run} cách góc ${g.s}</td><td>${g.items.map(L => `${L.id} (mặt phía khoang ${L.id.replace(/[ab]$/, '')})`).join(' · ')}</td><td class="n">${g.items[0].ys.join(' · ')}</td></tr>`).join('')}</tbody></table>
+    <div class="small">Pát ốp mặt trong cột phía khoang, mép trước phẳng mặt trước cột, bắt vào cột bằng 2 tán rút ren inox M5 – lắp sau khi khung & đá xong, không cần hàn. Trên pát đóng 2 tán rút ren M4 theo lỗ đế bản lề.</div>
     <h2 class="pb">Chi tiết bản lề – mặt cắt ngang</h2>${L0 ? hingeSVG(L0) : ''}${LE && LE !== L0 ? hingeSVG(LE) : ''}
     <h2>Vị trí bản lề trên cánh</h2>${L0 ? doorElevSVG(L0) : ''}
     <h2>Lắp đặt</h2><ol>
@@ -3546,7 +3546,7 @@ function renderDoorTab(){
   const L0 = plan.find(L => !L.isEnd && L.ht) || plan[0], LE = plan.find(L => L.isEnd);
   $('dHinge').innerHTML = !L0 ? '' : hingeSVG(L0) + (LE && LE !== L0 ? `<div class="small" style="margin-top:6px"><b>Cánh ở đầu hồi</b> (${LE.id}) trùm hết cột đầu hồi (${LE.ov}mm) → ${LE.ht ? `bản lề ${LE.ht.name}` : 'không loại nào vừa'}${LE.spacer ? `, pát kê thêm đệm ${LE.spacer}mm` : ''}:</div>` + hingeSVG(LE) : '')
     + `<ol class="dlist">
-      <li><b>Hàn pát</b> inox ${PAT.t}mm (${PAT.h} cao × ${PAT.d} sâu) ốp mặt trong cột phía khoang, mép trước phẳng mặt trước cột, tâm pát ngang tâm bản lề. Hàn trước khi tẩy mối hàn & lắp đá.</li>
+      <li><b>Bắt pát</b> inox ${PAT.t}mm (${PAT.h} cao × ${PAT.d} sâu) ốp mặt trong cột phía khoang bằng <b>2 tán rút ren inox M5</b>, mép trước phẳng mặt trước cột, tâm pát ngang tâm bản lề. Lắp sau khi khung & đá xong – không cần hàn, không phải quyết định cánh ngay.</li>
       <li>Khoan + đóng <b>2 tán rút ren M4</b> trên pát theo lỗ đế bản lề (đế thẳng 0mm), bắt đế bằng vít máy inox M4.</li>
       <li>Trên cánh: khoét <b>cốc Ø${CUP_D} sâu 13</b>, mép cốc cách mép cánh ${CUP_K}mm, tâm cốc cách đầu & chân cánh ${HINGE_END}mm; bắt 2 vít gỗ.</li>
       <li>Gài cánh vào đế (bản lề gài nhanh), chỉnh 3 vít: <b>trái–phải</b> (khe 3 đều), <b>trước–sau</b> (cánh áp sát khung), <b>lên–xuống</b> (mép trên thẳng hàng).</li>
