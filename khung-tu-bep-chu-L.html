@@ -76,11 +76,63 @@
   #ovSvg{background:#f7f9fc;border-radius:10px;padding:2px 8px}
   .roBad{background:#fde7e4 !important;color:#8c1d18 !important}
   .steps{margin:4px 0 2px 16px;padding:0}.steps li{margin:3px 0}
+  /* ===== Chế độ Đơn giản: giao diện tối xanh (theo bapcongnghe.com: nền #050a14 / #0b1526, nhấn #38bdf8) ===== */
+  body.ui-simple{background:#050a14;color:#e2e8f0}
+  body.ui-simple .panel{background:rgba(11,21,38,.9);color:#e2e8f0;border:1px solid rgba(56,189,248,.22);box-shadow:0 12px 30px -6px rgba(56,189,248,.18), inset 0 1px 0 rgba(255,255,255,.06)}
+  body.ui-simple h1{background:linear-gradient(110deg,#fff,#e0f2fe 45%,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+  body.ui-simple .sub, body.ui-simple .small, body.ui-simple .dimg .dh, body.ui-simple .lbl, body.ui-simple .sapp span, body.ui-simple .rk .why, body.ui-simple .rk .v{color:#94a3b8}
+  body.ui-simple .dimg .dh, body.ui-simple .dh2{color:#7dd3fc}
+  body.ui-simple .desc{background:rgba(56,189,248,.07);color:#cbd5e1;border:1px solid rgba(56,189,248,.16)}
+  body.ui-simple button{background:rgba(56,189,248,.1);color:#e0f2fe;border:1px solid rgba(56,189,248,.28)}
+  body.ui-simple button:hover{background:rgba(56,189,248,.22)}
+  body.ui-simple button.on{background:linear-gradient(135deg,#38bdf8,#0284c7);color:#04101f;border-color:transparent;box-shadow:0 6px 18px rgba(56,189,248,.35)}
+  body.ui-simple #sRes .row button{background:linear-gradient(135deg,rgba(56,189,248,.25),rgba(2,132,199,.25))}
+  body.ui-simple select, body.ui-simple input[type=number], body.ui-simple input[type=search], body.ui-simple input[type=text]{background:#0b1526;color:#f8fafc;border:1px solid rgba(125,211,252,.3)}
+  body.ui-simple select:focus, body.ui-simple input:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.25)}
+  body.ui-simple option{background:#0b1526;color:#f8fafc}
+  body.ui-simple th{background:#0b1526;color:#94a3b8}
+  body.ui-simple th, body.ui-simple td{border-bottom-color:rgba(148,163,184,.15)}
+  body.ui-simple tr.grp td{background:rgba(56,189,248,.1);color:#e0f2fe}
+  body.ui-simple tr.it:hover td{background:rgba(56,189,248,.08)}
+  body.ui-simple tr.it.sel td{background:rgba(56,189,248,.25)}
+  body.ui-simple tr.sum td{color:#94a3b8}
+  body.ui-simple .sres{background:rgba(34,197,94,.1);border-color:rgba(74,222,128,.35);color:#e2e8f0}
+  body.ui-simple .sres.bad{background:rgba(239,68,68,.1);border-color:rgba(248,113,113,.4)}
+  body.ui-simple .sres .big{color:#f8fafc}
+  body.ui-simple .warn{background:rgba(251,191,36,.12);color:#fde68a}
+  body.ui-simple a{color:#7dd3fc}
+  body.ui-simple .gl{text-decoration-color:#38bdf8}
+  body.ui-simple .gl:hover{color:#7dd3fc}
+  body.ui-simple .rules, body.ui-simple .rg{background:rgba(11,21,38,.6);border-color:rgba(56,189,248,.2)}
+  body.ui-simple .rg.bad, body.ui-simple .rules.bad{background:rgba(239,68,68,.06);border-color:rgba(248,113,113,.4)}
+  body.ui-simple .rgh, body.ui-simple .rules>summary{color:#e0f2fe}
+  body.ui-simple .rk{border-top-color:rgba(56,189,248,.15)}
+  body.ui-simple .rk.ok>i{color:#4ade80}
+  body.ui-simple .rk.bad>i, body.ui-simple .rk.bad b{color:#f87171}
+  body.ui-simple #sum{background:rgba(56,189,248,.08);border-bottom-color:rgba(56,189,248,.18);color:#cbd5e1}
+  body.ui-simple #rHead{border-bottom-color:rgba(56,189,248,.18)}
+  body.ui-simple #rHead .tab{background:transparent;border:none;border-bottom:3px solid transparent;color:#94a3b8}
+  body.ui-simple #rHead .tab.on{color:#38bdf8;border-bottom-color:#38bdf8;box-shadow:none}
+  body.ui-simple .seg{border-color:rgba(56,189,248,.3)}
+  body.ui-simple .gi{background:rgba(56,189,248,.06)}
+  body.ui-simple .gi.flash{background:rgba(56,189,248,.25);box-shadow:0 0 0 2px #38bdf8}
+  body.ui-simple .lc{background:#0b1526;border-color:rgba(56,189,248,.3);color:#e2e8f0}
+  body.ui-simple #mbar{background:#0b1526}
+  body.ui-simple #mbar button.on{background:rgba(56,189,248,.25);color:#e0f2fe}
+  body.ui-simple #left::-webkit-scrollbar-thumb, body.ui-simple #rBody::-webkit-scrollbar-thumb{background:#1e3a5f}
+  body.ui-simple #left, body.ui-simple #rBody{scrollbar-color:#1e3a5f transparent}
+  /* màu chữ trạng thái viết sẵn trong HTML (xanh / đỏ / cam đậm) → sáng lên cho đọc được trên nền tối */
+  body.ui-simple [style*="color:#1d6b35"]{color:#4ade80 !important}
+  body.ui-simple [style*="color:#b3261e"]{color:#f87171 !important}
+  body.ui-simple [style*="color:#8a4500"]{color:#fbbf24 !important}
+  body.ui-simple [style*="background:#eef3fb"]{background:rgba(56,189,248,.15) !important}
   /* chế độ Đơn giản: chỉ khung, phương án Tối ưu */
   #uiMode{display:flex;margin:0 0 8px}#uiMode button{flex:1;font-size:12.5px}
   #simple{display:none}
   body.ui-simple #simple{display:block}
   body.ui-simple .strow{display:none}
+  body.ui-simple #rHead .tab[data-tab="cost"], body.ui-simple #mbar button[data-sheet="cost"]{display:none}
+  body.ui-simple #sum{cursor:default}
   body.ui-simple #left details.sec.glshow{display:block !important}
   .dtab td,.dtab th{font-size:11.5px}.dlist{margin:4px 0 0 16px;padding:0;font-size:11.5px;line-height:1.5}.dlist li{margin:3px 0}
   #sRules .rules,#sRules .rg{margin-top:6px}
@@ -678,7 +730,7 @@ const TYPE_TAG = {RED:'xà trên đỡ đá, đặt đứng', POST:'cột đứn
 const stockOf = m => m.userData.stock ?? TYPES[m.userData.type].stock;
 // Tô màu theo LOẠI HỘP (cùng hộp = cùng màu, thợ nhìn là biết lấy cây nào). Gia cố tường (vàng) & đỡ chậu (xanh lá) giữ màu vai trò.
 const ROLE_COLOR = new Set(['YEL', 'GREEN']);
-const SIZE_COL = {'30×60':[0xd7262e, 'Đỏ'], '25×25':[0x0b3d91, 'Xanh đậm'], '20×40':[0x1f8fd6, 'Xanh dương'], '20×20':[0x6b7785, 'Xám']};
+const SIZE_COL = {'30×60':[0xd7262e, 'Đỏ'], '25×25':[0x2f6fe0, 'Xanh dương'], '20×40':[0x14a6d6, 'Xanh da trời'], '20×20':[0x8a96a3, 'Xám']};   // đủ sáng để thấy trên cả nền sáng lẫn nền tối
 function stockColor(st){
   const [a, b, t] = st.split('×'), base = SIZE_COL[a + '×' + b] ?? [0x888888, 'Xám'];
   const c = new THREE.Color(base[0]);
@@ -975,6 +1027,21 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0x8a96a3, 1.1));
 const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(3000, 5000, 4000); scene.add(sun);
 const fill = new THREE.DirectionalLight(0xffffff, 0.6); fill.position.set(-3000, 2000, -2500); scene.add(fill);
 const grid = new THREE.GridHelper(9000, 90, 0x9aa4ae, 0xd3d9df); grid.position.set(0, 0, 1000); scene.add(grid);
+const GRID_COL0 = grid.geometry.attributes.color.array.slice();
+// Giao diện tối (chế độ Đơn giản): nền xanh đen, lưới xanh mờ, nét kích thước / mũi tên tối đổi sang xanh nhạt
+function themeScene(){
+  const dark = UI.simple;
+  scene.background.setHex(dark ? 0x0b1526 : 0xeef1f5);
+  const ca = grid.geometry.attributes.color;
+  if (dark){ for (let i = 0; i < ca.array.length; i += 3){ ca.array[i] = 0.11; ca.array[i+1] = 0.22; ca.array[i+2] = 0.36; } } else ca.array.set(GRID_COL0);
+  ca.needsUpdate = true;
+  if (!dark) return;
+  const hsl = {};
+  world.traverse(o => {
+    const m = o.material; if (!m || Array.isArray(m) || m === edgeMat || m === edgeMatHi || m === edgeMatFade) return;
+    if ((o.isLine || (o.isMesh && m.isMeshBasicMaterial)) && m.color && m.color.getHSL(hsl).l < 0.3) m.color.setHex(0xbae6fd);
+  });
+}
 
 const world = new THREE.Group(); scene.add(world);
 const edgeMat   = new THREE.LineBasicMaterial({color:0x1a1a1a, transparent:true, opacity:0.55});
@@ -2662,7 +2729,7 @@ function build(){
       ? `<b>Giằng xám hạ ${BM.t + 1}mm</b> so với mặt xà đáy xanh (= tấm ${BM.t}mm + 1mm keo/đệm), thêm 2 giằng sát xà trước/sau đỡ mép tấm → mặt tấm phẳng mặt xà, mép không lộ, kéo đồ không vướng. ${BM.note}`
       : `Giằng xám phẳng mặt xà đáy; tấm trùm lên trên tới tim đố, bắt rive / keo. Dễ làm nhưng lộ mép tấm. ${BM.note}`; }
   renderFnPanel(Q.bays);
-  applyVis(); buildCutList(); buildCost(); renderDoors(); renderSimple(); writeHash();
+  applyVis(); buildCutList(); buildCost(); renderDoors(); renderSimple(); themeScene(); writeHash();
 }
 // đồng bộ ô số + thanh trượt (vị trí theo chiều dài & theo chiều sâu)
 const ITEM_KEYS = ['cook','sink','dw','oven'];
@@ -2775,6 +2842,7 @@ function setUI(mode){
     if (state.prof !== 'toiuu'){ $('oProf').value = 'toiuu'; $('oProf').onchange({target:$('oProf')}); }
     if (state.mode !== 1) setMode(1);
     state.load = 100;
+    if (tab === 'cost') setTab('cut');
     if (state.dim.t !== 20){ state.dim.t = 20; bindDims(); }
     $('sCheck').appendChild($('spanBox'));
     // chỉ khung, không phụ kiện: chậu bán âm (vành tì lên đá, không cần khung đỡ chậu), không kệ góc liên hoàn
@@ -2842,17 +2910,19 @@ function renderSimple(){
   const ok = !bad.length && (!pw || pw.kg >= pw.load) && (!dw || dw.ok);
   const wH = (Q.spans || []).filter(x => x.hole).sort((a, b) => b.d / b.lim - a.d / a.lim)[0];
   $('sRes').innerHTML = `<div class="sres${ok ? '' : ' bad'}">
-    <div class="big">${ok ? '✓ Khung đạt' : '✗ Khung chưa đạt'} · ≈ ${short(C.grand)}</div>
+    <div class="big">${ok ? '✓ Khung đạt' : '✗ Khung chưa đạt'} · ≈ <span id="sBigAmt">${short(kgQuote().amount)}</span></div>
     ${wH ? `Khoang chậu/bếp: xà ${wH.st} nhịp ${wH.L}mm võng ${wH.d.toFixed(1)} / cho phép ${wH.lim.toFixed(1)}mm (đá + chậu + 100kg tì).<br>` : ''}
     ${bad.length ? `Nhịp không đạt: ${bad.map(x => `${x.run} ${x.s0}→${x.s1}`).join(', ')} – tô đỏ trên mô hình.<br>` : ''}
     ${dw ? `Đố đỡ đá ${dw.st} dài ${Math.round(dw.L)}: võng ${dw.d.toFixed(1)} / cho phép ${dw.lim.toFixed(1)}mm (ứng suất ${Math.round(dw.sig / FY_INOX * 100)}%).<br>` : ''}
     ${pw ? `Cột: tải nặng nhất ~${Math.round(pw.load)}kg, chịu ~${Math.round(pw.kg)}kg (dư ${(pw.kg / pw.load).toFixed(1)} lần).<br>` : ''}
-    ${(() => { const K = kgQuote(); return `<b>Vật liệu:</b> ${K.kgBuy.toFixed(1)} kg × ${vnd(K.pMat)}/kg ≈ ${short(K.mat)}<br><b>Thành phẩm:</b> ${K.kg.toFixed(1)} kg × ${vnd(K.price)}/kg ≈ <b>${short(K.amount)}</b><br>`; })()}
-    <b>Mua:</b> ${Object.entries(plans).map(([st, p]) => `hộp ${st} × ${p.bins.length} cây`).join(' · ')} + ${Q.legs} đế tăng chỉnh${Q.plate ? ' + tấm 3mm gia cố tường chéo' : ''}.
-    <div class="small">Tiền khung gồm vật tư, công hàn, vận chuyển + lắp và 5% dự phòng; chưa gồm đá, cánh, phụ kiện. Bảng cắt & đơn giá ở panel bên phải.</div>
+    ${(() => { const K = kgQuote(); return `<div class="row" style="margin:6px 0 2px"><b>Giá khung:</b> ${K.kg.toFixed(1)} kg × <input id="sKgPrice" type="number" step="5000" min="0" value="${K.price}" style="width:96px;text-align:right"> đ/kg = <b id="sKgAmt">${vnd(K.amount)}</b></div>`; })()}
+    <div class="small">Đơn giá gia công khung inox thành phẩm theo kg (gồm inox + công cắt, hàn, mài), mặc định 150.000 đ/kg – chưa gồm đá, cánh, phụ kiện.</div>
+    <b>Mua:</b> ${Object.entries(plans).map(([st, p]) => `hộp ${st} × ${p.bins.length} cây`).join(' · ')}${Q.plate ? ' + tấm 3mm gia cố tường chéo' : ''}.
     <div class="dh2" style="margin-top:8px">📤 Gửi cho thợ</div>
     <div class="row">${canShareFile() ? '<button id="sShare">📤 Gửi file (Zalo, Messenger…)</button>' : ''}<button id="sFile">⬇ Tải file bản vẽ (.html)</button><button id="sCsv">📊 Bảng cắt Excel (.csv)</button><button id="sPrint">🖨 In / Lưu PDF</button></div>
     <div class="small">File .html gồm đủ ảnh 3D, 3 – 4 bản vẽ 2D có kích thước, bảng cắt, vật tư, lưu ý thi công – thợ mở được trên điện thoại hoặc máy tính, không cần mạng. Muốn PDF: bấm In rồi chọn "Lưu dưới dạng PDF".</div></div>`;
+  $('sKgPrice').onchange = e => { PRICE.kg_tron = Math.max(0, +e.target.value || PRICE_DEF.kg_tron); priceFromLink = 0; localStorage.setItem(PRICE_KEY, JSON.stringify(PRICE));
+    const K = kgQuote(); $('sKgAmt').textContent = vnd(K.amount); $('sBigAmt').textContent = short(K.amount); buildCost(); writeHash(); };
   $('sPrint').onclick = printReport; $('sFile').onclick = exportReport; $('sCsv').onclick = exportCSV; if ($('sShare')) $('sShare').onclick = shareReport;
 }
 
@@ -3234,7 +3304,7 @@ function setTab(t){
 }
 document.querySelectorAll('#rHead .tab').forEach(b => b.onclick = () => { setTab(b.dataset.tab); $('right').classList.remove('min'); $('cutMin').textContent = 'Thu gọn'; });
 $('cutMin').onclick = () => { const c = $('right'); c.classList.toggle('min'); $('cutMin').textContent = c.classList.contains('min') ? 'Mở rộng' : 'Thu gọn'; };
-$('sum').onclick = () => { setTab('cost'); $('right').classList.remove('min'); $('cutMin').textContent = 'Thu gọn'; };
+$('sum').onclick = () => { if (UI.simple) return; setTab('cost'); $('right').classList.remove('min'); $('cutMin').textContent = 'Thu gọn'; };
 // điện thoại: bottom sheet (2 mức: nửa màn hình / gần full), mô hình đẩy lên phần còn trống
 function closeSheets(){ document.body.classList.remove('sheet-left','sheet-right','sheet-full'); document.querySelectorAll('#mbar button[data-sheet]').forEach(b => b.classList.remove('on')); updateViewOffset(); }
 function openSheet(k){
@@ -3509,8 +3579,8 @@ function exportCSV(){
   rows.push([]); rows.push(['Lỗ khoét đá','','','','Rộng','Sâu','Tâm cách đầu hồi','Mép lỗ cách mép trước']);
   Q.apps.forEach(a => rows.push(['', '', 'Cạnh ' + a.run, a.name, a.W, a.D, a.dEff, a.f]));
   { const K = kgQuote(); rows.push([]);
-    rows.push(['Vật liệu', '', 'Inox mua cả cây', '', K.kgBuy.toFixed(1) + ' kg', K.pMat + ' đ/kg', Math.round(K.mat) + ' đ']);
-    rows.push(['Thành phẩm', '', 'Khung làm xong', '', K.kg.toFixed(1) + ' kg', K.price + ' đ/kg', Math.round(K.amount) + ' đ']); }
+    if (!UI.simple) rows.push(['Vật liệu', '', 'Inox mua cả cây', '', K.kgBuy.toFixed(1) + ' kg', K.pMat + ' đ/kg', Math.round(K.mat) + ' đ']);
+    rows.push([UI.simple ? 'Giá khung' : 'Thành phẩm', '', 'Khung inox thành phẩm (gia công)', '', K.kg.toFixed(1) + ' kg', K.price + ' đ/kg', Math.round(K.amount) + ' đ']); }
   if (!UI.simple){ rows.push([]); rows.push(['Tấm đá','','','','Dài','Rộng']);
     Q.stone.pieces.forEach(p => rows.push(['', '', 'Cạnh ' + p.run, p.name, p.len, p.w])); }
   const csv = '﻿' + rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
@@ -3633,7 +3703,7 @@ function updateSummary(total, bars, md){
   }
   lastTotal = total;
   const bl = state.bar.L / 1000;
-  $('sum').innerHTML = UI.simple ? `Khung ≈ <b>${short(total)}</b> · ${bars} cây inox ${bl}m ${delta}` : `Dự toán ≈ <b>${short(total)}</b> · ${bars} cây inox ${bl}m · đá ${md.toFixed(2)} md ${delta}`;
+  $('sum').innerHTML = UI.simple ? `Khung ≈ <b>${short(kgQuote().amount)}</b> · ${bars} cây inox ${bl}m` : `Dự toán ≈ <b>${short(total)}</b> · ${bars} cây inox ${bl}m · đá ${md.toFixed(2)} md ${delta}`;
   $('mtitle').innerHTML = `<b>Chữ L ${LA}×${LB}</b> · ≈ <b>${short(total)}</b> · ${bars} cây inox${delta}`;
 }
 
@@ -3973,8 +4043,8 @@ function reportHTML(autoPrint){
     ${UI.simple ? '' : `<h2>Mặt đá dày ${T_ST}</h2>${stoneHTML()}${extrasHTML()}`}
     <h2 class="pb">Lưu ý thi công & nghiệm thu</h2>${siteNotesHTML()}
     <h2>Nếu lắp cánh – tải bản lề & lưu ý bắn cánh</h2>${doorEvalHTML(true)}
-    <h2>${UI.simple ? 'Dự toán khung' : 'Dự toán (tóm tắt)'}</h2><table><tbody>${costRows}</tbody></table>
-    <h3>Theo cân</h3>${kgQuoteHTML(true)}`, gl = glossPrintHTML(body);
+    ${UI.simple ? (() => { const K = kgQuote(); return `<h2>Giá khung</h2><table><tbody><tr><td>Khung inox thành phẩm ${K.kg.toFixed(1)} kg × ${vnd(K.price)}/kg (đơn giá gia công: inox + công cắt, hàn, mài)</td><td class="n"><b>${vnd(K.amount)}</b></td></tr></tbody></table>`; })()
+      : `<h2>Dự toán (tóm tắt)</h2><table><tbody>${costRows}</tbody></table><h3>Theo cân</h3>${kgQuoteHTML(true)}`}`, gl = glossPrintHTML(body);
   return `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Khung tủ bếp chữ L ${LA}×${LB} – bản vẽ cho thợ</title><style>${css}</style></head><body>
     ${body}
     ${gl ? `<h2 class="pb">Giải thích thuật ngữ</h2>${gl}` : ''}
