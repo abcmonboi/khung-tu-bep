@@ -1928,7 +1928,20 @@ function stoneLayout(apps, warn){
 }
 
 /* ======================= MẶT ĐÁ + LỖ KHOÉT ======================= */
+// tab Mặt đá: gạch đỏ từ mép đá tới lỗ (trước, sau, đầu đá, góc trong) thay cho khe khung → lỗ
+function buildStoneHoleDims(c){
+  const {a, r} = c, R0 = RUN[a.run], y = Y_TOP + T_ST + 3, sm = r.s0 + (r.s1 - r.s0) * 0.82,   // lệch khỏi tâm lỗ để không đè nhãn lợi đá / chậu
+    dm = (r.dB + r.dF) / 2, RED = 0xd93025;
+  const seg = (s0, d0, s1, d1) => { const A = P(a.run, s0, y, d0), B = P(a.run, s1, y, d1); addLine(gCutBox, [A, B], RED);
+    const t = (s1 - s0) ? [0, 14] : [14, 0]; [[s0, d0], [s1, d1]].forEach(([ss, dd]) => addLine(gCutBox, [P(a.run, ss - t[1], y, dd - t[0]), P(a.run, ss + t[1], y, dd + t[0])], RED)); };
+  const lab = (s, d, text) => { const l = makeLabel(text, {h:24, color:'#c62828', border:'#c62828', pri:3.6}); l.position.copy(P(a.run, s, y + 40, d)); gCutBox.add(l); };
+  seg(sm, r.dF, sm, SD); lab(sm, (r.dF + SD) / 2, `mép trước ${Math.round(SD - r.dF)}`);
+  seg(sm, 0, sm, r.dB); lab(sm, r.dB / 2, `tường ${Math.round(r.dB)}`);
+  seg(SD, dm, r.s0, dm); lab((SD + r.s0) / 2, dm, `góc trong ${Math.round(r.s0 - SD)}`);
+  seg(r.s1, dm, R0.end, dm); lab((r.s1 + R0.end) / 2, dm, `đầu đá ${Math.round(R0.end - r.s1)}`);
+}
 function buildClearDims(c){
+  if (UI.stone) return buildStoneHoleDims(c);
   const K = c.clear; if (!K) return;
   const {a, r} = c, y = Y_TOP + 4, sm = (r.s0 + r.s1) / 2, dm = (r.dB + r.dF) / 2, BLK = 0x111111, RED = 0xd93025;
   const seg = (s0, d0, s1, d1, col) => { const A = P(a.run, s0, y, d0), B = P(a.run, s1, y, d1); addLine(gCutBox, [A, B], col);
@@ -1954,7 +1967,7 @@ function buildCutBox(){
     const lb = makeLabel(`${a.kind === 'sink' ? 'Chậu' : 'Bếp'} chiếm ${a.W}×${a.D}, sâu ~${H0 - y0}
 ${c.bad ? '✗ VƯỚNG ' + [...new Set(c.hits.map(m => m.userData.code))].join(', ') : '✓ không chạm khung'}`,
       {h:30, color:c.bad ? '#b3261e' : '#c62828', border:'#d93025', pri:2.6});
-    lb.position.copy(P(a.run, a.c, H0 + 210, (r.dB + r.dF) / 2)); gCutBox.add(lb); });
+    lb.position.copy(P(a.run, a.c, H0 + 210, (r.dB + r.dF) / 2)); if (!UI.stone) gCutBox.add(lb); });   // tab Mặt đá: bỏ nhãn chạm khung cho đỡ rối
 }
 function buildStone(lay, apps){
   const H0 = Y_TOP + T_ST;
@@ -4686,7 +4699,7 @@ function frameSVG(kind, maxH){
     S.text(u + sx*S.fs*0.3, v, `Tấm 3mm ${Q.plate.L}×${Q.plate.W}`, {size:0.85, rot:true, keep:true, st:'font-weight="700"'});
   }
   // khe thanh khung → mép lỗ (đỏ) ở 4 phía
-  if (kind === 'top') (Q.cut || []).filter(c => c.clear).forEach(c => { const {a, r} = c, K = c.clear, g = K.gap, sm = (r.s0 + r.s1) / 2, dm = (r.dB + r.dF) / 2, RD = 'stroke="#d93025"';
+  if (kind === 'top' && !UI.stone) (Q.cut || []).filter(c => c.clear).forEach(c => { const {a, r} = c, K = c.clear, g = K.gap, sm = (r.s0 + r.s1) / 2, dm = (r.dB + r.dF) / 2, RD = 'stroke="#d93025"';
     [[K.s0, dm, r.s0, dm, g.l], [r.s1, dm, K.s1, dm, g.r], [sm, K.d0, sm, r.dB, g.b], [sm, r.dF, sm, K.d1, g.f]].forEach(([s0, d0, s1, d1, v]) => {
       const A = P2(a.run, s0, 0, d0), B = P2(a.run, s1, 0, d1); S.line(...A, ...B, RD, 0.3);
       S.text((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, String(v), {size:0.75, keep:true, st:'fill="#d93025" font-weight="700"'}); }); });
