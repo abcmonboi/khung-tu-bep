@@ -465,7 +465,7 @@ setTimeout(() => { const l = document.getElementById('loading');
   <div id="doorL">
     <details class="scard" open><summary>🚪 Cánh MDF 18mm – bấm cánh để mở / đóng</summary><div>
       <div id="dInfo"></div>
-      <div class="opt2"><span>Tay nắm</span><select id="dHandle"><option value="am">Âm – rãnh nhôm trên mép trên cánh (không vướng)</option><option value="giua">Nhô ra – thanh ngang giữa phía trên cánh</option></select></div>
+      <div class="opt2"><span>Tay nắm</span><select id="dHandle"><option value="am">Âm – rãnh dọc ở cạnh mở của cánh (không vướng)</option><option value="giua">Nhô ra – thanh ngang giữa phía trên cánh</option></select></div>
       <div class="row"><button id="dOpenAll">▶ Mở hết</button><button id="dCloseAll">◀ Đóng hết</button><button id="dDemo">🎬 Mở lần lượt</button></div>
     </div></details>
     <details class="scard" open><summary>🔩 Bản lề bắt lên khung thế nào</summary><div id="dHinge"></div></details>
@@ -3301,6 +3301,7 @@ function renderStone(){
 const DOOR_T = 18, CUP_D = 35, CUP_K = 4, HINGE_END = 100, OPEN_DEG = 105;
 const PAT = {t:2, h:50, d:60}, PLATE = {t:12, h:40, d0:8, d1:52};   // pát inox 2mm 50×60; đế bản lề (đế thẳng) cách mặt trước khung 8–52
 const HINGE_TYPES = [{ov:16, name:'trùm ngoài (thẳng)', short:'thẳng'}, {ov:9, name:'trùm nửa (cong vừa)', short:'cong vừa'}, {ov:0, name:'lọt lòng (cong nhiều)', short:'cong nhiều'}];
+const HANDLE_AM = 300;   // tay nắm âm: rãnh nhôm dọc cạnh mở, dài 300 tính từ gần mép trên
 const DOOR_OPEN = {};   // id cánh → đang mở (giữ qua các lần vẽ lại)
 let gDoor = null, DOORS3D = [];
 function doorPlan(){
@@ -3344,7 +3345,7 @@ function buildDoors(){
     door.add(Object.assign(new THREE.LineSegments(new THREE.EdgesGeometry(door.geometry), edge), {raycast(){}}));
     door.userData = {kind:'door', idx}; pivot.add(door); pickables.push(door);
     const hl = state.doorHandle === 'am'
-      ? [boxL(L.W - 30, 26, 6.4, loc(L.sgn * L.W / 2, L.y1 - 16, -3), handleM), boxL(L.W - 30, 4, 9, loc(L.sgn * L.W / 2, L.y1 - 2, 0.5), handleM)]   // rãnh âm + gờ nhôm mép trên
+      ? [boxL(26, HANDLE_AM, 6.4, loc(L.sgn * (L.W - 15), L.y1 - 30 - HANDLE_AM / 2, -3), handleM), boxL(4, HANDLE_AM, 9, loc(L.sgn * (L.W - 2), L.y1 - 30 - HANDLE_AM / 2, 0.5), handleM)]   // rãnh âm dọc cạnh mở (đối diện bản lề), phía trên
       : [boxL(Math.min(160, L.W - 80), 12, 10, loc(L.sgn * L.W / 2, L.y1 - 60, 27), handleM),   // thanh ngang giữa phía trên, nhô 32
          ...[-1, 1].map(e => boxL(8, 8, 24, loc(L.sgn * L.W / 2 + e * (Math.min(160, L.W - 80) / 2 - 8), L.y1 - 60, 12), handleM))];
     hl.forEach(h => { h.raycast = () => {}; pivot.add(h); });
@@ -3419,7 +3420,7 @@ function doorElevSVG(L){
   return `<svg viewBox="0 0 ${W + 215} ${H + 60}" width="100%" style="max-width:380px;display:block;background:#fff;border:1px solid #e1e4ea;border-radius:8px;margin:6px 0" font-family="Segoe UI,Roboto,Arial" font-size="10.5">
     <rect x="${ox}" y="${oy}" width="${W}" height="${H}" fill="#efe9dd" stroke="#1a1a1a"/>
     ${L.ys.map(y => { const cy = oy + (L.y1 - y) * k; return `<circle cx="${ox + cxs}" cy="${cy}" r="${CUP_D / 2 * k}" fill="#c3c9cf" stroke="#1a1a1a"/><line x1="${ox - 8}" y1="${cy}" x2="${ox + cxs}" y2="${cy}" stroke="#b3261e" stroke-dasharray="3 2"/><text x="${ox - 10}" y="${cy + 3.5}" text-anchor="end" fill="#b3261e" font-weight="700">${y} từ sàn</text>`; }).join('')}
-    ${state.doorHandle === 'am' ? `<rect x="${ox + 15 * k}" y="${oy}" width="${W - 30 * k}" height="${26 * k}" fill="#3a3f45"/>` : `<rect x="${ox + W / 2 - Math.min(160, L.W - 80) * k / 2}" y="${oy + 54 * k}" width="${Math.min(160, L.W - 80) * k}" height="${12 * k}" fill="#3a3f45"/>`}
+    ${state.doorHandle === 'am' ? `<rect x="${ox + (left ? W - 28 * k : 2 * k)}" y="${oy + 30 * k}" width="${26 * k}" height="${HANDLE_AM * k}" fill="#3a3f45"/>` : `<rect x="${ox + W / 2 - Math.min(160, L.W - 80) * k / 2}" y="${oy + 54 * k}" width="${Math.min(160, L.W - 80) * k}" height="${12 * k}" fill="#3a3f45"/>`}
     <text x="${ox + W / 2}" y="${oy + H / 2}" text-anchor="middle" font-weight="700" fill="#5a4a30">${L.id}</text><text x="${ox + W / 2}" y="${oy + H / 2 + 14}" text-anchor="middle" fill="#5a4a30">${L.W} × ${L.H}</text>
     <text x="${ox + W + 8}" y="${oy + 10}" fill="#333">đầu cánh</text><text x="${ox + W + 8}" y="${oy + 24}" fill="#555">cốc cách đầu/chân ${HINGE_END}</text>
     <text x="${ox + W + 8}" y="${oy + H}" fill="#333">chân cánh ${L.y0} từ sàn</text>
@@ -3451,7 +3452,7 @@ function renderDoorTab(){
       <tr><td>MDF chống ẩm ${DOOR_T}mm phủ melamine / laminate</td><td class="n">${area.toFixed(2)} m²</td><td class="n">${vnd(area * PRICE.door_laminate)}</td></tr>
       <tr><td>Bản lề bật giảm chấn inox 304</td><td class="n">${nH} cái</td><td class="n">${vnd(nH * PRICE.hinge)}</td></tr>
       <tr><td>Pát inox 2mm + tán rút ren M4</td><td class="n">${nH} bộ</td><td class="n">–</td></tr>
-      <tr><td>${state.doorHandle === 'am' ? 'Tay nắm âm (rãnh nhôm mép trên)' : 'Tay nắm thanh ngang (lỗ 128mm)'}</td><td class="n">${plan.length} cái</td><td class="n">${vnd(plan.length * PRICE.handle)}</td></tr>
+      <tr><td>${state.doorHandle === 'am' ? `Tay nắm âm (rãnh nhôm dọc cạnh mở, dài ${HANDLE_AM})` : 'Tay nắm thanh ngang (lỗ 128mm)'}</td><td class="n">${plan.length} cái</td><td class="n">${vnd(plan.length * PRICE.handle)}</td></tr>
       <tr class="tot"><td colspan="2">Cánh + bản lề + tay nắm</td><td class="n">${vnd(area * PRICE.door_laminate + nH * PRICE.hinge + plan.length * PRICE.handle)}</td></tr></tbody></table>
     <div class="small">Giá tham khảo (sửa ở bản ⚙️ Đầy đủ → Dự toán). Chưa gồm vách hồi, len chân, công lắp.</div>`;
   $('dListSum').textContent = `${plan.length} cánh · ${nH} bản lề`;
