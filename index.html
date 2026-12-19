@@ -935,7 +935,7 @@ const SINK = {
   am: {name:'Chậu âm toàn phần', W:742, D:442, R:48, note:'Góc bo 4×R48, đánh bóng cạnh lỗ. Chậu treo dưới đá + khung đỡ chậu xanh lá.'},
 };
 const REINF = {
-  dau: 'Ke tam giác tại các cột sau B + 1 thanh nối đầu ke chạy song song tường, cách tường đúng dải đá tự đỡ (~80mm với đá 20mm). Tay đỡ chỉ dài = khe − 80 − bề rộng thanh, không phải cả khe; tay dài > 80mm có thêm thanh xiên 45° xuống cột. Cắt từ đầu thanh thừa.',
+  dau: 'Chỉ gia cố đoạn khe > ~80mm (đá 20mm). Đã gia cố thì đỡ sát tường: 1 thanh nối chạy song song tường, chừa 20mm trám silicone, đặt trên các tay đỡ tại cột sau B (tay > 80mm có thanh xiên 45° → ke tam giác). Cắt từ đầu thanh thừa.',
   Lwall: 'Ke góc chữ L inox 304 (100×100 hoặc 150×150, dày 3–4mm) bắn vít nở / bu lông nở M6 vào tường, mặt trên ngang mặt khung, cách nhau ~400mm dọc đoạn tường chéo. Đá tựa 2 đầu: xà sau khung ↔ ke tường, nên không cần ke dài. Không hàn gì vào khung. Mua sẵn, hoặc thợ hàn chữ L từ đầu thừa hộp 25×25 rồi khoan lỗ bắn tường. Tường phải là gạch đặc / bê tông.',
   tam: 'Một tấm inox 304 dày 3mm cắt hình thang đúng theo tường (rộng 0 → khe lớn nhất), hàn cạnh vào mặt sau xà đỏ B, mặt trên phẳng với xà đỏ. Bên dưới hàn gân tam giác 3mm mỗi ~450mm. Đỡ trọn dải đá, không có khối đệm nhỏ, cắt laser/plasma theo dưỡng tường thật. Gọn & chắc nhất.',
   ke:  'Tay đỡ ngang đua ra từ mặt sau xà đỏ, bên dưới có thanh xiên 45° tạo tam giác đứng; chân thanh xiên hàn vào cột phụ. Đầu các tay đỡ nối bằng thanh giằng chạy dọc tường. Cứng, dễ làm, phổ biến.',
@@ -1800,26 +1800,29 @@ function buildReinf(lay, warn){
     Q.reinfN = zs.length; return;
   }
   if (state.reinf === 'dau'){
-    // Đá tự đỡ được dải sát tường rộng c (= REINF_MIN) → chỉ cần 1 thanh chạy song song tường, cách tường c, đặt trên các tay đỡ tại cột sau B.
-    // Tay đỡ dài = khe − c − bề rộng thanh (không phải cả khe); tay dài > 80 thêm thanh xiên 45° xuống cột → ke tam giác.
-    const c = REINF_MIN, gapAt = z => -xw(z), zEnd = LB - BW / 2, line = z => xw(z) + c + BW;   // line = mặt trong thanh nối (phía xà)
-    const arms = [], diags = [];
-    const postsB = [...new Set(lay.B.st.filter(t => t.post).map(t => Math.min(t.s, zEnd)))].filter(z => gapAt(z) > c + 15);
-    postsB.forEach(z => { const L = Math.max(20, Math.round(-line(z))), z0 = z - BW / 2;
-      addBox('YEL', 'Tay đỡ ke (tại cột sau B)', `Mặt sau xà sau B, ngay trên cột cách góc tường ${Math.round(z)}mm – khe tường ~${Math.round(gapAt(z))}mm`, -L, 0, Y_TOP - BH, Y_TOP, z0, z0 + BW, 'x',
-        `Hộp ${state.sec.blue} cắt từ đầu thừa, dài ${L} = khe ${Math.round(gapAt(z))} − ${c} (đá tự đỡ) − ${BW} (thanh nối). Hàn vào mặt sau xà sau B, ngay trên cột; mặt trên phẳng ${Y_TOP}.`).userData.stock = state.sec.blue;
+    // Chỉ gia cố đoạn khe > REINF_MIN (đá tự đỡ được dải hẹp hơn). Đã gia cố thì đỡ SÁT tường: thanh nối chạy song song tường,
+    // mặt ngoài cách tường CLR (chừa tường gồ ghề + trám silicone) → đá không còn dải chìa, khỏi nứt mép khi đặt đồ nặng sát tường.
+    // Tay đỡ tại cột sau B dài = khe − CLR − bề rộng thanh nối; tay > 80 thêm thanh xiên 45° xuống cột → ke tam giác.
+    const CLR = 20, c = REINF_MIN, gapAt = z => -xw(z), zEnd = LB - BW / 2, line = z => xw(z) + CLR + BW;   // line = mặt trong thanh nối (phía xà)
+    const zt0 = ZS + c * ZSPAN() / WMAX;   // từ đây khe > REINF_MIN mới cần đỡ
+    const arms = [], diags = [], arm = (z, role, why) => { const L = Math.max(20, Math.round(-line(z))), z0 = z - BW / 2;
+      addBox('YEL', role, `Mặt sau xà sau B, cách góc tường ${Math.round(z)}mm – khe tường ~${Math.round(gapAt(z))}mm`, -L, 0, Y_TOP - BH, Y_TOP, z0, z0 + BW, 'x',
+        `Hộp ${state.sec.blue} cắt từ đầu thừa, dài ${L} = khe ${Math.round(gapAt(z))} − ${CLR} (chừa sát tường) − ${BW} (thanh nối). Hàn vào mặt sau xà sau B${why}; mặt trên phẳng ${Y_TOP}.`).userData.stock = state.sec.blue;
       arms.push(L);
       if (L > 80){ const k1 = V(-L + 12, Y_TOP - BH, z), k2 = V(0, Y_TOP - BH - (L - 12), z);
         addBeam('YEL', 'Thanh xiên 45° (ke tam giác)', `Dưới tay đỡ ke cách góc ${Math.round(z)}mm`, k1, k2, V(0, 0, 1), BW, BH, Math.round((L - 12) * Math.SQRT2),
           'Cắt vát 45° hai đầu. Đầu trên hàn dưới đầu tay đỡ, đầu dưới hàn vào mặt sau cột → tam giác cứng, không xệ.').userData.stock = state.sec.blue;
-        diags.push(L); } });
-    // thanh nối đầu ke: song song tường chéo, từ chỗ nó chạm mặt sau xà sau tới đầu hồi
-    const zt0 = ZS + (c + BW) * ZSPAN() / WMAX, pt = z => V(line(z) - BW / 2, Y_TOP - BH / 2, z);
+        diags.push(L); } };
+    const postsB = [...new Set(lay.B.st.filter(t => t.post).map(t => Math.min(t.s, zEnd)))].filter(z => z > zt0 + 60);
+    if (zt0 < zEnd - 100){ arm(zt0 + BW / 2, 'Tay đỡ ke (đầu thanh nối)', ', chỗ khe bắt đầu > ' + c); postsB.forEach(z => arm(z, 'Tay đỡ ke (tại cột sau B)', ', ngay trên cột')); }
+    else if (WMAX > c) arm(zEnd, 'Tay đỡ ke (tại cột sau B)', ', ngay trên cột đầu hồi');
+    // thanh nối đầu ke: song song tường chéo, mặt ngoài cách tường CLR
+    const pt = z => V(line(z) - BW / 2, Y_TOP - BH / 2, z);
     let tie = 0;
-    if (arms.length && zt0 < zEnd - 100){ tie = Math.round(pt(zt0).distanceTo(pt(zEnd)));
-      addBeam('YEL', 'Thanh nối đầu ke (song song tường)', `Dọc tường chéo cạnh B, cách tường ${c}mm, từ ${Math.round(zt0)}mm cách góc tới đầu hồi`, pt(zt0), pt(zEnd), V(0, 1, 0), BH, BW, tie,
-        `Hộp ${state.sec.blue}, mặt trên phẳng ${Y_TOP}, mặt ngoài cách tường ${c}mm (dải đá ${c}mm sát tường tự đỡ, trám silicone). Đầu gần góc cắt vát, hàn tì vào mặt sau xà sau B; hàn lên đầu các tay đỡ. Đo lại tường thật trước khi cắt.`).userData.stock = state.sec.blue; }
-    Q.ke = {c, arms, diags, tie};
+    if (zt0 < zEnd - 100){ tie = Math.round(pt(zt0).distanceTo(pt(zEnd)));
+      addBeam('YEL', 'Thanh nối đầu ke (sát tường)', `Dọc tường chéo cạnh B, cách tường ${CLR}mm, từ ${Math.round(zt0)}mm cách góc tới đầu hồi`, pt(zt0), pt(zEnd), V(0, 1, 0), BH, BW, tie,
+        `Hộp ${state.sec.blue}, mặt trên phẳng ${Y_TOP}, mặt ngoài cách tường ${CLR}mm (chừa tường gồ ghề, trám silicone). Hàn lên đầu các tay đỡ. Đo lại tường thật trước khi cắt.`).userData.stock = state.sec.blue; }
+    Q.ke = {c, clr:CLR, arms, diags, tie, from:Math.round(zt0)};
     if (WMAX > 300) warn.push(`Khe tường lớn nhất ~${Math.round(WMAX)}mm: nên dựng cột sát tường (kiểu khung thang) hoặc xây / ốp bù tường thay vì ke công-xôn.`);
     Q.reinfN = arms.length; return;
   }
@@ -2180,8 +2183,8 @@ function buildWalls(){
     const l2 = makeLabel(`Khe ${WMAX} tại đầu hồi (cách góc ${LB})`, {h:30, color:'#a34512', border:'#e8743b', pri:2.2}); l2.position.set(xw(LB) / 2, Y_TOP + 160, LB); gWalls.add(l2);
     if (WMAX > REINF_MIN){   // đá tự đỡ dải REINF_MIN sát tường – phía trong vạch xanh mới cần đỡ
       const zc = ZS + REINF_MIN * ZSPAN() / WMAX;
-      addLine(gWalls, [V(xw(zc) + REINF_MIN, y + 1, zc), V(xw(LB) + REINF_MIN, y + 1, LB)], 0x2e9e4f, true);
-      const l3 = makeLabel(`đá tự đỡ ${REINF_MIN} sát tường`, {h:24, color:'#1d6b35', border:'#2e9e4f', pri:1.8}); l3.position.set(xw(LB) + REINF_MIN / 2, y + 60, (zc + LB) / 2); gWalls.add(l3);
+      addLine(gWalls, [V(0, y + 1, zc), V(xw(zc), y + 1, zc)], 0x2e9e4f);
+      const l3 = makeLabel(`khe > ${REINF_MIN} → gia cố từ đây (${Math.round(zc)})`, {h:24, color:'#1d6b35', border:'#2e9e4f', pri:1.8}); l3.position.set(xw(zc) / 2, y + 60, zc); gWalls.add(l3);
     }
   }
   const wl = makeLabel(WMAX > 0 ? `Tường chéo – lệch dần tới ${WMAX}mm` : 'Tường thẳng (cạnh B)', {h:44, color:'#6b5524'}); wl.position.set(xw(LB + 150) - 50, 1700, LB + 150); gWalls.add(wl);
@@ -3521,7 +3524,7 @@ function renderSimple(){
   for (const [id, k] of [['sGapA', 'gapA'], ['sGapB', 'gapB']]) if (document.activeElement !== $(id)) $(id).value = state.site[k] ?? '';
   const barsAll = Object.values(stockPlans()).reduce((t, p) => t + p.bins.length, 0), barsNoKe = Object.values(stockPlans(m => m.userData.type !== 'YEL')).reduce((t, p) => t + p.bins.length, 0);
   $('sSlantNote').innerHTML = (state.slantSwap ? '<b>Lưu ý:</b> mô hình tính tường chéo ở cạnh B nên trên bản vẽ & bảng cắt, cạnh A của bạn (có tường chéo) mang tên <b>B</b>, cạnh còn lại mang tên <b>A</b>.<br>' : '')
-    + (WMAX > REINF_MIN && state.reinf !== 'tam' ? `Khe lớn nhất ${WMAX}mm > ${REINF_MIN}mm (đá ${T_ST}mm tự đỡ tối đa ~${REINF_MIN}mm) → đá tự đỡ dải ${REINF_MIN}mm sát tường, chỉ đỡ phần còn lại: ${state.reinf === 'Lwall' && Q.lw ? `<b>${Q.lw.n} ke góc chữ L inox ${Q.lw.leg}×${Q.lw.leg}</b> bắn vít nở vào tường, cách nhau ~400mm từ ${Q.lw.from}mm cách góc tới đầu hồi, mặt trên ngang mặt khung (phần vàng) – không hàn vào khung, đá tựa 2 đầu.` : state.reinf === 'dau' && Q.ke ? `<b>${Q.ke.arms.length} tay đỡ tại cột sau</b> dài ${Math.min(...Q.ke.arms)}–${Math.max(...Q.ke.arms)}mm${Q.ke.diags.length ? ` (${Q.ke.diags.length} cái có thanh xiên 45° thành ke tam giác)` : ''}${Q.ke.tie ? ` + <b>thanh nối đầu ke ${Q.ke.tie}mm</b> song song tường, cách tường ${Q.ke.c}mm` : ''} (phần vàng).` : `<b>${Q.reinfN || 0} tay đỡ</b> (phần vàng).`} ${state.reinf === 'Lwall' ? '' : barsAll === barsNoKe ? '<b style="color:#1d6b35">Cắt được từ đầu thanh thừa – không phải mua thêm cây.</b>' : `Cần thêm ${barsAll - barsNoKe} cây cho tay đỡ.`}`
+    + (WMAX > REINF_MIN && state.reinf !== 'tam' ? `Khe lớn nhất ${WMAX}mm > ${REINF_MIN}mm (đá ${T_ST}mm tự đỡ tối đa ~${REINF_MIN}mm) → đoạn khe > ${REINF_MIN}mm phải gia cố: ${state.reinf === 'Lwall' && Q.lw ? `<b>${Q.lw.n} ke góc chữ L inox ${Q.lw.leg}×${Q.lw.leg}</b> bắn vít nở vào tường, cách nhau ~400mm từ ${Q.lw.from}mm cách góc tới đầu hồi, mặt trên ngang mặt khung (phần vàng) – không hàn vào khung, đá tựa 2 đầu.` : state.reinf === 'dau' && Q.ke ? `<b>${Q.ke.arms.length} tay đỡ tại cột sau</b> dài ${Math.min(...Q.ke.arms)}–${Math.max(...Q.ke.arms)}mm${Q.ke.diags.length ? ` (${Q.ke.diags.length} cái có thanh xiên 45° thành ke tam giác)` : ''}${Q.ke.tie ? ` + <b>thanh nối đầu ke ${Q.ke.tie}mm</b> chạy sát tường (chừa ${Q.ke.clr}mm trám silicone), từ ${Q.ke.from}mm cách góc – nơi khe bắt đầu > ${Q.ke.c}` : ''} (phần vàng). Đã gia cố thì đỡ sát tường để mép đá không chìa, khỏi nứt khi đặt đồ nặng sát tường.` : `<b>${Q.reinfN || 0} tay đỡ</b> (phần vàng).`} ${state.reinf === 'Lwall' ? '' : barsAll === barsNoKe ? '<b style="color:#1d6b35">Cắt được từ đầu thanh thừa – không phải mua thêm cây.</b>' : `Cần thêm ${barsAll - barsNoKe} cây cho tay đỡ.`}`
     : WMAX > REINF_MIN ? `Khe lớn nhất ${WMAX}mm > ${REINF_MIN}mm → thêm <b>tấm inox 3mm + gân</b> đỡ dải đá sát tường (phần màu vàng trên mô hình, có trong bảng cắt & dự toán).`
     : WMAX > 0 ? `Khe lớn nhất ${WMAX}mm ≤ ${REINF_MIN}mm (đá ${T_ST}mm tự đỡ tối đa ~${REINF_MIN}mm) → đá tự trùm qua, chỉ cần trám keo – không cần gia cố.`
     : slantMeasured() ? 'Cả 2 tường thẳng – không cần gia cố.' : `Khe ≤ ${REINF_MIN}mm thì đá ${T_ST}mm tự trùm qua (trám keo); lớn hơn thì tự thêm ke đỡ. Chưa đo thì file gửi thợ có dòng đỏ nhắc đo.`)
