@@ -1327,7 +1327,7 @@ function layoutRun(run, all, slotsAll, warn){
     b1 = addPost(b1, -1, {}); b2 = addPost(b2, 1, {});
     t.bay = [b1, b2];
     apps.forEach(a => { if (a.c + a.W/2 > b1 && a.c - a.W/2 < b2){
-      if (t.kind === 'dw') warn.push(`Máy rửa bát nằm dưới ${a.name.toLowerCase()} – không được (vướng ${a.kind === 'cook' ? 'nhiệt bếp' : 'chậu & ống xả'}). Dời sang chỗ khác.`);
+      if (t.kind === 'dw') warn.push(`Máy rửa bát nằm dưới ${a.name[0].toLowerCase() + a.name.slice(1)} – không được (vướng ${a.kind === 'cook' ? 'nhiệt bếp' : 'chậu & ống xả'}). Dời sang chỗ khác.`);
       else if (a.kind === 'sink') warn.push('Lò nướng nằm dưới chậu – không được. Đặt lò dưới bếp hoặc chỗ khác.');
     } });
     if (t.kind === 'dw' && Y_RED < 815) warn.push(`Máy rửa bát âm tủ cao tối thiểu ~815, lọt lòng hiện chỉ ${Y_RED} (đến đáy xà đỏ). Cần cao hoàn thiện ≥ ${815 + 60 + T_ST}.`);
@@ -2726,7 +2726,7 @@ function rulesData(){
   const ST = Q.stone;
   if (ST){
     const nearJ = Q.apps.filter(a => (a.run === 'B') === ST.aFull).map(a => ({a, g:Math.round(a.c - a.W/2 - SD)}));
-    if (nearJ.length) add('da', nearJ.every(x => x.g >= 100), 'Lỗ khoét cách mối ghép góc L ≥ 100mm', 'Mối ghép là chỗ yếu; lỗ sát mối dễ nứt khi vận chuyển & lắp.', nearJ.map(x => `${x.a.name.toLowerCase()} ${x.g}`).join(', '));
+    if (nearJ.length) add('da', nearJ.every(x => x.g >= 100), 'Lỗ khoét cách mối ghép góc L ≥ 100mm', 'Mối ghép là chỗ yếu; lỗ sát mối dễ nứt khi vận chuyển & lắp.', nearJ.map(x => `${x.a.name[0].toLowerCase() + x.a.name.slice(1)} ${x.g}`).join(', '));
     const seamGap = ST.seams.map(m => Math.min(...Q.apps.filter(a => a.run === m.run).map(a => Math.max(0, Math.abs(m.s - a.c) - a.W/2)), Infinity));
     add('da', seamGap.every(g => g >= 150), 'Mối nối thẳng cách lỗ khoét ≥ 150mm', 'Không cắt nối đá đi qua hoặc sát lỗ khoét.', ST.seams.length ? seamGap.map(g => g === Infinity ? 'xa lỗ' : Math.round(g)).join(', ') : 'không có mối nối thẳng');
     add('da', ST.seams.length <= 1, 'Hạn chế mối nối (≤ 1 mối thẳng)', `Khổ tấm ${SLAB}mm; nhiều mối nối thì mặt đá kém liền mạch, dễ bám bẩn.`, `${ST.seams.length} mối thẳng + 1 mối ghép góc`);
@@ -3121,9 +3121,9 @@ function renderStone(){
   if (!UI.stone) return;
   const ST = Q.stone, H0 = Y_TOP + T_ST, sk = Q.apps.find(a => a.kind === 'sink'), ck = Q.apps.find(a => a.kind === 'cook');
   $('mainTitle').textContent = 'MẶT ĐÁ BẾP CHỮ L – THEO KHUNG ⭐ ĐƠN GIẢN';
-  $('sub').innerHTML = `Đá ${STONES[state.stone].name.split(' (')[0]} dày ${T_ST} · phủ bì cạnh A ${LA + OV_E} · cạnh B ${ZW} · <b>sâu tổng ${SD}</b> · cao hoàn thiện <b>${H0}</b>`;
+  $('sub').innerHTML = `Đá ${STONES[state.stone].name.split(' (')[0]} dày ${T_ST} · phủ bì cạnh A ${LA + OV_E} · cạnh B ${ZW} · <b>sâu tổng ${SD}</b> · cao hoàn thiện <b>${H0}</b>` + (state.slantSwap ? ' · <b>tên cạnh theo bản vẽ</b> (cạnh A của bạn = B)' : '');
   $('stFrame').innerHTML = `<table><tbody>
-    <tr><td>Cạnh A × cạnh B (khung, từ góc tường)</td><td class="n"><b>${$('sA').value} × ${$('sB').value}</b></td></tr>
+    <tr><td>Cạnh A × cạnh B (khung, từ góc tường)</td><td class="n"><b>${$(fidOf('sA')).value} × ${$(fidOf('sB')).value}</b></td></tr>
     <tr><td>Sâu khung · khung cao (chưa đá)</td><td class="n">${D} · ${Y_TOP}</td></tr>
     <tr><td>Chậu bán âm${sk ? ` – cạnh ${uRun(sk.run)}` : ''}</td><td class="n">${sk ? `tâm cách đầu hồi ${sk.dEff}` : 'không có'}</td></tr>
     <tr><td>Bếp gas âm${ck ? ` – cạnh ${uRun(ck.run)}` : ''}</td><td class="n">${ck ? `tâm cách đầu hồi ${ck.dEff}` : 'không có'}</td></tr>
@@ -3149,7 +3149,7 @@ function renderStone(){
     <tr class="tot"><td colspan="3">Mặt đá</td><td class="n">${vnd(sec.sub)}</td></tr></tbody></table>
     <div class="small">Đơn giá sửa trực tiếp được (lưu trên máy, đi kèm link). Giá đá tham khảo: ${STONE_DATE}. Chưa gồm khung inox (xem tab ⭐ Đơn giản).</div>`;
   document.querySelectorAll('#stCost input.pr').forEach(inp => inp.onchange = () => {
-    PRICE[inp.dataset.k] = Math.max(0, +inp.value || 0); priceFromLink = 0; LS.set(PRICE_KEY, JSON.stringify(PRICE));
+    PRICE[inp.dataset.k] = inp.value === '' ? PRICE_DEF[inp.dataset.k] : Math.max(0, +inp.value || 0); priceFromLink = 0; LS.set(PRICE_KEY, JSON.stringify(PRICE));
     setTimeout(() => { buildCost(); writeHash(); }); });
 }
 function renderSimple(){
@@ -3443,7 +3443,8 @@ $('oStone').innerHTML = [...new Set(Object.values(STONES).map(S => S.group))].ma
   Object.entries(STONES).filter(([, S]) => S.group === g).map(([k, S]) => `<option value="${k}">${S.name}</option>`).join('') + '</optgroup>').join('');
 $('oStone').onchange = e => {
   state.stone = e.target.value; const S = STONES[state.stone];
-  Object.assign(state.dim, {slab:S.slab, t:S.t}); clampDims(state.dim); bindDims(); build();
+  Object.assign(state.dim, {slab:S.slab, t:UI.simple ? 20 : S.t}); if (UI.simple) state.dim.H = 825 + 20;   // Đơn giản / Mặt đá: đá chốt 20, khung 825
+  clampDims(state.dim); bindDims(); build();
 };
 function renderStoneInfo(){
   const k = state.stone, S = STONES[k], md = PRICE['da_' + k], gc = PRICE['gc_' + k];
@@ -3795,7 +3796,7 @@ function stoneHTML(){
     <tr><td>Ghép góc L</td><td class="n">Cạnh ${ST.aFull ? 'A' : 'B'} chạy suốt qua góc</td></tr>`;
   ST.pieces.forEach(p => h += `<tr><td>${p.name}${p.corner ? ' (gồm ô góc)' : ''}</td><td class="n"><b>${p.len}</b> × ${p.w}</td></tr>`);
   if (ST.seams.length) h += `<tr><td>Mối nối thẳng</td><td class="n">${ST.seams.map(m => `cạnh ${m.run} cách góc ${m.s}`).join('<br>')}</td></tr>`;
-  Q.taps.forEach(t => h += `<tr><td>${t.name} – cạnh ${t.run}</td><td class="n">khoan <b>Ø${t.dia}</b><br>tâm cách góc tường ${t.s}, cách tường ${t.d}</td></tr>`);
+  Q.taps.forEach(t => h += `<tr><td>${t.name} – cạnh ${t.run}</td><td class="n">khoan <b>Ø${t.dia}</b><br>tâm cách góc tường ${t.s}, cách mép đá trước ${SD - t.d}</td></tr>`);
   Q.apps.forEach(a => { const r = holeRect(a);
     h += `<tr><td><b>${a.name}</b> – cạnh ${a.run}<br><span class="small">${a.note ?? 'Góc lỗ bo R10 chống nứt.'}</span></td><td class="n">khoét <b>${a.W}×${a.D}</b> R${a.R}<br>tâm cách đầu hồi ${a.run} ${a.dEff}<br>mép lỗ cách mép trước ${r.f}</td></tr>`; });
   return h + `</tbody></table><div class="small">Khổ đá tối đa ${SLAB}mm. Mối nối đặt cách mép lỗ ≥ 150.</div>`;
@@ -3907,7 +3908,7 @@ function costData(){
   row(s2, `${ST0.name} (${Q.stoneArea.toFixed(2)} m², quy đổi sâu ${SD})`, +mdStone.toFixed(2), 'md', kDa);
   row(s2, ST0.fab <= 10 ? 'Lắp đặt, vận chuyển (giá đá đã gồm gia công)' : 'Gia công cạnh, mối ghép góc L, vận chuyển + lắp đá', PRICE[kGc], '% tiền đá', kGc, mdStone * PRICE[kDa] * PRICE[kGc] / 100);
   if (Q.stone.seams.length) row(s2, 'Mối nối đá thẳng (dán keo màu, mài phẳng)', Q.stone.seams.length, 'mối', 'seam');
-  Q.apps.forEach(a => row(s2, `Khoét lỗ ${a.name.toLowerCase()} ${a.W}×${a.D}`, 1, 'lỗ', a.kind === 'cook' ? 'hole_cook' : a.key === 'am' ? 'hole_am' : 'hole_ban'));
+  Q.apps.forEach(a => row(s2, `Khoét lỗ ${a.name[0].toLowerCase() + a.name.slice(1)} ${a.W}×${a.D}`, 1, 'lỗ', a.kind === 'cook' ? 'hole_cook' : a.key === 'am' ? 'hole_am' : 'hole_ban'));
   if (Q.taps.length) row(s2, `Khoan lỗ vòi (${Q.taps.map(t => 'Ø' + t.dia).join(', ')})`, Q.taps.length, 'lỗ', 'hole_tap');
   // phụ kiện theo công năng khoang (gộp cùng loại)
   const acc = {};
@@ -4269,9 +4270,10 @@ function stoneSVG(maxH){
   // lỗ khoét (cam) + lỗ vòi
   Q.apps.forEach(a => { const r = holeRect(a), [u0, v0, u1, v1] = bbox2([X(r.x0, r.z0), X(r.x1, r.z1)]), rot = a.run === 'B';
     S.rect(u0, v0, u1, v1, `fill="#fff" stroke="${ORANGE}"`, a.R);
-    const cu = (u0 + u1) / 2, cv = (v0 + v1) / 2, o = rot ? [S.fs*0.75, 0] : [0, S.fs*0.75];
-    S.text(cu - o[0], cv - o[1], a.kind === 'sink' ? 'Lỗ chậu' : 'Lỗ bếp', {size:0.85, rot, keep:true, st:`fill="${ORANGE}" font-weight="700"`});
-    S.text(cu + o[0], cv + o[1], `${a.W}×${a.D} R${a.R} · cách mép trước ${r.f}`, {size:0.8, rot, keep:true, st:`fill="${ORANGE}"`}); });
+    const cu = (u0 + u1) / 2, cv = (v0 + v1) / 2, L1 = `Lỗ ${a.kind === 'sink' ? 'chậu' : 'bếp'} ${a.W}×${a.D}`, L2 = `R${a.R} · cách mép trước ${r.f}`;
+    const room = (rot ? v1 - v0 : u1 - u0) * 0.88, sz = Math.max(0.5, Math.min(0.85, room / S.textW(L2.length > L1.length ? L2 : L1))), o = (rot ? [1, 0] : [0, 1]).map(x => x * S.fs * sz * 0.75);
+    S.text(cu - o[0], cv - o[1], L1, {size:sz, rot, keep:true, st:`fill="${ORANGE}" font-weight="700"`});
+    S.text(cu + o[0], cv + o[1], L2, {size:sz, rot, keep:true, st:`fill="${ORANGE}"`}); });
   Q.taps.forEach(t => { const [u, v] = X(...(t.run === 'A' ? [t.s, t.d] : [t.d, t.s])); S.circle(u, v, Math.max(t.r, 1.2*k), `fill="#fff" stroke="${ORANGE}"`);
     S.text(u, v - S.fs*1.2, `Ø${t.dia}`, {size:0.8, st:`fill="${ORANGE}"`}); });
   // tên & kích thước từng tấm – đặt vào phần đá trống (tránh lỗ khoét)
@@ -4281,9 +4283,12 @@ function stoneSVG(maxH){
     let best = [lo, pc.s1], cur = lo, gaps = [];
     holes.forEach(([a, b]) => { gaps.push([cur, a]); cur = Math.max(cur, b); }); gaps.push([cur, pc.s1]);
     if (holes.length) best = gaps.reduce((m, g) => g[1] - g[0] > m[1] - m[0] ? g : m);
-    const sm = (best[0] + best[1]) / 2, [tu, tv] = pc.run === 'A' ? [sx*sm, (v0 + v1) / 2] : [(u0 + u1) / 2, sm];
-    S.text(tu - (rot ? S.fs*0.7 : 0), tv - (rot ? 0 : S.fs*0.7), pc.name + (pc.corner ? ' (gồm ô góc)' : ''), {size:0.95, rot, keep:true, st:'font-weight="700"'});
-    S.text(tu + (rot ? S.fs*0.7 : 0), tv + (rot ? 0 : S.fs*0.7), `${pc.len} × ${pc.w}`, {size:0.95, rot, keep:true}); });
+    const sm = (best[0] + best[1]) / 2, [tu, tv] = pc.run === 'A' ? [sx*sm, (v0 + v1) / 2] : [(u0 + u1) / 2, sm], room = (best[1] - best[0]) - 40;
+    const nm = pc.name, dimT = `${pc.len} × ${pc.w}`;
+    if (room < S.textW(nm, 0.7)) return;   // quá chật – kích thước tấm đã có trong bảng
+    const two = room >= S.textW(dimT, 0.95), sz = Math.min(0.95, room / S.textW(two ? dimT : nm)), d = two ? S.fs * sz * 0.7 : 0;
+    S.text(tu - (rot ? d : 0), tv - (rot ? 0 : d), nm, {size:sz, rot, keep:true, st:'font-weight="700"'});
+    if (two) S.text(tu + (rot ? d : 0), tv + (rot ? 0 : d), dimT, {size:sz, rot, keep:true}); });
   // dãy mốc đo từ góc tường: mối nối / đầu đá (đen, phía tường) + mép lỗ & tâm lỗ vòi (cam, phía trước)
   const mk = run => [{s:0, t:'0 góc tường'}, ...(run === (ST.aFull ? 'B' : 'A') ? [{s:SD, t:`${SD} mối góc`}] : []),
     ...ST.seams.filter(m => m.run === run).map(m => ({s:m.s, t:`${m.s} mối nối`})), {s:run === 'A' ? LA + OV_E : ZW, t:`${run === 'A' ? LA + OV_E : ZW} đầu đá`}];
@@ -4398,7 +4403,7 @@ function stoneReportHTML(autoPrint){
     <h2>Dự toán mặt đá</h2><table><tbody>${sec.rows.map(r => `<tr><td>${r.label}</td><td class="n">${r.q} ${r.u}</td><td class="n">${vnd(r.amount)}</td></tr>`).join('')}<tr class="tot"><td colspan="2">Mặt đá</td><td class="n">${vnd(sec.sub)}</td></tr></tbody></table>`;
   return `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mặt đá bếp chữ L ${LA + OV_E}×${ZW} – bản vẽ cho thợ đá</title><style>${css}</style></head><body>
     ${body}
-    <div class="small" style="margin-top:10px">Link cấu hình (mở lại đúng bản này): ${shareUrl().replace(/&/g, '&amp;')}</div>
+    <div class="small" style="margin-top:10px;overflow-wrap:anywhere;word-break:break-all">Link cấu hình (mở lại đúng bản này): ${shareUrl().replace(/&/g, '&amp;')}</div>
     ${autoPrint ? '<script>window.onload = () => setTimeout(() => window.print(), 300);<\/script>' : ''}
   </body></html>`;
 }
@@ -4448,7 +4453,7 @@ function reportHTML(autoPrint){
   return `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Khung tủ bếp chữ L ${LA}×${LB} – bản vẽ cho thợ</title><style>${css}</style></head><body>
     ${body}
     ${gl ? `<h2 class="pb">Giải thích thuật ngữ</h2>${gl}` : ''}
-    <div class="small" style="margin-top:10px">Link cấu hình (mở lại đúng bản này): ${shareUrl().replace(/&/g, '&amp;')}</div>
+    <div class="small" style="margin-top:10px;overflow-wrap:anywhere;word-break:break-all">Link cấu hình (mở lại đúng bản này): ${shareUrl().replace(/&/g, '&amp;')}</div>
     ${autoPrint ? '<script>window.onload = () => setTimeout(() => window.print(), 300);<\/script>' : ''}
   </body></html>`;
 }
