@@ -1250,12 +1250,12 @@ function addBox(type, role, loc, x0,x1, y0,y1, z0,z1, axis, note){
 let FEET = [];   // vị trí các đế tăng chỉnh (vẽ minh hoạ, không nằm trong bảng cắt)
 function buildFeet(){
   const steel = new THREE.MeshStandardMaterial({color:0x8d949c, metalness:0.75, roughness:0.35}), dark = new THREE.MeshStandardMaterial({color:0x2b2d31, roughness:0.7});
-  const add = (g, m, p) => { const me = new THREE.Mesh(g, m); me.position.copy(p); me.raycast = () => {}; gFrame.add(me); };
+  const add = (g, m, p) => { const me = new THREE.Mesh(g, m); me.position.copy(p); me.raycast = () => {}; me.userData.foot = true; gFrame.add(me); };
   FEET.forEach((f, i) => { const c = P(f.run, f.s, 0, f.d);
     add(new THREE.CylinderGeometry(FOOT_D / 2, FOOT_D / 2, 8, 24), dark, c.clone().setY(4));           // đế tròn (đệm cao su)
     add(new THREE.CylinderGeometry(5, 5, FOOT_H - 8, 12), steel, c.clone().setY(8 + (FOOT_H - 8) / 2));   // trục ren M10
     add(new THREE.CylinderGeometry(9, 9, 6, 6), steel, c.clone().setY(FOOT_H - 8));                      // đai ốc khoá
-    if (i === 0){ const l = makeLabel(`Đế tăng chỉnh M10 Ø${FOOT_D} – vặn ±15`, {h:26, color:'#333', border:'#777', pri:1.6}); l.position.copy(c.clone().setY(-60)); gFrame.add(l); } });
+    if (i === 0){ const l = makeLabel(`Đế tăng chỉnh M10 Ø${FOOT_D} – vặn ±15`, {h:26, color:'#333', border:'#777', pri:1.6}); l.position.copy(c.clone().setY(-60)); l.userData.foot = true; gFrame.add(l); } });
 }
 function boxRun(run, type, role, loc, s0,s1, y0,y1, d0,d1, axis, note){
   return run === 'A'
@@ -2052,12 +2052,12 @@ function buildDims(lay){
   dim(gDims, V(xw(ZW),H0,ZW), V(SD,H0,ZW), V(xw(ZW),H0+455,ZW), V(SD,H0+455,ZW),
     WMAX > 0 ? `sâu tổng đầu hồi B ${Math.round(SD - xw(ZW))}\n(${SD} + vát tường ${WMAX})` : `sâu tổng có đá ${SD}`, so); }
   const hx = LA + 40, hz = SD + 10, hv = {h:46, off:V(150,0,0), pri:2.2};
-  dim(gDims, V(LA,0,hz), V(LA,Y_LEG,hz), V(hx+170,0,hz), V(hx+170,Y_LEG,hz), `chân ${Y_LEG}`, {...hv, h:42, arrow:30});
+  if (!UI.stone){ dim(gDims, V(LA,0,hz), V(LA,Y_LEG,hz), V(hx+170,0,hz), V(hx+170,Y_LEG,hz), `chân ${Y_LEG}`, {...hv, h:42, arrow:30});
   dim(gDims, V(LA,Y_LEG,hz), V(LA,Y_TOP,hz), V(hx+170,Y_LEG,hz), V(hx+170,Y_TOP,hz), `thân ${Y_TOP - Y_LEG}`, hv);
-  dim(gDims, V(LA,0,hz), V(LA,Y_TOP,hz), V(hx+420,0,hz), V(hx+420,Y_TOP,hz), `khung ${Y_TOP}`, hv);
+  dim(gDims, V(LA,0,hz), V(LA,Y_TOP,hz), V(hx+420,0,hz), V(hx+420,Y_TOP,hz), `khung ${Y_TOP}`, hv); }
   if (!UI.simple || UI.stone) dim(gDims, V(LA+OV_E,0,hz), V(LA+OV_E,H0,hz), V(hx+680,0,hz), V(hx+680,H0,hz), `hoàn thiện ${H0}`, {...hv, off:V(185,0,0)});
   const bo = {h:50, arrow:32, color:0x1f5fd6, textColor:'#1f5fd6', pri:1.2};
-  for (const run of ['A','B']){
+  if (!UI.stone) for (const run of ['A','B']){   // bước cột: không cần ở tab Mặt đá
     const st = lay[run].st.filter(t => t.post);
     for (let i = 0; i < st.length-1; i++)
       dim(gDims, P(run, st[i].s, 0, D), P(run, st[i+1].s, 0, D), P(run, st[i].s, 1, D+260), P(run, st[i+1].s, 1, D+260), `${st[i+1].s - st[i].s}`, {...bo, off:P(run, 0, 0, 55)});
@@ -2149,7 +2149,7 @@ function siteChecks(){
   return out;
 }
 function buildSitePipes(){
-  const S = Q.site; if (!S) return;
+  const S = Q.site; if (!S || UI.stone) return;   // tab Mặt đá: không vẽ ống nước
   const mat = c => new THREE.MeshStandardMaterial({color:c, roughness:0.5});
   if (S.drain){ const g = new THREE.CylinderGeometry(S.drain.r, S.drain.r, Math.max(8, state.site.drain.h), 28), m = new THREE.Mesh(g, mat(S.drain.bad ? 0xd93025 : S.drain.warn ? 0xf29900 : 0x5f6368));
     m.position.set(S.drain.x, Math.max(8, state.site.drain.h) / 2, S.drain.z); m.raycast = () => {}; gWalls.add(m);
@@ -3129,11 +3129,12 @@ function applyVis(){
   gDims.visible = vis.dims && !fin; gWalls.visible = vis.wall; gCodes.visible = vis.code && frameOn && !fin;
   gStone.visible = m === 2 || m === 3 || fin; gSD.visible = gCutLines.visible = !fin && (!UI.simple || UI.stone); gCutBox.visible = !fin;   // chế độ Đơn giản: chỉ khung, không chú thích mặt đá
   if (Q.stoneMesh){ const sm = Q.stoneMesh.material, solid = m === 3 || fin; sm.opacity = solid ? 0.97 : 0.55; sm.depthWrite = solid; sm.needsUpdate = true; }
-  gFrame.visible = gFinish.visible = frameOn; gSlots.visible = frameOn && !fin;
+  gFrame.visible = gFinish.visible = frameOn; gSlots.visible = frameOn && !fin && !UI.stone;
   gFn.visible = vis.fn; gMep.visible = vis.fn || vis.mep; gHood.visible = vis.fn || vis.mep || fin; gAppl.visible = vis.fn || fin;
   // chế độ công năng: khung inox mờ đi để thấy rõ đồ bên trong
   members.forEach(m => { if (m.material.userData.f) return; m.material.transparent = vis.fn; m.material.opacity = vis.fn ? 0.22 : 1; m.material.depthWrite = !vis.fn; m.material.needsUpdate = true; });
-  members.forEach(m => { const on = ROLE_COLOR.has(m.userData.type) ? vis.types[m.userData.type] !== false : vis.stocks[stockOf(m)] !== false; m.visible = on; m.userData.label.visible = on; });
+  members.forEach(m => { const on = (ROLE_COLOR.has(m.userData.type) ? vis.types[m.userData.type] !== false : vis.stocks[stockOf(m)] !== false) && (!UI.stone || memberBox(m).y[1] >= Y_TOP - 1); m.visible = on; m.userData.label.visible = on; });
+  gFrame.children.forEach(o => { if (o.userData.foot) o.visible = !UI.stone; });   // Mặt đá: chỉ lớp khung đỡ đá 30×60
 }
 
 /* ======================= GÓC NHÌN ======================= */
@@ -4839,13 +4840,14 @@ function stoneReportHTML(autoPrint){
     @media print{h2,h3{break-after:avoid}img,svg,tr{break-inside:avoid}.pb{break-before:page}}`;
   const body = `<h1>MẶT ĐÁ BẾP CHỮ L – ${STONES[state.stone].name}</h1>
     <div>Đá dày <b>${T_ST}</b> · phủ bì cạnh A <b>${LA + OV_E}</b> · cạnh B <b>${ZW}</b> · sâu tổng <b>${SD}</b> · cao hoàn thiện <b>${H0}</b><br>
-    Khung inox: cạnh A ${LA} · cạnh B ${LB} · sâu ${D} · cao ${Y_TOP} · lợi đá trước ${OV_F}, đầu hồi ${OV_E} · cạnh B bên ${state.side === 'R' ? 'phải' : 'trái'} cạnh A${WMAX > 0 ? ` · tường B chéo lệch ${WMAX}` : ''}<br>
+    Khung đỡ đá (xà + đố trên hộp ${state.sec.red}): cạnh A ${LA} · cạnh B ${LB} · sâu ${D} · mặt khung cao ${Y_TOP} · lợi đá trước ${OV_F}, đầu hồi ${OV_E} · cạnh B bên ${state.side === 'R' ? 'phải' : 'trái'} cạnh A${WMAX > 0 ? ` · tường B chéo lệch ${WMAX}` : ''}<br>
     ${Q.stone.pieces.length} tấm · ${Q.stone.seams.length} mối nối thẳng + 1 mối ghép góc L · ${Q.stoneArea.toFixed(2)} m² ≈ ${C.mdStone.toFixed(2)} md</div>
     ${slantMeasured() ? '' : `<div class="warn" style="background:#fde7e4;color:#b3261e;font-weight:700;border:2px solid #e57368">⚠ CHƯA ĐO ĐỘ CHÉO TƯỜNG – đo khe đá ↔ tường dọc 2 cạnh trước khi cắt. Khe > ${REINF_MIN}mm phải có ke đỡ đá trên khung.</div>`}
     <div class="imgs"><img src="${iso}"><img src="${top}"></div>
     <h2 class="pb">Bản vẽ mặt đá – nhìn từ trên xuống (đơn vị mm, mốc 0 = góc tường)</h2>
     <div class="small">Nét đỏ = mối nối · nét cam = lỗ khoét / lỗ vòi · số cam = vị trí mép lỗ / tâm lỗ vòi tính từ góc tường.</div>${stoneSVG(230)}
     <h2>Tấm đá, lỗ khoét, lỗ khoan</h2>${stoneHTML()}
+    <h2 class="pb">Khung đỡ đá – xà & đố trên hộp ${state.sec.red} (mặt trên phẳng, đá đặt lên)</h2>${frameSVG('top', 205)}
     <h2>Lợi đá so với mặt khung</h2>${overhangSVG()}
     <h2>Lưu ý gia công & lắp đá</h2>${stoneNotesHTML()}
     <h2>Khối lượng mặt đá</h2><table><tbody><tr><td>Diện tích đá</td><td class="n">${Q.stoneArea.toFixed(2)} m² ≈ ${C.mdStone.toFixed(2)} md (sâu ${SD})</td></tr><tr><td>Mối nối thẳng · mối ghép góc L</td><td class="n">${Q.stone.seams.length} · 1</td></tr><tr><td>Lỗ khoét · lỗ khoan</td><td class="n">${Q.apps.length} · ${Q.taps.length}</td></tr></tbody></table>`;
