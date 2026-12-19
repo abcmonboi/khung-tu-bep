@@ -174,6 +174,11 @@
   #uiMode{display:flex;margin:0 0 8px}#uiMode button{flex:1;font-size:12px;padding-left:4px;padding-right:4px;white-space:nowrap}
   /* tab Mặt đá: dùng chung khung của tab Đơn giản, chỉ đổi nội dung 2 panel */
   #stoneL,#stCards,#doorL,#dCards{display:none}
+  #magicBtn{display:none;left:394px;top:76px;padding:9px 16px;font-size:14px;font-weight:700;border-radius:22px;cursor:pointer;background:linear-gradient(135deg,#6a3df0,#b04ad8);color:#fff;border:none;box-shadow:0 4px 14px rgba(106,61,240,.35)}
+  #magicBtn.on{background:#fff;color:#4a2bb0;box-shadow:0 0 0 2px #6a3df0}
+  body.ui-stone #magicBtn{display:block}
+  @media (max-width:1100px){ #magicBtn{left:354px} }
+  @media (max-width:820px){ #magicBtn{left:8px;top:96px} }
   body.ui-door #simple, body.ui-door #sCards, body.ui-door #todoCard{display:none !important}
   body.ui-door #doorL, body.ui-door #dCards{display:block}
   body.ui-stone #vcam option[value="leg"]{display:none}
@@ -493,6 +498,12 @@ setTimeout(() => { const l = document.getElementById('loading');
       </div>
       <div id="stOv"></div>
     </div></details>
+    <details class="scard" open><summary>💧 Ngắt nước & cạnh đá</summary><div>
+      <label class="small" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="ngDrip"> Rãnh ngắt nước dưới mép trước (4×4, cách mép 12)</label>
+      <div class="opt2"><span>Sát tường</span><select id="ngLen"><option value="0">Không len – ốp tường riêng, trám silicone</option><option value="50">Len đá chắn nước cao 50</option><option value="100">Len đá chắn nước cao 100</option></select></div>
+      <div class="opt2"><span>Cạnh trước</span><select id="ngCanh"></select></div>
+      <div id="ngSvg"></div>
+    </div></details>
     <div id="stRes"></div>
     <div id="stActions">
       <button id="stFile" class="primary" title="File .html gồm ảnh 3D, bản vẽ mặt đá có kích thước, bảng tấm & lỗ khoét, lưu ý gia công – mở trên điện thoại / máy tính không cần mạng">⬇ Tải file cho thợ đá</button>
@@ -708,6 +719,7 @@ setTimeout(() => { const l = document.getElementById('loading');
 </div>
 
 <div id="ruleCard" class="panel"></div>
+<button id="magicBtn" class="panel" title="Xem như đã làm xong: đá vân thật, cánh, chậu, bếp – bấm lần nữa để về bản vẽ kỹ thuật">🪄 Xem hoàn thiện</button>
 
 <div id="todoCard" class="panel shut">
   <div class="tdch" id="todoHead"><b>✅ Việc cần đo để bản vẽ chuẩn</b><span id="todoCnt"></span><button class="mini" id="todoMin" title="Thu gọn / mở">+</button></div>
@@ -1084,7 +1096,7 @@ const state = {
   dw:{type:'none', run:'A', d:1500}, oven:{type:'none', run:'B', d:730},
   doors:'none', spA:'none', spB:'none', spH:600,
   bar:{L:6000, trim:20},
-  fn:{}, fnCorner:'trong', dish:'treo', stone:STONE_DEF, plinth:'ho', tile:{size:'75x150', h:75, w:150, joint:2, waste:10, mode:'m2', box:0}, doorCfg:{}, done:[], base:{mode:'none', mat:'inox'}, site:{gapA:null, gapB:null, drain:{x:1800, z:200, d:110, h:150}, supply:{wall:'A', s:1570, sh:1630, y:500}, feet:'', floorDev:null}, doorEval:'mdf', doorHandle:'am', floor:'frame', prof:'toiuu', sec:{redH:'30×60×0.8', red:'30×60×0.8', redB:'30×60×0.8', doT:'30×60×0.8', postH:'25×25×0.8', post:'25×25×0.8', blue:'25×25×0.8', gray:'25×25×0.8'}, load:100, maxBay:800, hood:'shb6118b', hb:{mat:'inox', ceil:2700}, hoodMount:'lung', ro:{model:'karofi_u95pro', loc:'chau', W:300, Dp:250, H:450},   // công năng: chỉ lưu khoang người dùng đổi khác gợi ý
+  fn:{}, fnCorner:'trong', dish:'treo', stone:STONE_DEF, plinth:'ho', tile:{size:'75x150', h:75, w:150, joint:2, waste:10, mode:'m2', box:0}, doorCfg:{}, done:[], base:{mode:'none', mat:'inox'}, site:{gapA:null, gapB:null, drain:{x:1800, z:200, d:110, h:150}, supply:{wall:'A', s:1570, sh:1630, y:500}, feet:'', floorDev:null}, doorEval:'mdf', ngat:{drip:1, len:0, canh:'vat'}, doorHandle:'am', floor:'frame', prof:'toiuu', sec:{redH:'30×60×0.8', red:'30×60×0.8', redB:'30×60×0.8', doT:'30×60×0.8', postH:'25×25×0.8', post:'25×25×0.8', blue:'25×25×0.8', gray:'25×25×0.8'}, load:100, maxBay:800, hood:'shb6118b', hb:{mat:'inox', ceil:2700}, hoodMount:'lung', ro:{model:'karofi_u95pro', loc:'chau', W:300, Dp:250, H:450},   // công năng: chỉ lưu khoang người dùng đổi khác gợi ý
 };
 const CORNER = {
   mu:'Ô góc vuông (cạnh bằng sâu khung) thông với khoang đầu cạnh A (và B) – cất đồ ít dùng, với tay vào. Rẻ nhất, không cần phụ kiện.',
@@ -1160,6 +1172,7 @@ const STATE_KEY = 'kb_state_v1';   // cấu hình lưu trong máy thay vì để
   if (q.get('tab')) initTab = q.get('tab');
   if (['simple','stone','door','full'].includes(q.get('ui'))) initUI = q.get('ui');
   if (['am','giua'].includes(q.get('tn'))) state.doorHandle = q.get('tn');
+  if (q.get('ng')){ const [d, l, c] = q.get('ng').split(','); state.ngat = {drip:d === '0' ? 0 : 1, len:[0, 50, 100].includes(+l) ? +l : 0, canh:['vat', 'bo', 'xien'].includes(c) ? c : 'vat'}; }
 })();
 // Đường dẫn theo tab: …/khung (thợ inox) · …/mat-da (thợ đá) · …/canh · …/day-du – link gửi từng thợ mở thẳng đúng tab.
 // GitHub Pages không có máy chủ chia đường dẫn: 404.html chuyển về trang chính, đoạn đầu trang trả lại địa chỉ đẹp; sw.js phục vụ thẳng khi đã cài.
@@ -1176,7 +1189,7 @@ function hashStr(){
   return `#m=${s.mode}&L=${s.side}&kt=${DIM_KEYS.map(k => s.dim[k]).join(',')}&g=${s.reinf}&goc=${s.corner}` +
     `&bep=${it(s.cook)}&chau=${it(s.sink)}&mrb=${it(s.dw)}&lo=${it(s.oven)}` +
     `&canh=${s.doors}&opA=${s.spA}&opB=${s.spB}&h=${s.spH}&cay=${s.bar.L},${s.bar.trim}&cng=${s.fnCorner}&bat=${s.dish}&da=${s.stone}&gt=${[s.tile.size, s.tile.h, s.tile.w, s.tile.joint, s.tile.waste, s.tile.mode, s.tile.box].join(',')}` + (s.cook.model ? `&tb=${encodeURIComponent(s.cook.model)}` : '') + (s.sink.model ? `&tc=${encodeURIComponent(s.sink.model)}` : '') +
-    (s.cook.type === 'custom' ? `&kb=${s.cook.cw},${s.cook.cd},${s.cook.fuel}` : '') + (s.sink.type === 'custom' ? `&kc=${s.sink.cw},${s.sink.cd},${s.sink.cr},${s.sink.mount}` : '') + `&lc=${s.plinth}&day=${s.base.mode},${s.base.mat}&pa=${s.prof}&tk=${SEC_HASH.map(k => s.sec[k].replace(/×/g, 'x')).join(',')}&tai=${s.load}&bk=${s.maxBay}&kd=${s.floor}&ce=${s.doorEval}&tn=${s.doorHandle}&od=${[s.site.drain.x ?? '', s.site.drain.z ?? '', s.site.drain.d, s.site.drain.h].join(',')}&oc=${[s.site.supply.wall, s.site.supply.s ?? '', s.site.supply.y ?? '', s.site.supply.sh ?? ''].join(',')}&kc=${[s.site.gapA ?? '', s.site.gapB ?? ''].join(',')}${s.slantSwap ? '&ab=1' : ''}${s.site.feet ? `&dc=${s.site.feet}` : ''}${s.site.floorDev != null ? `&ps=${s.site.floorDev}` : ''}&hm=${s.hood}&hb=${s.hb.mat},${s.hb.ceil}&tm=${s.hoodMount}&ro=${s.ro.model},${s.ro.loc},${s.ro.W},${s.ro.Dp},${s.ro.H}` + (s.done.length ? `&xong=${s.done.join(',')}` : '') + (Object.keys(s.doorCfg).length ? `&cc=${Object.entries(s.doorCfg).map(([k, v]) => `${k}:${v}`).join(',')}` : '') +
+    (s.cook.type === 'custom' ? `&kb=${s.cook.cw},${s.cook.cd},${s.cook.fuel}` : '') + (s.sink.type === 'custom' ? `&kc=${s.sink.cw},${s.sink.cd},${s.sink.cr},${s.sink.mount}` : '') + `&lc=${s.plinth}&day=${s.base.mode},${s.base.mat}&pa=${s.prof}&tk=${SEC_HASH.map(k => s.sec[k].replace(/×/g, 'x')).join(',')}&tai=${s.load}&bk=${s.maxBay}&kd=${s.floor}&ce=${s.doorEval}&ng=${s.ngat.drip},${s.ngat.len},${s.ngat.canh}&tn=${s.doorHandle}&od=${[s.site.drain.x ?? '', s.site.drain.z ?? '', s.site.drain.d, s.site.drain.h].join(',')}&oc=${[s.site.supply.wall, s.site.supply.s ?? '', s.site.supply.y ?? '', s.site.supply.sh ?? ''].join(',')}&kc=${[s.site.gapA ?? '', s.site.gapB ?? ''].join(',')}${s.slantSwap ? '&ab=1' : ''}${s.site.feet ? `&dc=${s.site.feet}` : ''}${s.site.floorDev != null ? `&ps=${s.site.floorDev}` : ''}&hm=${s.hood}&hb=${s.hb.mat},${s.hb.ceil}&tm=${s.hoodMount}&ro=${s.ro.model},${s.ro.loc},${s.ro.W},${s.ro.Dp},${s.ro.H}` + (s.done.length ? `&xong=${s.done.join(',')}` : '') + (Object.keys(s.doorCfg).length ? `&cc=${Object.entries(s.doorCfg).map(([k, v]) => `${k}:${v}`).join(',')}` : '') +
     (Object.keys(s.fn).length ? `&cn=${Object.entries(s.fn).map(([k, v]) => `${k}:${v}`).join(',')}` : '') + (gia ? `&gia=${gia}` : '') + (UI.stone ? '&ui=stone' : UI.door ? '&ui=door' : UI.simple ? '&ui=simple' : '&ui=full');
 }
 function writeHash(){
@@ -1995,16 +2008,19 @@ function buildStone(lay, apps){
   });
   const sg = new THREE.ExtrudeGeometry(sh, {depth:T_ST, bevelEnabled:false, curveSegments:10});
   sg.rotateX(Math.PI/2); sg.translate(0, H0, 0);   // (x,s) → (x, Y_TOP..H0, z=s)
-  const stone = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({color:STONES[state.stone].color, roughness:0.3, metalness:0.08, transparent:true, opacity:0.55, depthWrite:false, side:THREE.DoubleSide}));
+  const stone = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({map:stoneTex(state.stone), color:0xffffff, roughness:0.22, metalness:0.12, transparent:true, opacity:0.55, depthWrite:false, side:THREE.DoubleSide}));
   stone.renderOrder = 2; stone.raycast = () => {}; Q.stoneMesh = stone;
   gStone.add(stone);
+  if (state.ngat.len){ const lm = new THREE.MeshStandardMaterial({map:stoneTex(state.stone), roughness:0.22, metalness:0.12}), h = state.ngat.len;
+    const bx = (x0, x1, z0, z1) => { const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, h, z1 - z0), lm); m.position.set((x0 + x1) / 2, H0 + h / 2, (z0 + z1) / 2); m.raycast = () => {}; gStone.add(m); };
+    bx(0, LA + OV_E, 0, T_ST); bx(0, T_ST, T_ST, ZW); }   // len đá dọc 2 tường (bỏ qua tường chéo)
   gStone.add(new THREE.LineSegments(new THREE.EdgesGeometry(sg, 20), new THREE.LineBasicMaterial({color:0x5b5348})));
 
   // mối nối & mối ghép góc (dải đỏ sẫm trên mặt đá) + tên tấm
   const seamMat = new THREE.MeshBasicMaterial({color:0xb3261e});
   const seamBar = (p1, p2, text) => {
     const d = p2.clone().sub(p1), L = d.length();
-    const m = new THREE.Mesh(new THREE.BoxGeometry(L, 3, 8), seamMat);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(L, 3, 8), seamMat); m.userData.seam = true;
     m.position.copy(p1).add(p2).multiplyScalar(0.5); m.rotation.y = -Math.atan2(d.z, d.x); m.raycast = () => {};
     gStone.add(m);
     const lb = makeLabel(text, {h:30, color:'#b3261e', border:'#b3261e', pri:1.5}); lb.position.copy(p1).add(p2).multiplyScalar(0.5).add(V(0, 60, 0)); gSD.add(lb);
@@ -2686,7 +2702,7 @@ function roFit(){
   return {R0, ok, msg, place, fit, avW, avD, avH, hNeed, run, s0, floorY, top};
 }
 function buildRO(){
-  const F = Q.roFit; if (!F || !F.fit) return;
+  const F = Q.roFit; if (!F || !F.fit || UI.simple) return;   // Đơn giản / Mặt đá / Cánh: không có máy lọc
   const {R0, fit, run, s0, floorY} = F, mat = (c, o = 1) => new THREE.MeshStandardMaterial({color:c, roughness:0.45, transparent:o < 1, opacity:o, metalness:0.1});
   const add = (g, m, pos) => { const me = new THREE.Mesh(g, m); me.position.copy(pos); me.raycast = () => {}; gAppl.add(me); return me; };
   const box = (sA, sB, y0, y1, d0, d1, m) => { const a = P(run, sA, y0, d0), b = P(run, sB, y1, d1); return add(new THREE.BoxGeometry(Math.abs(b.x-a.x), Math.abs(b.y-a.y), Math.abs(b.z-a.z)), m, a.clone().add(b).multiplyScalar(0.5)); };
@@ -3149,10 +3165,10 @@ function syncItem(kind){
 function applyVis(){
   const m = state.mode, frameOn = m !== 3, fin = m === 5;
   gDims.visible = vis.dims && !fin; gWalls.visible = vis.wall; gCodes.visible = vis.code && frameOn && !fin;
-  gStone.visible = m === 2 || m === 3 || fin; gSD.visible = gCutLines.visible = !fin && (!UI.simple || UI.stone); gCutBox.visible = !fin;   // chế độ Đơn giản: chỉ khung, không chú thích mặt đá
+  gStone.visible = m === 2 || m === 3 || fin; gStone.children.forEach(o => { if (o.userData.seam) o.visible = !fin; }); gSD.visible = gCutLines.visible = !fin && (!UI.simple || UI.stone); gCutBox.visible = !fin;   // chế độ Đơn giản: chỉ khung, không chú thích mặt đá
   if (Q.stoneMesh){ const sm = Q.stoneMesh.material, solid = m === 3 || fin; sm.opacity = solid ? 0.97 : 0.55; sm.depthWrite = solid; sm.needsUpdate = true; }
   gFrame.visible = gFinish.visible = frameOn; gSlots.visible = frameOn && !fin && !UI.stone;
-  gFn.visible = vis.fn; gMep.visible = vis.fn || vis.mep; gHood.visible = vis.fn || vis.mep || fin; gAppl.visible = vis.fn || fin;
+  gFn.visible = vis.fn; gMep.visible = vis.fn || vis.mep; gHood.visible = (vis.fn || vis.mep || fin) && !UI.simple; gAppl.visible = vis.fn || fin;   // Đơn giản / Mặt đá / Cánh: không vẽ máy hút mùi; xem hoàn thiện: không vạch đỏ mối nối
   // chế độ công năng: khung inox mờ đi để thấy rõ đồ bên trong
   members.forEach(m => { if (m.material.userData.f) return; m.material.transparent = vis.fn; m.material.opacity = vis.fn ? 0.22 : 1; m.material.depthWrite = !vis.fn; m.material.needsUpdate = true; });
   members.forEach(m => { const on = (ROLE_COLOR.has(m.userData.type) ? vis.types[m.userData.type] !== false : vis.stocks[stockOf(m)] !== false) && (!UI.stone || memberBox(m).y[1] >= Y_TOP - 1); m.visible = on; m.userData.label.visible = on; });
@@ -3348,6 +3364,67 @@ function renderSimpleCards(){
     const T = frameTotal(); $('sKgAmt2').textContent = vnd(T); $('sBigAmt').textContent = short(T); $('sCostSum').innerHTML = `≈ <b>${short(T)}</b>`; buildCost(); writeHash(); };
 }
 // Tab Mặt đá: khung lấy nguyên từ tab Đơn giản; chỉnh loại đá, lợi đá, khổ đá; bản vẽ & dự toán đá
+// Vân đá giả lập (canvas) cho mặt đá: nền theo màu đá + hạt; kim sa: hạt vàng / bạc lấp lánh; đá vân: vài đường vân
+const _stoneTex = {};
+function stoneTex(k){
+  if (_stoneTex[k]) return _stoneTex[k];
+  const S = STONES[k], c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+  const base = new THREE.Color(S.color), dark = base.getHSL({}).l < 0.4, rnd = (a, b) => a + Math.random() * (b - a);
+  g.fillStyle = '#' + base.getHexString(); g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 9000; i++){ g.globalAlpha = rnd(0.2, 0.6); g.fillStyle = `hsl(${rnd(20, 45)},${rnd(3, 10)}%,${(dark ? rnd(4, 26) : rnd(58, 96))}%)`; const r = rnd(0.6, 2.4); g.fillRect(rnd(0, 512), rnd(0, 512), r, r); }
+  if (/kimsa/.test(k)){ const fine = k === 'g_kimsacam';
+    for (let i = 0; i < (fine ? 2600 : 1500); i++){ g.globalAlpha = rnd(0.55, 1); g.fillStyle = Math.random() < 0.72 ? `hsl(${rnd(36, 48)},${rnd(55, 85)}%,${rnd(52, 74)}%)` : `hsl(40,8%,${rnd(72, 92)}%)`;
+      g.beginPath(); g.arc(rnd(0, 512), rnd(0, 512), (fine ? rnd(0.5, 1) : rnd(0.7, 1.7)), 0, 6.3); g.fill(); } }
+  if (/van|vico_c|vico_e|alaska|rosso|titan/.test(k)) for (let v = 0; v < 6; v++){ g.globalAlpha = 0.16; g.strokeStyle = dark ? '#b9a07a' : '#8f8f8f'; g.lineWidth = rnd(1, 3);
+    g.beginPath(); let x = rnd(0, 512), y = 0; g.moveTo(x, y); while (y < 512){ x += rnd(-25, 25); y += rnd(10, 30); g.lineTo(x, y); } g.stroke(); }
+  g.globalAlpha = 1;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 450, 1 / 450); t.anisotropy = 8;
+  return _stoneTex[k] = t;
+}
+// Ngắt nước & cạnh đá: rãnh ngắt nước dưới mép trước, len đá chắn nước sát tường, kiểu mài cạnh trước
+const NGAT_CANH = {vat:'Vát 2 cạnh 2mm (mài bóng)', bo:'Bo tròn R5 cạnh trên', xien:'Vát xiên 45° bản 10mm'};
+function ngatSVG(){
+  const N = state.ngat, k = 2, T = T_ST * k, ov = OV_F * k, x0 = 20, yT = 40;   // mặt cắt mép trước (trái) + mép sau sát tường (phải)
+  const chamf = N.canh === 'bo' ? `M${x0 - 1},${yT - 1} L${x0 + 10},${yT - 1} Q${x0},${yT} ${x0 - 1},${yT + 10} Z` : N.canh === 'xien' ? `M${x0 - 1},${yT - 1} L${x0 + 20},${yT - 1} L${x0 - 1},${yT + 20} Z` : `M${x0 - 1},${yT - 1} L${x0 + 5},${yT - 1} L${x0 - 1},${yT + 5} Z`;   // phần cạnh bị mài đi
+  const fx = x0 + ov, gx = x0 + 12 * k;   // mặt khung; rãnh cách mép 12
+  const front = `<g>
+    <rect x="${x0}" y="${yT}" width="220" height="${T}" fill="#3a3a3c" stroke="#111"/>${N.drip ? `<rect x="${gx}" y="${yT + T - 8}" width="8" height="8.5" fill="#fff" stroke="#111"/>` : ''}<path d="${chamf}" fill="#fff"/>
+    <rect x="${fx}" y="${yT + T}" width="${30 * k}" height="${60 * k}" fill="#d7262e" stroke="#111"/><text x="${fx + 30}" y="${yT + T + 66}" text-anchor="middle" fill="#fff" font-size="10">xà 30×60</text>
+    <rect x="${fx - 18 * k}" y="${yT + T + 4}" width="${18 * k}" height="125" fill="none" stroke="#999" stroke-dasharray="4 3"/><text x="${fx - 18}" y="${yT + T + 145}" text-anchor="middle" fill="#888" font-size="10">cánh (lắp sau)</text>
+    ${N.drip ? `<path d="M${x0 + 120},${yT - 6} C${x0 + 60},${yT - 6} ${x0 - 8},${yT - 4} ${x0 - 6},${yT + 18} C${x0 - 4},${yT + T + 4} ${gx - 6},${yT + T + 2} ${gx - 4},${yT + T + 2}" fill="none" stroke="#1e88e5" stroke-width="1.6" marker-end="url(#ngD)"/>
+      <circle cx="${gx - 3}" cy="${yT + T + 14}" r="3" fill="#1e88e5"/><circle cx="${gx - 3}" cy="${yT + T + 26}" r="3" fill="#1e88e5"/>
+      <text x="${x0}" y="${yT + T + 44}" fill="#1565c0" font-size="10.5" font-weight="700"><tspan x="${x0}">rãnh 4×4</tspan><tspan x="${x0}" dy="13">cách mép 12</tspan><tspan x="${x0}" dy="13" font-weight="400">→ nước nhỏ giọt,</tspan><tspan x="${x0}" dy="13" font-weight="400">không vào cánh</tspan></text>` : `<text x="${x0}" y="${yT + T + 22}" fill="#b3261e" font-size="10.5">không có rãnh: nước men theo mặt dưới đá chảy vào cánh</text>`}
+    <line x1="${x0}" y1="${yT - 16}" x2="${fx}" y2="${yT - 16}" stroke="#1b7f3b" marker-start="url(#ngA)" marker-end="url(#ngA)"/><text x="${(x0 + fx) / 2}" y="${yT - 20}" text-anchor="middle" fill="#1b7f3b" font-weight="700" font-size="11">lợi đá ${OV_F}</text>
+    <text x="${x0}" y="${yT + T + 165}" fill="#1f3b66" font-weight="700" font-size="11">Mép trước · cạnh: ${NGAT_CANH[N.canh]}</text></g>`;
+  const bx = 330, wx = bx + 200, L = N.len * k * 0.6;
+  const back = `<g transform="translate(-310, ${yT + T + 215 + (N.len ? N.len * k * 0.6 : 0)})">
+    <rect x="${wx}" y="${yT - 60}" width="18" height="${T + 120}" fill="#d9d4cc" stroke="#999"/><text x="${wx + 9}" y="${yT + T + 75}" text-anchor="middle" fill="#666" font-size="10">tường</text>
+    <rect x="${bx}" y="${yT}" width="${wx - bx - 6}" height="${T}" fill="#3a3a3c" stroke="#111"/>
+    ${N.len ? `<rect x="${wx - 6 - T}" y="${yT - L}" width="${T}" height="${L}" fill="#3a3a3c" stroke="#111"/><text x="${wx - 30 - T}" y="${yT - L / 2}" text-anchor="end" fill="#333" font-size="10.5">len đá cao ${N.len}, dán keo vào tường</text>
+      <circle cx="${wx - 6 - T - 4}" cy="${yT - 3}" r="4" fill="#9ccfff" stroke="#1e88e5"/>` : ''}
+    <circle cx="${wx - 3}" cy="${yT + 2}" r="4" fill="#9ccfff" stroke="#1e88e5"/>
+    <text x="${bx}" y="${yT + T + 22}" fill="#1565c0" font-size="10.5">• silicone khe đá–tường ~3mm${N.len ? ' + chân len' : ''}</text>
+    <text x="${bx}" y="${yT + T + 165}" fill="#1f3b66" font-weight="700" font-size="11">Mép sau sát tường · ${N.len ? `len đá cao ${N.len}` : 'không len – ốp tường riêng'}</text></g>`;
+  return `<svg viewBox="0 0 480 ${2 * (yT + T) + 395 + (N.len ? N.len * k * 0.6 : 0)}" width="100%" style="max-width:520px;display:block;background:#fff;border:1px solid #e1e4ea;border-radius:8px;margin:6px 0" font-family="Segoe UI,Roboto,Arial">
+    <defs><marker id="ngA" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 z" fill="context-stroke"/></marker>
+      <marker id="ngD" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#1e88e5"/></marker></defs>${front}${back}</svg>`;
+}
+function ngatNotesHTML(){
+  const N = state.ngat, lenM = ((LA + OV_E) + (ZW - T_ST)) / 1000;
+  return `<ol>
+    ${N.drip ? `<li><b>Rãnh ngắt nước</b> dưới mặt đá, chạy suốt mép trước và 2 đầu hồi: rộng 4, sâu 4, <b>cách mép 12mm</b> (cắt bằng máy cắt trước khi lắp). Nước chảy tràn mép đá sẽ nhỏ giọt tại rãnh, không men vào mặt dưới đá và cánh tủ.</li>` : ''}
+    <li><b>Cạnh trước & 2 đầu hồi:</b> ${NGAT_CANH[N.canh]}, mài bóng. Cạnh sát tường để mộc.</li>
+    ${N.len ? `<li><b>Len đá chắn nước</b> cao ${N.len}, dày ${T_ST}, cùng loại đá, dán dọc 2 tường (≈ ${lenM.toFixed(2)} m dài, nối ở góc theo mối ghép góc L). Chân len đặt trên mặt đá, trám silicone trung tính khe chân len và khe len ↔ tường.</li>`
+      : `<li><b>Không làm len đá:</b> tường sau ốp gạch / kính riêng; trám silicone trung tính kín khe giữa mặt đá và tường (khe ~3mm) trước khi ốp.</li>`}
+    <li><b>Lỗ chậu:</b> khoét theo dưỡng của hãng; chậu bán âm đặt hèm, trám silicone kín chu vi vành chậu, lau sạch keo thừa. Mép cắt lỗ chậu tẩm keo chống thấm cho đá.</li>
+    <li><b>Lỗ bếp:</b> mép cắt mài phẳng, không cần chống thấm; chừa khe 2–3mm quanh thân bếp theo dưỡng.</li>
+  </ol>`;
+}
+$('ngCanh').innerHTML = Object.entries(NGAT_CANH).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+$('ngDrip').onchange = e => { state.ngat.drip = e.target.checked ? 1 : 0; build(); };
+$('ngLen').onchange = e => { state.ngat.len = +e.target.value; build(); };
+$('ngCanh').onchange = e => { state.ngat.canh = e.target.value; build(); };
+$('magicBtn').onclick = () => { setMode(state.mode === 5 ? 2 : 5); renderStone(); };
 function renderStone(){
   if (!UI.stone) return;
   const ST = Q.stone, H0 = Y_TOP + T_ST, sk = Q.apps.find(a => a.kind === 'sink'), ck = Q.apps.find(a => a.kind === 'cook');
@@ -3366,6 +3443,8 @@ function renderStone(){
   for (const [sid, fid] of Object.entries(ST_DIM)) if (document.activeElement !== $(sid)) $(sid).value = $(fid).value;
   $('stT').textContent = T_ST; $('stSD').textContent = SD; $('stH0').textContent = H0;
   $('stOv').innerHTML = overhangSVG();
+  $('ngDrip').checked = !!state.ngat.drip; $('ngLen').value = state.ngat.len; $('ngCanh').value = state.ngat.canh; $('ngSvg').innerHTML = ngatSVG();
+  const fin = state.mode === 5; $('magicBtn').classList.toggle('on', fin); $('magicBtn').textContent = fin ? '📐 Về bản vẽ kỹ thuật' : '🪄 Xem hoàn thiện';
   const R = rulesData().filter(r => r.g === 'da'), bad = R.filter(r => !r.ok), C = costData(), sec = C.secs[0];
   $('stRes').innerHTML = `<div class="sres${bad.length ? ' bad' : ''}"><div class="big">${bad.length ? `✗ Mặt đá còn ${bad.length} điều chưa đạt` : '✓ Mặt đá đạt'} · ≈ ${short(sec.sub)}</div>
     ${ST.pieces.length} tấm (${ST.pieces.map(pc => `${pc.name} ${pc.len}`).join(' · ')}) · ${ST.seams.length} mối nối thẳng + 1 mối ghép góc · ${Q.stoneArea.toFixed(2)} m² ≈ ${C.mdStone.toFixed(2)} md${bad.length ? '<br>' : ''}
@@ -4278,7 +4357,7 @@ function stoneHTML(){
   if (ST.seams.length) h += `<tr><td>Mối nối thẳng</td><td class="n">${ST.seams.map(m => `cạnh ${m.run} cách góc ${m.s}`).join('<br>')}</td></tr>`;
   Q.taps.forEach(t => h += `<tr><td>${t.name} – cạnh ${t.run}</td><td class="n">khoan <b>Ø${t.dia}</b><br>tâm cách góc tường ${t.s}, cách mép đá trước ${SD - t.d}</td></tr>`);
   Q.apps.forEach(a => { const r = holeRect(a);
-    h += `<tr><td><b>${a.name}</b> – cạnh ${a.run}<br><span class="small">${a.note ?? 'Góc lỗ bo R10 chống nứt.'}</span></td><td class="n">khoét <b>${a.W}×${a.D}</b> R${a.R}<br>tâm cách đầu đá cạnh ${a.run} ${a.dEff}<br>mép lỗ cách mép trước ${r.f}</td></tr>`; });
+    h += `<tr><td><b>${a.name}</b> – cạnh ${a.run}<br><span class="small">${a.note ?? 'Góc lỗ bo R10 chống nứt.'}</span></td><td class="n">khoét <b>${a.W}×${a.D}</b> R${a.R}<br>tâm cách đầu đá cạnh ${a.run} ${a.dEff}<br>mép lỗ cách mép trước ${r.f} · cách đầu đá ${Math.round(RUN[a.run].end - r.s1)}<br><span class="small">dải đá sau lỗ ~${Math.round(r.dB)} (tới tường – đo lại theo tường thật)</span></td></tr>`; });
   return h + `</tbody></table><div class="small">Khổ đá tối đa ${SLAB}mm. Mối nối đặt cách mép lỗ ≥ 150.</div>`;
 }
 function plateHTML(){
@@ -4891,7 +4970,13 @@ function stoneReportHTML(autoPrint){
     <div class="small">Nét đỏ = mối nối · nét cam = lỗ khoét${Q.taps.length ? ' / lỗ vòi · số cam = vị trí mép lỗ / tâm lỗ vòi tính từ góc tường' : ' · số cam = vị trí mép lỗ tính từ góc tường · vòi lắp trên chậu, không khoan đá'}.</div>${stoneSVG(230)}
     <h2>Tấm đá, lỗ khoét${Q.taps.length ? ', lỗ khoan' : ''}</h2>${stoneHTML()}
     <h2 class="pb">Khung đỡ đá – xà & đố trên hộp ${state.sec.red} (mặt trên phẳng, đá đặt lên)</h2>${frameSVG('top', 205)}
+    <h2>Định vị lỗ khoét – đo từ mép đá trước & đầu đá, không đo từ tường</h2>
+    <ol><li>Tường thật hiếm khi thẳng và vuông góc: lệch 1° trên 2,2m là ~38mm ở đầu cạnh kia. Vì vậy vị trí lỗ lấy theo <b>mép đá trước</b> (song song mặt khung) và <b>đầu đá</b>, không đo từ tường hay góc tường.</li>
+      <li><b>Làm dưỡng ngay trên khung đã lắp</b> (giấy cứng / ván ép mỏng): đánh dấu lỗ chậu, lỗ bếp nằm giữa ô khung giới hạn bởi các đố viền (khe khung ↔ mép lỗ theo bản vẽ khung), rồi mới cắt đá.</li>
+      <li>Dải đá sau lỗ (lỗ chậu ~${Math.round(holeRect(Q.apps.find(a => a.kind === 'sink') || Q.apps[0]).dB)}mm) thay đổi theo độ thẳng của tường – mép sau đá cắt theo tường thật, chừa khe ~3mm trám silicone.</li>
+      <li>Tấm có lỗ khoét lớn: vận chuyển dựng đứng, có nẹp gỗ đỡ dải đá trước / sau lỗ; nếu được, khoét lỗ tại công trình sau khi đặt thử.</li></ol>
     <h2>Lợi đá so với mặt khung</h2>${overhangSVG()}
+    <h2>Ngắt nước & cạnh đá</h2>${ngatSVG()}${ngatNotesHTML()}
     <h2>Lưu ý gia công & lắp đá</h2>${stoneNotesHTML()}
     <h2>Khối lượng mặt đá</h2><table><tbody><tr><td>Diện tích đá</td><td class="n">${Q.stoneArea.toFixed(2)} m² ≈ ${C.mdStone.toFixed(2)} md (sâu ${SD})</td></tr><tr><td>Mối nối thẳng · mối ghép góc L</td><td class="n">${Q.stone.seams.length} · 1</td></tr><tr><td>Lỗ khoét${Q.taps.length ? ' · lỗ khoan' : ''}</td><td class="n">${Q.apps.length}${Q.taps.length ? ' · ' + Q.taps.length : ' (không khoan lỗ vòi)'}</td></tr></tbody></table>`;
   return `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mặt đá bếp chữ L ${LA + OV_E}×${ZW} – bản vẽ cho thợ đá</title><style>${css}</style></head><body>
