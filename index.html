@@ -3371,7 +3371,7 @@ function renderStone(){
     ${ST.pieces.length} tấm (${ST.pieces.map(pc => `${pc.name} ${pc.len}`).join(' · ')}) · ${ST.seams.length} mối nối thẳng + 1 mối ghép góc · ${Q.stoneArea.toFixed(2)} m² ≈ ${C.mdStone.toFixed(2)} md${bad.length ? '<br>' : ''}
     ${bad.map(r => `✗ ${r.title} – hiện ${r.val}`).join('<br>')}</div>`;
   $('stCutSum').textContent = `${ST.pieces.length} tấm · ${Q.apps.length + Q.taps.length} lỗ`;
-  $('stCut').innerHTML = `<div class="small" style="margin-top:6px">Đơn vị mm, mốc 0 = góc tường. Nét đỏ = mối nối, nét cam = lỗ khoét / lỗ vòi.</div>${stoneSVG(170)}${stoneHTML()}`;
+  $('stCut').innerHTML = `<div class="small" style="margin-top:6px">Đơn vị mm, mốc 0 = góc tường. Nét đỏ = mối nối, nét cam = lỗ khoét${Q.taps.length ? ' / lỗ vòi' : ' (vòi lắp trên chậu – không khoan đá)'}.</div>${stoneSVG(170)}${stoneHTML()}`;
   const rc = $('stRuleCard'); rc.classList.toggle('ok', !bad.length); rc.classList.toggle('bad', bad.length > 0);
   $('stRuleSum').textContent = bad.length ? `✗ ${bad.length} mục chưa đạt / ${R.length}` : `✓ Đạt hết ${R.length}/${R.length}`;
   $('stRuleHost').innerHTML = rulesHTML(R);
@@ -4888,12 +4888,12 @@ function stoneReportHTML(autoPrint){
     ${slantMeasured() ? '' : `<div class="warn" style="background:#fde7e4;color:#b3261e;font-weight:700;border:2px solid #e57368">⚠ CHƯA ĐO ĐỘ CHÉO TƯỜNG – đo khe đá ↔ tường dọc 2 cạnh trước khi cắt. Khe > ${REINF_MIN}mm phải có ke đỡ đá trên khung.</div>`}
     <div class="imgs"><img src="${iso}"><img src="${top}"></div>
     <h2 class="pb">Bản vẽ mặt đá – nhìn từ trên xuống (đơn vị mm, mốc 0 = góc tường)</h2>
-    <div class="small">Nét đỏ = mối nối · nét cam = lỗ khoét / lỗ vòi · số cam = vị trí mép lỗ / tâm lỗ vòi tính từ góc tường.</div>${stoneSVG(230)}
-    <h2>Tấm đá, lỗ khoét, lỗ khoan</h2>${stoneHTML()}
+    <div class="small">Nét đỏ = mối nối · nét cam = lỗ khoét${Q.taps.length ? ' / lỗ vòi · số cam = vị trí mép lỗ / tâm lỗ vòi tính từ góc tường' : ' · số cam = vị trí mép lỗ tính từ góc tường · vòi lắp trên chậu, không khoan đá'}.</div>${stoneSVG(230)}
+    <h2>Tấm đá, lỗ khoét${Q.taps.length ? ', lỗ khoan' : ''}</h2>${stoneHTML()}
     <h2 class="pb">Khung đỡ đá – xà & đố trên hộp ${state.sec.red} (mặt trên phẳng, đá đặt lên)</h2>${frameSVG('top', 205)}
     <h2>Lợi đá so với mặt khung</h2>${overhangSVG()}
     <h2>Lưu ý gia công & lắp đá</h2>${stoneNotesHTML()}
-    <h2>Khối lượng mặt đá</h2><table><tbody><tr><td>Diện tích đá</td><td class="n">${Q.stoneArea.toFixed(2)} m² ≈ ${C.mdStone.toFixed(2)} md (sâu ${SD})</td></tr><tr><td>Mối nối thẳng · mối ghép góc L</td><td class="n">${Q.stone.seams.length} · 1</td></tr><tr><td>Lỗ khoét · lỗ khoan</td><td class="n">${Q.apps.length} · ${Q.taps.length}</td></tr></tbody></table>`;
+    <h2>Khối lượng mặt đá</h2><table><tbody><tr><td>Diện tích đá</td><td class="n">${Q.stoneArea.toFixed(2)} m² ≈ ${C.mdStone.toFixed(2)} md (sâu ${SD})</td></tr><tr><td>Mối nối thẳng · mối ghép góc L</td><td class="n">${Q.stone.seams.length} · 1</td></tr><tr><td>Lỗ khoét${Q.taps.length ? ' · lỗ khoan' : ''}</td><td class="n">${Q.apps.length}${Q.taps.length ? ' · ' + Q.taps.length : ' (không khoan lỗ vòi)'}</td></tr></tbody></table>`;
   return `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mặt đá bếp chữ L ${LA + OV_E}×${ZW} – bản vẽ cho thợ đá</title><style>${css}</style></head><body>
     ${body}
     ${autoPrint ? '<script>window.onload = () => setTimeout(() => window.print(), 300);<\/script>' : ''}
