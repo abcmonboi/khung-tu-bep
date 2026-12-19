@@ -76,6 +76,16 @@
   #ovSvg{background:#f7f9fc;border-radius:10px;padding:2px 8px}
   .roBad{background:#fde7e4 !important;color:#8c1d18 !important}
   .steps{margin:4px 0 2px 16px;padding:0}.steps li{margin:3px 0}
+  /* chế độ Đơn giản: chỉ khung, phương án Tối ưu */
+  #uiMode{display:flex;margin:0 0 8px}#uiMode button{flex:1;font-size:12.5px}
+  #simple{display:none}
+  body.ui-simple #simple{display:block}
+  body.ui-simple #ltabs, body.ui-simple #left details.sec, body.ui-simple #vmode, body.ui-simple #rulesBadge, body.ui-simple #ruleCard, body.ui-simple #csv{display:none !important}
+  .sapp{display:grid;grid-template-columns:44px 96px 1fr 76px;gap:5px;align-items:center;margin-top:6px;font-size:12px}
+  .sapp span{color:var(--md-on-sv,#556);text-align:right}.sapp input{width:100%;text-align:right}
+  .sres{margin-top:10px;border-radius:12px;padding:8px 10px;font-size:12px;line-height:1.5;background:#eef8f1;border:1px solid #b6dfc2}
+  .sres.bad{background:#fff3f2;border-color:#f0b4ad}
+  .sres .big{font-size:15px;font-weight:700}
   .secg{display:grid;grid-template-columns:1fr 78px 64px;gap:4px 6px;align-items:center;margin:6px 0 2px;font-size:12px}
   .secg .sh{font-size:10.5px;color:var(--md-on-sv,#667);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
   .secg select{padding:4px 5px;font-size:12px}
@@ -313,9 +323,31 @@ setTimeout(() => { const l = document.getElementById('loading');
 
 <div id="left" class="panel">
   <div class="grab"></div>
+  <div class="seg" id="uiMode"><button data-ui="simple">⭐ Đơn giản – chỉ khung</button><button data-ui="full">⚙️ Đầy đủ</button></div>
   <h1 id="mainTitle">KHUNG XƯƠNG TỦ BẾP DƯỚI CHỮ L – INOX 304</h1>
   <div class="sub" id="sub"></div>
   <div class="warn" id="warn"></div>
+  <div id="simple">
+    <div class="desc">Khung inox phương án <b>⭐ Tối ưu</b>: gia cường riêng khoang chậu & bếp, chỗ khác hộp nhẹ. Chỉ cần nhập kích thước và vị trí chậu, bếp – khung, bảng cắt, dự toán khung tự tính.</div>
+    <div class="dimg">
+      <span class="dh">Kích thước (mm)</span><span></span>
+      <span>Dài cạnh A (tính từ góc tường)</span><input id="sA" type="number" step="10">
+      <span>Dài cạnh B (tính từ góc tường)</span><input id="sB" type="number" step="10">
+      <span>Sâu khung</span><input id="sD" type="number" step="10">
+      <span>Cao mặt đá hoàn thiện</span><input id="sH" type="number" step="5">
+      <span>Tường cạnh B lệch tối đa (0 = tường thẳng)</span><input id="sW" type="number" step="10">
+    </div>
+    <div class="opt2"><span>Hướng chữ L</span><select id="sSide"><option value="R">Cạnh B bên PHẢI cạnh A</option><option value="L">Cạnh B bên TRÁI cạnh A</option></select></div>
+    <div class="row">Đá dày (mm):<span class="stb" id="sT"></span></div>
+    <div class="dimg">
+      <span class="dh">Chậu & bếp (2 khoang được gia cường)</span><span></span>
+    </div>
+    <div class="sapp"><b>Chậu</b><select id="sSinkRun"><option value="A">Cạnh A</option><option value="B">Cạnh B</option><option value="none">Không có</option></select>
+      <span>tâm cách đầu hồi</span><input id="sSinkD" type="number" step="10"></div>
+    <div class="sapp"><b>Bếp</b><select id="sCookRun"><option value="A">Cạnh A</option><option value="B">Cạnh B</option><option value="none">Không có</option></select>
+      <span>tâm cách đầu hồi</span><input id="sCookD" type="number" step="10"></div>
+    <div id="sRes"></div>
+  </div>
 
 
   <details class="sec" open data-key="dim" data-tab="📏 Kích thước"><summary>Kích thước tủ (mm)</summary>
@@ -807,7 +839,7 @@ const CORNER = {
   kin:'Bịt kín ô góc bằng tấm chặn, không dùng. Khoang đầu A trở thành khoang thường.',
 };
 const vis = {mep:false, fn:false, dims:true, wall:true, code:false, types:{RED:true,POST:true,BLUE:true,YEL:true,GREEN:true,GRAY:true}};
-let initView = 'iso', initSel = '', initTab = '';
+let initView = 'iso', initSel = '', initTab = '', initUI = '';
 (function readHash(){
   const h = decodeURIComponent(location.hash.slice(1));
   if (!h) return;
@@ -859,6 +891,7 @@ let initView = 'iso', initSel = '', initTab = '';
   if (q.get('v')) initView = q.get('v');
   if (q.get('sel')) initSel = q.get('sel');
   if (q.get('tab')) initTab = q.get('tab');
+  if (['simple','full'].includes(q.get('ui'))) initUI = q.get('ui');
 })();
 function hashStr(){
   const s = state, it = o => [o.type, o.run, o.d].concat('f' in o ? [o.f ?? ''] : []).join(',');
@@ -868,7 +901,7 @@ function hashStr(){
     `&bep=${it(s.cook)}&chau=${it(s.sink)}&mrb=${it(s.dw)}&lo=${it(s.oven)}` +
     `&canh=${s.doors}&opA=${s.spA}&opB=${s.spB}&h=${s.spH}&cay=${s.bar.L},${s.bar.trim}&cng=${s.fnCorner}&bat=${s.dish}&da=${s.stone}&gt=${[s.tile.size, s.tile.h, s.tile.w, s.tile.joint, s.tile.waste, s.tile.mode, s.tile.box].join(',')}` + (s.cook.model ? `&tb=${encodeURIComponent(s.cook.model)}` : '') + (s.sink.model ? `&tc=${encodeURIComponent(s.sink.model)}` : '') +
     (s.cook.type === 'custom' ? `&kb=${s.cook.cw},${s.cook.cd},${s.cook.fuel}` : '') + (s.sink.type === 'custom' ? `&kc=${s.sink.cw},${s.sink.cd},${s.sink.cr},${s.sink.mount}` : '') + `&lc=${s.plinth}&day=${s.base.mode},${s.base.mat}&pa=${s.prof}&tk=${SEC_HASH.map(k => s.sec[k].replace(/×/g, 'x')).join(',')}&tai=${s.load}&bk=${s.maxBay}&hm=${s.hood}&hb=${s.hb.mat},${s.hb.ceil}&tm=${s.hoodMount}&ro=${s.ro.model},${s.ro.loc},${s.ro.W},${s.ro.Dp},${s.ro.H}` + (s.done.length ? `&xong=${s.done.join(',')}` : '') + (Object.keys(s.doorCfg).length ? `&cc=${Object.entries(s.doorCfg).map(([k, v]) => `${k}:${v}`).join(',')}` : '') +
-    (Object.keys(s.fn).length ? `&cn=${Object.entries(s.fn).map(([k, v]) => `${k}:${v}`).join(',')}` : '') + (gia ? `&gia=${gia}` : '');
+    (Object.keys(s.fn).length ? `&cn=${Object.entries(s.fn).map(([k, v]) => `${k}:${v}`).join(',')}` : '') + (gia ? `&gia=${gia}` : '') + (UI.simple ? '&ui=simple' : '');
 }
 const writeHash = () => history.replaceState(null, '', hashStr());
 
@@ -2493,7 +2526,7 @@ function build(){
       ? `<b>Giằng xám hạ ${BM.t + 1}mm</b> so với mặt xà đáy xanh (= tấm ${BM.t}mm + 1mm keo/đệm), thêm 2 giằng sát xà trước/sau đỡ mép tấm → mặt tấm phẳng mặt xà, mép không lộ, kéo đồ không vướng. ${BM.note}`
       : `Giằng xám phẳng mặt xà đáy; tấm trùm lên trên tới tim đố, bắt rive / keo. Dễ làm nhưng lộ mép tấm. ${BM.note}`; }
   renderFnPanel(Q.bays);
-  applyVis(); buildCutList(); buildCost(); writeHash();
+  applyVis(); buildCutList(); buildCost(); renderSimple(); writeHash();
 }
 // đồng bộ ô số + thanh trượt (vị trí theo chiều dài & theo chiều sâu)
 const ITEM_KEYS = ['cook','sink','dw','oven'];
@@ -2591,6 +2624,59 @@ function openTab(k){
 }
 openTab(localStorage.getItem('kb_tab') || 'dim');
 $('rulesBadge').onclick = () => { openTab('rules'); if (isMobile()) openSheet('left'); };
+
+/* ======================= CHẾ ĐỘ ĐƠN GIẢN – CHỈ KHUNG ======================= */
+// Khoá phương án Tối ưu, chỉ xem khung, chỉ hỏi các số ảnh hưởng tới khung. Bảng cắt / dự toán / bản in chỉ còn phần khung.
+const UI = {simple:false};
+const simpleLast = {sink:'am', cook:'mama6632'};   // nhớ loại chậu / bếp khi chọn "Không có" rồi bật lại
+function setUI(mode){
+  UI.simple = mode === 'simple';
+  document.body.classList.toggle('ui-simple', UI.simple);
+  document.querySelectorAll('#uiMode button').forEach(b => b.classList.toggle('on', b.dataset.ui === mode));
+  try { localStorage.setItem('kb_ui', mode); } catch(e) {}
+  if (UI.simple){
+    if (state.prof !== 'toiuu'){ $('oProf').value = 'toiuu'; $('oProf').onchange({target:$('oProf')}); }
+    if (state.mode !== 1) setMode(1);
+    if (state.load !== 100){ state.load = 100; }
+  } else openTab(localStorage.getItem('kb_tab') || 'dim');
+  build();
+}
+document.querySelectorAll('#uiMode button').forEach(b => b.onclick = () => setUI(b.dataset.ui));
+// ô nhập đơn giản ghi thẳng vào ô đầy đủ rồi kích hoạt → dùng chung đúng 1 đường xử lý
+const S_DIM = {sA:'dLA', sB:'dLB', sD:'dD', sH:'dH', sW:'dW'};
+for (const [sid, fid] of Object.entries(S_DIM)) $(sid).onchange = e => { $(fid).value = e.target.value; $(fid).onchange({target:$(fid)}); };
+$('sSide').onchange = e => { $('oSide').value = e.target.value; $('oSide').onchange({target:$('oSide')}); };
+$('sT').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (b){ $('dT').value = b.dataset.st; $('dT').onchange({target:$('dT')}); } });
+for (const k of ['sink', 'cook']){ const P0 = 'o' + ITEM_ID[k], C = k === 'sink' ? 'Sink' : 'Cook';
+  $('s' + C + 'Run').onchange = e => {
+    const v = e.target.value, st = state[k];
+    if (v === 'none'){ if (st.type !== 'none') simpleLast[k] = st.type; st.type = 'none'; }
+    else { if (st.type === 'none') st.type = simpleLast[k]; st.run = v; }
+    $(P0).value = st.type; $(P0 + 'Run').value = st.run; build();
+  };
+  $('s' + C + 'D').onchange = e => { state[k].d = Math.max(0, +e.target.value || 0); build(); };
+}
+function renderSimple(){
+  if (!UI.simple) return;
+  for (const [sid, fid] of Object.entries(S_DIM)) if (document.activeElement !== $(sid)) $(sid).value = $(fid).value;
+  $('sSide').value = state.side;
+  $('sT').innerHTML = [12, 18, 20, 30].map(v => `<button data-st="${v}"${v === T_ST ? ' class="on"' : ''}>${v}</button>`).join('');
+  for (const k of ['sink', 'cook']){ const C = k === 'sink' ? 'Sink' : 'Cook', st = state[k], placed = Q.apps.find(a => a.kind === k);
+    $('s' + C + 'Run').value = st.type === 'none' ? 'none' : st.run;
+    $('s' + C + 'D').value = placed?.dEff ?? st.d; $('s' + C + 'D').disabled = st.type === 'none'; }
+  // kết quả: khung có đạt không + tiền khung + cây inox theo tiết diện
+  const C = costData(), plans = C.plans, bad = (Q.spans || []).filter(x => !x.ok), pw = Q.post?.worst, ok = !bad.length && (!pw || pw.kg >= pw.load);
+  const wH = (Q.spans || []).filter(x => x.hole).sort((a, b) => b.d / b.lim - a.d / a.lim)[0];
+  $('sRes').innerHTML = `<div class="sres${ok ? '' : ' bad'}">
+    <div class="big">${ok ? '✓ Khung đạt' : '✗ Khung chưa đạt'} · ≈ ${short(C.grand)}</div>
+    ${wH ? `Khoang chậu/bếp: xà ${wH.st} nhịp ${wH.L}mm võng ${wH.d.toFixed(1)} / cho phép ${wH.lim.toFixed(1)}mm (đá + chậu + 100kg tì).<br>` : ''}
+    ${bad.length ? `Nhịp không đạt: ${bad.map(x => `${x.run} ${x.s0}→${x.s1}`).join(', ')} – tô đỏ trên mô hình.<br>` : ''}
+    ${pw ? `Cột: tải nặng nhất ~${Math.round(pw.load)}kg, chịu ~${Math.round(pw.kg)}kg.<br>` : ''}
+    <b>Mua:</b> ${Object.entries(plans).map(([st, p]) => `hộp ${st} × ${p.bins.length} cây`).join(' · ')} + ${Q.legs} đế tăng chỉnh${Q.plate ? ' + tấm 3mm gia cố tường chéo' : ''}.
+    <div class="small">Tiền khung gồm vật tư, công hàn, vận chuyển + lắp và 5% dự phòng; chưa gồm đá, cánh, phụ kiện. Bảng cắt & đơn giá ở panel bên phải.</div>
+    <div class="row"><button id="sPrint">🖨 In bản vẽ khung cho thợ</button></div></div>`;
+  $('sPrint').onclick = printReport;
+}
 
 /* ======================= THUẬT NGỮ KỸ THUẬT ======================= */
 // [nhóm, khoá, tên, [tên gọi khác], giải thích, tự gạch chân trên trang? (mặc định có)]
@@ -3212,8 +3298,7 @@ function buildCutList(){
     <div class="row" style="font-size:12px">Cây dài <input id="barL" type="number" step="500" style="width:70px" value="${bl.L}"> · bỏ mỗi đầu <input id="barT" type="number" step="5" style="width:52px" value="${bl.trim}"> mm · mạch cắt 3 · thanh vát +${ANGLE_ALLOW}</div>`;
   h += stockHTML(plans);
   h += `<details class="cut"><summary>Sơ đồ cắt gợi ý từng cây</summary>${plansHTML(plans)}</details>`;
-  h += `<div class="lbl">Gia công mặt đá (dày ${T_ST})</div>` + stoneHTML();
-  h += extrasHTML();
+  if (!UI.simple) h += `<div class="lbl">Gia công mặt đá (dày ${T_ST})</div>` + stoneHTML() + extrasHTML();
   h += `<div class="small">• Chiều dài cắt tính theo kiểu <b>hàn giáp mối</b>: xà dọc chạy suốt, đố ngang kẹp giữa.<br>
   • Hộp 20×40 vàng / xanh lá gộp chung vật tư với 20×40 xanh dương khi mua.<br>
   • Thanh vàng (tường chéo) là kích thước lý thuyết – <b>đo lại tường thực tế</b> trước khi cắt.<br>
@@ -3291,6 +3376,7 @@ function costData(){
       row(s3, 'Keo dán gạch + keo ron', +T.area.toFixed(2), 'm²', 'the_vt', T.vt);
     }
   }
+  if (UI.simple) secs.splice(1);   // chế độ đơn giản: chỉ dự toán khung
   let total = 0;
   secs.forEach(s => { s.sub = s.rows.reduce((a,r) => a + r.amount, 0); total += s.sub; });
   const cont = total * 0.05;
@@ -3335,7 +3421,7 @@ function updateSummary(total, bars, md){
   }
   lastTotal = total;
   const bl = state.bar.L / 1000;
-  $('sum').innerHTML = `Dự toán ≈ <b>${short(total)}</b> · ${bars} cây inox ${bl}m · đá ${md.toFixed(2)} md ${delta}`;
+  $('sum').innerHTML = UI.simple ? `Khung ≈ <b>${short(total)}</b> · ${bars} cây inox ${bl}m ${delta}` : `Dự toán ≈ <b>${short(total)}</b> · ${bars} cây inox ${bl}m · đá ${md.toFixed(2)} md ${delta}`;
   $('mtitle').innerHTML = `<b>Chữ L ${LA}×${LB}</b> · ≈ <b>${short(total)}</b> · ${bars} cây inox${delta}`;
 }
 
@@ -3644,18 +3730,17 @@ function printReport(){
   const body = `<h1>KHUNG TỦ BẾP DƯỚI CHỮ L – INOX 304 · ${profTitle()}</h1>
     <div>${opt.join('<br>')}</div>
     ${warns ? `<div class="warn">${warns}</div>` : ''}
-    <h2>Nguyên tắc thiết kế (kiểm tra trước khi làm)</h2>${rulesHTML(rulesData())}
-    <h2>Chuẩn bị điện nước & hoàn thiện</h2>${checksData().map(c => `<div class="rk ${c.done ? 'ok' : 'bad'}"><i>${c.done ? '✓ đã chốt' : '☐ chưa chốt'}</i> <b>${c.title}</b><br>${c.lines.map(l => `<span class="why">${l}</span>`).join('<br>')}</div>`).join('')}
+    <h2>Nguyên tắc thiết kế (kiểm tra trước khi làm)</h2>${rulesHTML(UI.simple ? rulesData().filter(r => r.g === 'khung') : rulesData())}
+    ${UI.simple ? '' : `<h2>Chuẩn bị điện nước & hoàn thiện</h2>${checksData().map(c => `<div class="rk ${c.done ? 'ok' : 'bad'}"><i>${c.done ? '✓ đã chốt' : '☐ chưa chốt'}</i> <b>${c.title}</b><br>${c.lines.map(l => `<span class="why">${l}</span>`).join('<br>')}</div>`).join('')}`}
     <div class="imgs"><img src="${iso}"><img src="${top}"></div>
     <h2 class="pb">Bản vẽ 2D khung</h2>${drawingsHTML()}
-    <h2 class="pb">Công năng từng khoang</h2><img src="${fnImg}">
+    ${UI.simple ? '' : `<h2 class="pb">Công năng từng khoang</h2><img src="${fnImg}">`}
     <h2 class="pb">Bảng cắt phôi</h2>${cutListHTML(true)}
     <h2 class="pb">Vật tư mua (cây ${state.bar.L/1000}m, bỏ ${state.bar.trim}mm mỗi đầu)</h2>${stockHTML(C.plans)}
     <h2>Sơ đồ cắt từng cây</h2>${plansHTML(C.plans)}
-    <h2>Mặt đá dày ${T_ST}</h2>${stoneHTML()}
-    ${extrasHTML()}
+    ${UI.simple ? '' : `<h2>Mặt đá dày ${T_ST}</h2>${stoneHTML()}${extrasHTML()}`}
     <h2 class="pb">Lưu ý thi công & nghiệm thu</h2>${siteNotesHTML()}
-    <h2>Dự toán (tóm tắt)</h2><table><tbody>${costRows}</tbody></table>`, gl = glossPrintHTML(body);
+    <h2>${UI.simple ? 'Dự toán khung' : 'Dự toán (tóm tắt)'}</h2><table><tbody>${costRows}</tbody></table>`, gl = glossPrintHTML(body);
   win.document.write(`<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Khung tủ bếp chữ L – bản in cho thợ</title><style>${css}</style></head><body>
     ${body}
     ${gl ? `<h2 class="pb">Giải thích thuật ngữ</h2>${gl}` : ''}
@@ -3685,6 +3770,7 @@ if (innerWidth <= 1100 && innerWidth > 820) { $('right').classList.add('min'); $
 curView = VIEW_KEYS.includes(initView) ? initView : 'iso';
 { const v = viewOf(curView); camera.position.copy(v.p); controls.target.copy(v.t); }
 { const g = groups.find(g => g.code === initSel); if (g) selectGroup(g.key); }
+{ const m = initUI || (location.hash.length > 1 ? 'full' : (localStorage.getItem('kb_ui') || 'full')); if (m === 'simple') setUI('simple'); else document.querySelector('#uiMode [data-ui="full"]').classList.add('on'); }
 if (['cut','cost','left'].includes(initTab)){
   if (isMobile()) document.querySelector(`#mbar button[data-sheet="${initTab}"]`).click();
   else if (initTab !== 'left') setTab(initTab);
