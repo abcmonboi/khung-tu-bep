@@ -81,6 +81,8 @@
   #simple{display:none}
   body.ui-simple #simple{display:block}
   body.ui-simple .strow{display:none}
+  body.ui-simple #left details.sec.glshow{display:block !important}
+  .dtab td,.dtab th{font-size:11.5px}.dlist{margin:4px 0 0 16px;padding:0;font-size:11.5px;line-height:1.5}.dlist li{margin:3px 0}
   #sRules .rules,#sRules .rg{margin-top:6px}
   body.ui-simple #ltabs, body.ui-simple #left details.sec, body.ui-simple #vmode, body.ui-simple #rulesBadge, body.ui-simple #csv{display:none !important}
   .sapp{display:grid;grid-template-columns:44px 96px 1fr 76px;gap:5px;align-items:center;margin-top:6px;font-size:12px}
@@ -346,12 +348,17 @@ setTimeout(() => { const l = document.getElementById('loading');
     </div>
     <div class="sapp"><b>Chậu</b><select id="sSinkRun"><option value="A">Cạnh A</option><option value="B">Cạnh B</option><option value="none">Không có</option></select>
       <span>tâm cách đầu hồi</span><input id="sSinkD" type="number" step="10"></div>
+    <div class="row"><button id="sOpt">⚡ Tối ưu vị trí chậu & bếp (rộng khu sơ chế)</button></div>
     <div class="sapp"><b>Bếp</b><select id="sCookRun"><option value="A">Cạnh A</option><option value="B">Cạnh B</option><option value="none">Không có</option></select>
       <span>tâm cách đầu hồi</span><input id="sCookD" type="number" step="10"></div>
     <div id="sRes"></div>
-    <div class="dimg"><span class="dh">📐 Đánh giá chỉ tiêu kỹ thuật – khung</span><span></span></div>
+    <div class="dimg"><span class="dh">🚪 Nếu lắp cánh – tải bản lề & lưu ý bắn cánh</span><span></span></div>
+    <div id="sDoor"></div>
+    <div class="dimg"><span class="dh">📐 Nguyên tắc thiết kế (giống bản Đầy đủ)</span><span></span></div>
     <div id="sRules"></div>
+    <div class="dimg"><span class="dh">🔎 Kiểm tra chịu lực chi tiết</span><span></span></div>
     <div id="sCheck"></div>
+    <div class="row"><button id="sGloss">📖 Thuật ngữ (tán rút ren, pát, hàn TIG…)</button></div>
   </div>
 
 
@@ -420,6 +427,7 @@ setTimeout(() => { const l = document.getElementById('loading');
     <div class="opt2"><span>Khoang thường rộng tối đa</span>
       <select id="oBay"><option value="800">800mm</option><option value="700">700mm</option><option value="600">600mm</option></select></div>
     <div id="spanBox"></div>
+    <div id="doorBox"></div>
     <div class="opt2"><span>Hướng chữ L</span>
       <select id="oSide"><option value="R">Cạnh B bên PHẢI cạnh A</option><option value="L">Cạnh B bên TRÁI cạnh A</option></select></div>
     <div class="opt2"><span>Gia cố tường chéo</span>
@@ -682,6 +690,18 @@ const PROF = {
   pt22: {name:'Phổ thông 2×4 + cột 2×2', redH:'20×40×0.6', red:'20×40×0.6', redB:'20×40×0.6', postH:'20×20×0.6', post:'20×20×0.6', blue:'20×40×0.6', gray:'20×20×0.6', base:'inox04'},
 };
 const LOAD_APP = {sink:60, cook:15};   // kg đè thêm ở khoang lỗ khoét: chậu + nước đầy + bát · bếp
+// Vật liệu cánh dày ~18mm: kg/m² + khả năng giữ vít cốc bản lề phía cánh
+const DOOR_MAT = {
+  pvc_hi: {name:'Nhựa đặc tỷ trọng cao (Picomat, ~0,7)', kg:12.6, hold:'Khá', note:'Vít ren thưa, khoan mồi đúng cỡ, siết vừa tay – siết quá là toác. Nên dùng bản lề có chốt nở cấy vào cánh.'},
+  pvc_lo: {name:'Nhựa đặc tỷ trọng thấp (~0,5, ấn móng tay lõm)', kg:9, hold:'Yếu', note:'Vít dễ toác, cốc bản lề dễ bung sau vài tháng. Bắt buộc bản lề chốt nở, hoặc đổi sang tấm tỷ trọng cao.'},
+  pvc_hol:{name:'Nhựa rỗng (tấm có khoang rỗng)', kg:5, hold:'Kém', note:'Thành rất mỏng: khoét cốc 35mm sâu 11–12mm dễ thủng sang khoang rỗng, vít không ăn. Phải chèn cốt đặc ở chỗ bản lề + tay nắm – không nên dùng làm cánh tủ bếp.'},
+  mdf:    {name:'MDF chống ẩm (lõi xanh)', kg:13.5, hold:'Tốt', note:'Giữ vít tốt; không bắt lại lỗ cũ, không bắt sát mép. Khoang chậu: dán kín cạnh, tránh nước đọng – ngấm lâu vẫn phồng.'},
+  acr:    {name:'Acrylic / laminate phủ cốt MDF', kg:14.5, hold:'Tốt', note:'Nặng nhất; như MDF. Khoan cốc bản lề phía sau, không làm nứt lớp phủ.'},
+};
+const FU_INOX = 515;   // MPa – bền kéo tối thiểu inox 304
+// Sức giữ an toàn 1 vít / 1 tán theo công thức tấm thép mỏng AISI S100 (hệ số an toàn 3):
+// vít bắn tôn Ø4.2 tuột khỏi thành dày t: 0.85·t·d·Fu · tán rút ren M4 (bầu phồng ~Ø8) xé thủng thành: 1.5·t·8·Fu
+const screwHold = t => 0.85 * t * 4.2 * FU_INOX / 3, rivnutHold = t => 1.5 * t * 8 * FU_INOX / 3;
 const LOADS = [0, 30, 50, 100];   // kg tì giữa nhịp: chỉ có đá · đặt cối / nồi lớn · tì tay · ngồi lên mép
 const splitSec = st => { const a = st.split('×'); return [a[0] + '×' + a[1], a[2]]; };
 const presetOf = sec => Object.keys(PROF).find(k => SEC_KEYS.every(c => PROF[k][c] === sec[c])) ?? 'custom';
@@ -837,7 +857,7 @@ const state = {
   dw:{type:'none', run:'A', d:1500}, oven:{type:'none', run:'B', d:730},
   doors:'none', spA:'none', spB:'none', spH:600,
   bar:{L:6000, trim:20},
-  fn:{}, fnCorner:'trong', dish:'treo', stone:STONE_DEF, plinth:'ho', tile:{size:'75x150', h:75, w:150, joint:2, waste:10, mode:'m2', box:0}, doorCfg:{}, done:[], base:{mode:'none', mat:'inox'}, floor:'frame', prof:'toiuu', sec:{redH:'30×60×1.0', red:'20×40×0.8', redB:'20×40×0.6', postH:'20×40×0.8', post:'20×20×0.8', blue:'20×40×0.6', gray:'20×20×0.6'}, load:100, maxBay:600, hood:'shb6118b', hb:{mat:'inox', ceil:2700}, hoodMount:'lung', ro:{model:'karofi_u95pro', loc:'chau', W:300, Dp:250, H:450},   // công năng: chỉ lưu khoang người dùng đổi khác gợi ý
+  fn:{}, fnCorner:'trong', dish:'treo', stone:STONE_DEF, plinth:'ho', tile:{size:'75x150', h:75, w:150, joint:2, waste:10, mode:'m2', box:0}, doorCfg:{}, done:[], base:{mode:'none', mat:'inox'}, doorEval:'pvc_hi', floor:'frame', prof:'toiuu', sec:{redH:'30×60×1.0', red:'20×40×0.8', redB:'20×40×0.6', postH:'20×40×0.8', post:'20×20×0.8', blue:'20×40×0.6', gray:'20×20×0.6'}, load:100, maxBay:600, hood:'shb6118b', hb:{mat:'inox', ceil:2700}, hoodMount:'lung', ro:{model:'karofi_u95pro', loc:'chau', W:300, Dp:250, H:450},   // công năng: chỉ lưu khoang người dùng đổi khác gợi ý
 };
 const CORNER = {
   mu:'Ô góc 580×580 thông với khoang đầu cạnh A (và B) – cất đồ ít dùng, với tay vào. Rẻ nhất, không cần phụ kiện.',
@@ -886,6 +906,7 @@ let initView = 'iso', initSel = '', initTab = '', initUI = '';
   state.prof = presetOf(state.sec);
   if (LOADS.includes(+q.get('tai'))) state.load = +q.get('tai');
   if (q.get('kd') === 'none') state.floor = 'none';
+  if (DOOR_MAT[q.get('ce')]) state.doorEval = q.get('ce');
   if ([600, 700, 800].includes(+q.get('bk'))) state.maxBay = +q.get('bk');
   if (q.get('xong')) state.done = q.get('xong').split(',').filter(Boolean);
   if (q.get('cc')) q.get('cc').split(',').forEach(p => { const [k, v] = p.split(':'); if (/^[AB]\d+$/.test(k) && ['double','near','far'].includes(v)) state.doorCfg[k] = v; });
@@ -907,7 +928,7 @@ function hashStr(){
   return `#m=${s.mode}&L=${s.side}&kt=${DIM_KEYS.map(k => s.dim[k]).join(',')}&g=${s.reinf}&goc=${s.corner}` +
     `&bep=${it(s.cook)}&chau=${it(s.sink)}&mrb=${it(s.dw)}&lo=${it(s.oven)}` +
     `&canh=${s.doors}&opA=${s.spA}&opB=${s.spB}&h=${s.spH}&cay=${s.bar.L},${s.bar.trim}&cng=${s.fnCorner}&bat=${s.dish}&da=${s.stone}&gt=${[s.tile.size, s.tile.h, s.tile.w, s.tile.joint, s.tile.waste, s.tile.mode, s.tile.box].join(',')}` + (s.cook.model ? `&tb=${encodeURIComponent(s.cook.model)}` : '') + (s.sink.model ? `&tc=${encodeURIComponent(s.sink.model)}` : '') +
-    (s.cook.type === 'custom' ? `&kb=${s.cook.cw},${s.cook.cd},${s.cook.fuel}` : '') + (s.sink.type === 'custom' ? `&kc=${s.sink.cw},${s.sink.cd},${s.sink.cr},${s.sink.mount}` : '') + `&lc=${s.plinth}&day=${s.base.mode},${s.base.mat}&pa=${s.prof}&tk=${SEC_HASH.map(k => s.sec[k].replace(/×/g, 'x')).join(',')}&tai=${s.load}&bk=${s.maxBay}&kd=${s.floor}&hm=${s.hood}&hb=${s.hb.mat},${s.hb.ceil}&tm=${s.hoodMount}&ro=${s.ro.model},${s.ro.loc},${s.ro.W},${s.ro.Dp},${s.ro.H}` + (s.done.length ? `&xong=${s.done.join(',')}` : '') + (Object.keys(s.doorCfg).length ? `&cc=${Object.entries(s.doorCfg).map(([k, v]) => `${k}:${v}`).join(',')}` : '') +
+    (s.cook.type === 'custom' ? `&kb=${s.cook.cw},${s.cook.cd},${s.cook.fuel}` : '') + (s.sink.type === 'custom' ? `&kc=${s.sink.cw},${s.sink.cd},${s.sink.cr},${s.sink.mount}` : '') + `&lc=${s.plinth}&day=${s.base.mode},${s.base.mat}&pa=${s.prof}&tk=${SEC_HASH.map(k => s.sec[k].replace(/×/g, 'x')).join(',')}&tai=${s.load}&bk=${s.maxBay}&kd=${s.floor}&ce=${s.doorEval}&hm=${s.hood}&hb=${s.hb.mat},${s.hb.ceil}&tm=${s.hoodMount}&ro=${s.ro.model},${s.ro.loc},${s.ro.W},${s.ro.Dp},${s.ro.H}` + (s.done.length ? `&xong=${s.done.join(',')}` : '') + (Object.keys(s.doorCfg).length ? `&cc=${Object.entries(s.doorCfg).map(([k, v]) => `${k}:${v}`).join(',')}` : '') +
     (Object.keys(s.fn).length ? `&cn=${Object.entries(s.fn).map(([k, v]) => `${k}:${v}`).join(',')}` : '') + (gia ? `&gia=${gia}` : '') + (UI.simple ? '&ui=simple' : '');
 }
 const writeHash = () => history.replaceState(null, '', hashStr());
@@ -1270,11 +1291,56 @@ function buildSpanMarks(){
 }
 const profName = () => PROF[state.prof]?.name ?? 'Tự chọn';
 const profTitle = () => { const S = state.sec; return `${profName().toUpperCase()}: XÀ TRƯỚC ${S.redH === S.red ? S.red : `${S.redH} (CHẬU/BẾP) + ${S.red}`} · XÀ SAU ${S.redB} · CỘT ${S.postH === S.post ? S.post : `${S.postH} (CHẬU/BẾP) + ${S.post}`} · KHUNG ${S.blue} · GIẰNG ${S.gray}`; };
+// Lực nhổ lớn nhất ở bản lề trên của 1 cánh: mô-men (tự trọng cánh × nửa bề rộng + 20kg vịn mép cánh mở × bề rộng) / khoảng cách 2 bản lề
+const LEAN_N = 200;
+function doorEval(){
+  const M = DOOR_MAT[state.doorEval], leaves = [];
+  for (const run of ['A','B']){
+    const st = LAY[run].st.filter(t => t.post), R = RUN[run], bounds = [D + 21, ...st.slice(1, -1).map(t => t.s), R.len];
+    for (let i = 0; i < bounds.length - 1; i++){
+      const u = bounds[i], v = bounds[i+1];
+      if (LAY[run].slots.some(t => u >= t.bay[0] - 1 && v <= t.bay[1] + 1)) continue;
+      const bay = Q.bays.find(b => b.run === run && b.i === i);
+      (bay ? doorLeaves(bay, u + 1.5, v - 1.5) : [{s0:u + 1.5, s1:v - 1.5}]).forEach(L => leaves.push({run, W:Math.round(L.s1 - L.s0), H:Math.round(Y_TOP - 3 - Y_LEG)}));
+    }
+  }
+  if (!leaves.length) return null;
+  const big = leaves.reduce((m, l) => l.W * l.H > m.W * m.H ? l : m, leaves[0]);
+  const kg = M.kg * big.W * big.H / 1e6, hs = big.H - 200, hinges = big.H > 1600 ? 4 : big.H > 900 ? 3 : 2;
+  const Fself = kg * 9.81 * big.W / 2 / hs, Flean = (kg * 9.81 * big.W / 2 + LEAN_N * big.W) / hs;
+  const tPost = Math.min(...[state.sec.post, state.sec.postH].map(st => +st.split('×')[2]));
+  return {M, leaves, big, kg, hs, hinges, Fself, Flean, tPost, cap:{screw:2 * screwHold(tPost), rivnut:2 * rivnutHold(tPost), pat:2 * rivnutHold(1.5)}};
+}
+function doorEvalHTML(forPrint){
+  const E = doorEval(); if (!E) return '';
+  const M = E.M, f0 = n => Math.round(n), pct = (F, C) => `<b style="color:${F <= C / 2 ? '#1d6b35' : F <= C ? '#8a4500' : '#b3261e'}">${f0(F / C * 100)}%</b>`;
+  const sel = forPrint ? `<b>${M.name}</b>` : `<select class="doorEvalSel">${Object.entries(DOOR_MAT).map(([k, D0]) => `<option value="${k}"${k === state.doorEval ? ' selected' : ''}>${D0.name}</option>`).join('')}</select>`;
+  return `<div class="desc">
+    <div class="opt2"><span>Cánh dự kiến</span>${sel}</div>
+    <div style="margin-top:4px">${E.leaves.length} cánh · cánh lớn nhất ${E.big.W}×${E.big.H}mm nặng ~<b>${E.kg.toFixed(1)}kg</b> (${M.kg} kg/m²) · ${E.hinges} bản lề/cánh, cách nhau ${E.hs}mm. Giữ vít phía cánh: <b>${M.hold}</b>.</div>
+    <table class="dtab" style="margin-top:5px"><thead><tr><th>Lực nhổ ở bản lề trên</th><th class="n">Lực</th><th class="n">vít bắn tôn<br>vào cột ${E.tPost}</th><th class="n">tán rút ren M4<br>vào cột ${E.tPost}</th><th class="n">tán rút ren<br>vào pát 1.5mm</th></tr></thead><tbody>
+      <tr><td>Chỉ tự trọng cánh</td><td class="n">${f0(E.Fself)} N</td><td class="n">${pct(E.Fself, E.cap.screw)}</td><td class="n">${pct(E.Fself, E.cap.rivnut)}</td><td class="n">${pct(E.Fself, E.cap.pat)}</td></tr>
+      <tr><td>Mở cánh + 20kg vịn / tì mép cánh</td><td class="n">${f0(E.Flean)} N</td><td class="n">${pct(E.Flean, E.cap.screw)}</td><td class="n">${pct(E.Flean, E.cap.rivnut)}</td><td class="n">${pct(E.Flean, E.cap.pat)}</td></tr>
+      <tr class="sum"><td>Sức giữ an toàn (2 vít / bản lề)</td><td></td><td class="n">${f0(E.cap.screw)} N</td><td class="n">${f0(E.cap.rivnut)} N</td><td class="n">${f0(E.cap.pat)} N</td></tr></tbody></table>
+    <div class="small">% = lực / sức giữ an toàn (đã chia hệ số an toàn 3, công thức tấm thép mỏng AISI S100 – ước lượng). Xanh ≤ 50% · cam ≤ 100% · đỏ vượt. Khung chịu tải cánh thừa sức (vài kg so với hàng trăm kg của đá); chỗ quyết định là <b>mối bắt vít bản lề</b> – phía khung và phía cánh.</div>
+    <div class="small"><b>Phía cánh (${M.name}):</b> ${M.note}</div>
+    <ol class="dlist">
+      <li><b>Mặt bên cột chỉ sâu ${Math.min(...[state.sec.post, state.sec.postH].map(st => Math.min(...st.split('×').slice(0, 2).map(Number))))}mm</b>, đế bản lề thông dụng cần mặt bắt ~50mm → hàn <b>pát bắt bản lề</b> (inox 1.5–2mm hoặc đoạn hộp 20×40) ở từng vị trí bản lề, hoặc ốp vách rồi bắt bản lề vào vách.</li>
+      <li>Bắt đế bản lề vào pát / cột bằng <b>tán rút ren</b> M4 inox (thân lục giác hoặc có khía) + vít máy inox M4. Vít bắn tôn thẳng vào thành ${E.tPost}mm chịu được lúc mới, nhưng đóng mở hằng ngày + siết lại dễ toác lỗ.</li>
+      <li>Bản lề cách đầu & chân cánh ~100mm; cánh cao trên 900 dùng 3 bản lề. Mỗi cánh rộng ≤ 600 – khoang rộng hơn làm cánh đôi.</li>
+      <li>Dùng <b>bản lề giảm chấn</b> inox 304 (khoang chậu ẩm); cánh đóng êm thì mối hàn & tán không bị giật mỗi lần đóng.</li>
+      <li>Khe giữa các cánh 2–3mm; lợi đá trước ≥ 25mm trùm kín mép cánh (đang ${OV_F}mm).</li>
+      <li>Tay nắm bắt xuyên cánh bằng vít M4 + long đen. Cánh nhựa rỗng phải chèn cốt đặc chỗ tay nắm & bản lề.</li>
+      <li>Đánh dấu vị trí pát theo cánh thật (đo cánh trước), hàn pát trước khi tẩy mối hàn & lắp đá.</li>
+    </ol></div>`;
+}
 function renderSecGrid(){
   const opt = (list, v) => list.map(o => `<option${o === v ? ' selected' : ''}>${o}</option>`).join('');
   $('secGrid').innerHTML = '<span class="sh">Cụm thanh</span><span class="sh">Tiết diện</span><span class="sh">Dày (mm)</span>' + SEC_KEYS.map(k => { const [sz, t] = splitSec(state.sec[k]);
     return `<span>${SEC_NAME[k]}</span><select data-sk="${k}" data-sp="sz"${SEC_OPT[k].length < 2 ? ' disabled' : ''}>${opt(SEC_OPT[k], sz)}</select><select data-sk="${k}" data-sp="t">${opt(T_OPT, t)}</select>`; }).join('');
 }
+function renderDoors(){ const h = doorEvalHTML(false); $('doorBox').innerHTML = h ? '<div style="margin-top:8px"><b>🚪 Nếu lắp cánh – tải bản lề & lưu ý bắn cánh</b></div>' + h : ''; if (UI.simple) $('sDoor').innerHTML = h; }
+document.addEventListener('change', e => { if (e.target.classList?.contains('doorEvalSel')){ state.doorEval = e.target.value; renderDoors(); writeHash(); } });
 function renderSpans(){
   $('mainTitle').textContent = 'KHUNG XƯƠNG TỦ BẾP DƯỚI CHỮ L – INOX 304 · ' + profName().toUpperCase();
   const sz = st => st.split('×').slice(0, 2).join('×'), mix = (a, b) => sz(a) === sz(b) ? sz(a) : `${sz(a)}/${sz(b)}`;
@@ -2559,7 +2625,7 @@ function build(){
       ? `<b>Giằng xám hạ ${BM.t + 1}mm</b> so với mặt xà đáy xanh (= tấm ${BM.t}mm + 1mm keo/đệm), thêm 2 giằng sát xà trước/sau đỡ mép tấm → mặt tấm phẳng mặt xà, mép không lộ, kéo đồ không vướng. ${BM.note}`
       : `Giằng xám phẳng mặt xà đáy; tấm trùm lên trên tới tim đố, bắt rive / keo. Dễ làm nhưng lộ mép tấm. ${BM.note}`; }
   renderFnPanel(Q.bays);
-  applyVis(); buildCutList(); buildCost(); renderSimple(); writeHash();
+  applyVis(); buildCutList(); buildCost(); renderDoors(); renderSimple(); writeHash();
 }
 // đồng bộ ô số + thanh trượt (vị trí theo chiều dài & theo chiều sâu)
 const ITEM_KEYS = ['cook','sink','dw','oven'];
@@ -2678,13 +2744,15 @@ function setUI(mode){
     if (state.sink.type !== 'none' && state.sink.type !== 'ban'){ state.sink.type = 'ban'; $('oSink').value = 'ban'; }
     if (state.corner === 'lienhoan'){ state.corner = 'mu'; $('oCorner').value = 'mu'; }
     state.floor = 'none';   // đồ để thẳng xuống sàn → không giằng xám đỡ đồ (đổi lại được ở ô "Đáy tủ")
-  } else { SPAN_HOME.parent.insertBefore($('spanBox'), SPAN_HOME.next); openTab(localStorage.getItem('kb_tab') || 'dim'); }
+  } else { document.querySelector('#left details.sec[data-key="gloss"]').classList.remove('glshow'); SPAN_HOME.parent.insertBefore($('spanBox'), SPAN_HOME.next); openTab(localStorage.getItem('kb_tab') || 'dim'); }
   build();
 }
 document.querySelectorAll('#uiMode button').forEach(b => b.onclick = () => setUI(b.dataset.ui));
 // ô nhập đơn giản ghi thẳng vào ô đầy đủ rồi kích hoạt → dùng chung đúng 1 đường xử lý
 const S_DIM = {sA:'dLA', sB:'dLB', sD:'dD', sH:'dH', sW:'dW'};
 for (const [sid, fid] of Object.entries(S_DIM)) $(sid).onchange = e => { $(fid).value = e.target.value; $(fid).onchange({target:$(fid)}); };
+$('sOpt').onclick = () => $('optPos').click();
+$('sGloss').onclick = () => { const g = document.querySelector('#left details.sec[data-key="gloss"]'); g.classList.add('glshow', 'act'); g.scrollIntoView({behavior:'smooth'}); };
 $('sFloor').onchange = $('oFloor').onchange = e => { state.floor = $('sFloor').value = $('oFloor').value = e.target.value; build(); };
 $('sSide').onchange = e => { $('oSide').value = e.target.value; $('oSide').onchange({target:$('oSide')}); };
 for (const k of ['sink', 'cook']){ const P0 = 'o' + ITEM_ID[k], C = k === 'sink' ? 'Sink' : 'Cook';
@@ -2700,7 +2768,7 @@ function renderSimple(){
   if (!UI.simple) return;
   for (const [sid, fid] of Object.entries(S_DIM)) if (document.activeElement !== $(sid)) $(sid).value = $(fid).value;
   $('sSide').value = state.side; $('sFloor').value = state.floor;
-  $('sRules').innerHTML = rulesHTML(rulesData(), ['khung']);
+  $('sRules').innerHTML = rulesHTML(rulesData()) + '<div class="small">Cùng danh sách với bản ⚙️ Đầy đủ. Mục ốp tường, cánh, công năng… chỉnh ở bản Đầy đủ; khu sơ chế chỉnh bằng vị trí chậu & bếp ở trên.</div>';
   for (const k of ['sink', 'cook']){ const C = k === 'sink' ? 'Sink' : 'Cook', st = state[k], placed = Q.apps.find(a => a.kind === k);
     $('s' + C + 'Run').value = st.type === 'none' ? 'none' : st.run;
     $('s' + C + 'D').value = placed?.dEff ?? st.d; $('s' + C + 'D').disabled = st.type === 'none'; }
@@ -2742,7 +2810,7 @@ const GLOSS = [
   ['Khung & vật liệu','magic','Kệ góc liên hoàn (magic corner)',['kệ góc liên hoàn','magic corner'],'Bộ rổ kim loại trên ray: kéo cánh ra thì rổ trong ô góc trượt theo ra ngoài, lấy đồ trong góc mù dễ dàng.'],
   ['Khung & vật liệu','batray','Thanh bắt ray',['thanh bắt ray'],'Khung inox không có vách gỗ để bắt vít ray ngăn kéo, nên hàn thêm thanh ngang ở 2 bên khoang làm chỗ vít ray trượt.'],
   ['Khung & vật liệu','ray','Ray trượt / ray giảm chấn',['ray trượt','ray giảm chấn'],'Cặp thanh kim loại có bi hoặc con lăn để ngăn kéo, kệ kéo trượt ra vào. Loại giảm chấn có piston, tự đóng êm.'],
-  ['Khung & vật liệu','banle','Bản lề giảm chấn',['bản lề giảm chấn','bản lề'],'Bản lề cánh tủ có piston dầu – cánh tự hút vào và đóng êm, không đập.'],
+  ['Khung & vật liệu','banle','Bản lề giảm chấn',['bản lề giảm chấn','bản lề bật','bản lề'],'Bản lề cánh tủ có piston dầu – cánh tự hút vào và đóng êm, không đập. Gồm cốc 35mm khoét vào cánh + đế bắt vào khung. Khoang chậu nên dùng loại inox 304.'],
   ['Khung & vật liệu','lenchan','Len chân',['len chân'],'Tấm che phần hở dưới gầm tủ (giữa sàn và đáy tủ), thường lùi vào để chừa chỗ để mũi chân khi đứng nấu.'],
   ['Khung & vật liệu','tamday','Tấm đáy khoang',['tấm đáy'],'Tấm inox hoặc nhôm Alu đặt lên xà đáy và giằng đáy, làm sàn cho mỗi khoang để đặt đồ.'],
   ['Khung & vật liệu','tuongcheo','Tường chéo',['tường chéo','tường lệch'],'Tường không vuông góc với tường kia nên khe giữa tủ và tường to dần. Phần đá trùm qua khe phải có gia cố (tấm 3mm, ke, giằng) đỡ bên dưới.'],
@@ -2764,7 +2832,9 @@ const GLOSS = [
   ['Gia công & lắp đặt','vong','Độ võng',['độ võng','võng'],'Mức thanh bị cong xuống khi chịu tải (mm). Hay giới hạn theo nhịp: L/360 = nhịp 720mm được võng tối đa 2mm. Xà võng nhiều thì mặt đá – vốn cứng và giòn – bị bẻ, dễ nứt nhất ở dải mỏng trước lỗ khoét.'],
   ['Gia công & lắp đặt','nhip','Nhịp',['nhịp'],'Khoảng cách giữa 2 điểm đỡ liền nhau của một thanh – với xà trên là khoảng cách giữa 2 cột. Nhịp dài gấp đôi thì võng tăng khoảng 8 lần.'],
   ['Gia công & lắp đặt','ungsuat','Ứng suất / giới hạn chảy',['ứng suất','giới hạn chảy'],'Ứng suất = lực trên mỗi mm² tiết diện thanh. Inox 304 chảy (cong vĩnh viễn, không đàn hồi lại) ở khoảng 205 MPa – ghi 100% nghĩa là chạm mức này.'],
-  ['Gia công & lắp đặt','rivetren','Tán rút ren (rivet nut)',['tán rút ren','rivet ren','rivet nut'],'Ốc tán bấm chặt vào lỗ trên thành hộp mỏng, tạo ra ren cứng để bắt vít bản lề, ray – không bị toác lỗ như vít bắt thẳng vào inox 0.6.'],
+  ['Gia công & lắp đặt','rivetren','Tán rút ren (rivet nut, ecu rút)',['tán rút ren','rivet ren','rivet nut','ecu rút'],'Ốc tán có ren trong: khoan lỗ trên thành hộp, đút tán vào rồi bóp kìm (súng) bấm tán – thân tán phồng ra bên trong ôm chặt thành hộp, tạo ra ren thép cứng để bắt bu lông / vít máy. Dùng cho bản lề, ray, tay đỡ trên hộp inox 0.6–0.8: không toác lỗ, tháo lắp nhiều lần được. Chọn loại inox, thân lục giác hoặc có khía để không xoay trong lỗ; cỡ M4 cho bản lề.', true, [['Ảnh & cấu tạo (Wikipedia)', 'https://en.wikipedia.org/wiki/Rivet_nut'], ['Video bấm tán rút ren', 'https://www.youtube.com/results?search_query=c%C3%A1ch+b%E1%BA%A5m+t%C3%A1n+r%C3%BAt+ren']]],
+  ['Gia công & lắp đặt','dinhtan','Đinh tán rút (rive rút)',['đinh tán rút','rive rút','đinh tán'],'Đinh tán bấm 1 phía: khoan lỗ, đút đinh, bấm kìm – đinh phồng ra kẹp chặt 2 tấm. Dùng gắn cố định (vách, tấm ốp, ke), không tháo được. Ở bếp dùng loại inox, không dùng nhôm (nhôm chạm inox chỗ ẩm bị ăn mòn).', true, [['Ảnh & cấu tạo (Wikipedia)', 'https://en.wikipedia.org/wiki/Rivet#Blind_rivets']]],
+  ['Gia công & lắp đặt','pat','Pát bắt bản lề',['pát bắt bản lề','pát'],'Miếng inox (tấm 1.5–2mm hoặc đoạn hộp 20×40) hàn vào cột ở chỗ bắt bản lề. Mặt bên cột chỉ sâu 20mm, đế bản lề cần mặt bắt ~50mm nên phải có pát (hoặc ốp vách) mới bắt được bản lề tủ bếp thông dụng.'],
   ['Gia công & lắp đặt','lotlong','Lọt lòng',['lọt lòng'],'Khoảng trống bên trong, đo giữa 2 mặt trong (vd khoang máy rửa bát lọt lòng 600 = thiết bị rộng 600 đút vừa).'],
   ['Gia công & lắp đặt','phubi','Phủ bì',['phủ bì'],'Kích thước bao ngoài cùng, tính cả bề dày vật liệu và phần nhô ra. Ngược với lọt lòng.'],
   ['Gia công & lắp đặt','dungsai','Dung sai',['dung sai'],'Mức sai lệch cho phép so với bản vẽ (vd ±2mm). Vượt dung sai thì phải sửa.'],
@@ -2799,6 +2869,7 @@ const GLOSS = [
   ['Bản vẽ & dự toán','duphong','Dự phòng',['dự phòng'],'Khoản cộng thêm (ở đây 5%) cho phát sinh nhỏ, giá biến động, sai lệch đo đạc.'],
 ];
 const GLOSS_KEY = Object.fromEntries(GLOSS.map(g => [g[1], g]));
+const glLinks = g => g[6] ? g[6].map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">🔗 ${l}</a>`).join(' · ') : '';
 const deacc = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 // tên gọi → khoá; regex gộp, ưu tiên cụm dài trước ("hàn giáp mối" trước "giáp mối")
 const GLOSS_ALIAS = new Map();
@@ -2808,11 +2879,11 @@ const GLOSS_RE = new RegExp(`(?<![\\p{L}\\p{N}_])(${[...GLOSS_ALIAS.keys()].sort
 function renderGloss(){
   const q = deacc($('gq').value.trim());
   let h = '', cat = '';
-  GLOSS.forEach(([c, k, t, al, d]) => {
+  GLOSS.forEach(g => { const [c, k, t, al, d] = g;
     if (q && !deacc([t, ...al, d].join(' ')).includes(q)) return;
     if (c !== cat){ h += `<div class="gcat">${c}</div>`; cat = c; }
     const other = al.filter(a => a.toLowerCase() !== t.toLowerCase() && !/^\d/.test(a)).slice(0, 4);
-    h += `<div class="gi" id="g-${k}"><b>${t}</b>${other.length ? ` <span class="ga">· còn gọi: ${other.join(', ')}</span>` : ''}<div>${d}</div></div>`;
+    h += `<div class="gi" id="g-${k}"><b>${t}</b>${other.length ? ` <span class="ga">· còn gọi: ${other.join(', ')}</span>` : ''}<div>${d}</div>${g[6] ? `<div style="margin-top:3px">${glLinks(g)}</div>` : ''}</div>`;
   });
   $('glist').innerHTML = h || '<div class="small">Không có thuật ngữ nào khớp.</div>';
 }
@@ -2821,7 +2892,7 @@ renderGloss();
 function openGloss(k){
   hideTip(true);
   if (isMobile()) openSheet('left');
-  openTab('gloss');
+  if (UI.simple) document.querySelector('#left details.sec[data-key="gloss"]').classList.add('glshow', 'act'); else openTab('gloss');
   if ($('gq').value){ $('gq').value = ''; renderGloss(); }
   const el = document.getElementById('g-' + k); if (!el) return;
   el.scrollIntoView({block:'center', behavior:'smooth'});
@@ -2874,7 +2945,7 @@ let tipPinned = false, tipT = 0, tipFor = null;
 function showTip(el, pin){
   const g = GLOSS_KEY[el.dataset.g]; if (!g) return;
   clearTimeout(tipT); tipFor = el; tipPinned = pin;
-  gtip.innerHTML = `<b>${g[2]}</b>${g[4]}<br><a href="#" data-go="${g[1]}">📖 Xem trong Thuật ngữ →</a>`;
+  gtip.innerHTML = `<b>${g[2]}</b>${g[4]}${g[6] ? '<br>' + glLinks(g) : ''}<br><a href="#" data-go="${g[1]}">📖 Xem trong Thuật ngữ →</a>`;
   gtip.classList.add('on');
   const r = el.getBoundingClientRect(), w = gtip.offsetWidth, h = gtip.offsetHeight;
   const x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width/2 - w/2));
@@ -3791,6 +3862,7 @@ function reportHTML(autoPrint){
     <h2>Sơ đồ cắt từng cây</h2>${plansHTML(C.plans)}
     ${UI.simple ? '' : `<h2>Mặt đá dày ${T_ST}</h2>${stoneHTML()}${extrasHTML()}`}
     <h2 class="pb">Lưu ý thi công & nghiệm thu</h2>${siteNotesHTML()}
+    <h2>Nếu lắp cánh – tải bản lề & lưu ý bắn cánh</h2>${doorEvalHTML(true)}
     <h2>${UI.simple ? 'Dự toán khung' : 'Dự toán (tóm tắt)'}</h2><table><tbody>${costRows}</tbody></table>`, gl = glossPrintHTML(body);
   return `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Khung tủ bếp chữ L ${LA}×${LB} – bản vẽ cho thợ</title><style>${css}</style></head><body>
     ${body}
