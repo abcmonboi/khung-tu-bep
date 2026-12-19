@@ -176,6 +176,7 @@
   #stoneL,#stCards,#doorL,#dCards{display:none}
   body.ui-door #simple, body.ui-door #sCards, body.ui-door #todoCard{display:none !important}
   body.ui-door #doorL, body.ui-door #dCards{display:block}
+  body.ui-stone #vcam option[value="leg"]{display:none}
   #dCards .dRow{cursor:pointer}#dCards .dRow:hover td{background:#f1f4f9}#dCards .dRow.on td{background:#fff3d6}
   #doorL .row button{flex:1 1 auto}
   #dActions button.primary{background:var(--md-primary,#0b57d0);color:#fff;font-weight:700}
@@ -2015,12 +2016,12 @@ function buildStone(lay, apps){
   const okF = OV_F >= 60 && OV_F <= 70, okE = OV_E >= 30 && OV_E <= 50;
   const ovS = ok => ({h:46, arrow:26, color:ok ? 0x1b7f3b : 0xc62828, textColor:ok ? '#1b6b35' : '#b3261e', border:ok ? '#1b7f3b' : '#c62828', off:V(0,105,0), dashedExt:true, pri:3.5});
   const sA = Math.round((D + LA) / 2), sB = Math.round((D + LB) / 2);
-  const fTxt = `↔ Lợi đá trước ${OV_F}mm ${okF ? '✓' : '✗'} (nên 60–70)` + (OV_F > 18 ? `\ncánh 18 + lợi ra ngoài cánh ${OV_F - 18}` : '');
+  const fTxt = `↔ Lợi đá trước ${OV_F}mm ${okF ? '✓' : '✗'} (nên 60–70)` + (OV_F > 18 ? `\ncánh 18 (lắp sau) + lợi ra ngoài cánh ${OV_F - 18}` : '');
   dim(gSD, V(sA,Y_TOP,D), V(sA,H0,SD), V(sA,yO,D), V(sA,yO,SD), fTxt, ovS(okF));
   dim(gSD, V(D,Y_TOP,sB), V(SD,H0,sB), V(D,yO,sB), V(SD,yO,sB), fTxt, ovS(okF));
   const hd = Math.round(D / 2);
   if (OV_E > 0){
-    const eTxt = w => `↔ Lợi đá hông ${w} ${OV_E}mm ${okE ? '✓' : '✗'} (nên 30–50)\nvách hồi 18 + ${Math.max(0, OV_E - 18)}`;
+    const eTxt = w => `↔ Lợi đá hông ${w} ${OV_E}mm ${okE ? '✓' : '✗'} (nên 30–50)\nvách hồi 18 (lắp sau) + ${Math.max(0, OV_E - 18)}`;
     dim(gSD, V(LA,Y_TOP,hd), V(LA+OV_E,H0,hd), V(LA,yO,hd), V(LA+OV_E,yO,hd), eTxt('A'), ovS(okE));
     dim(gSD, V(hd,Y_TOP,LB), V(hd,H0,ZW), V(hd,yO,LB), V(hd,yO,ZW), eTxt('B'), ovS(okE));
   }
@@ -2967,7 +2968,7 @@ function overhangSVG(){
 let ruleCardOpen = OPEN.ruleCard ?? true;
 function renderRuleCard(){
   const el = $('ruleCard'); if (!el || !Q.bays) return;
-  const gs = MODE_GROUPS[state.mode] || [], R = rulesData().filter(r => gs.includes(r.g)).sort((x, y) => gs.indexOf(x.g) - gs.indexOf(y.g)), bad = R.filter(r => !r.ok).length;
+  const gs = UI.stone ? ['da'] : MODE_GROUPS[state.mode] || [], R = rulesData().filter(r => gs.includes(r.g)).sort((x, y) => gs.indexOf(x.g) - gs.indexOf(y.g)), bad = R.filter(r => !r.ok).length;
   const title = gs.map(g => RULE_GROUPS[g].icon + ' ' + RULE_GROUPS[g].name).join(' + ');
   el.className = 'panel' + (bad ? ' bad' : '') + (ruleCardOpen ? '' : ' shut');
   el.innerHTML = `<div class="rch"><b>📐 Nguyên tắc ${title.toLowerCase()}</b><span>${bad ? `✗ ${bad}` : `✓ ${R.length}/${R.length}`}</span><button class="mini" title="Thu gọn / mở">${ruleCardOpen ? '–' : '+'}</button></div>` +
@@ -3058,7 +3059,8 @@ function build(){
   const so = {}; groups.forEach(g => { const k = g.type + '|' + g.stock; if (!(k in so)) so[k] = Object.keys(so).length; });
   groups.sort((a, b) => so[a.type + '|' + a.stock] - so[b.type + '|' + b.stock]);
   const cnt = {};
-  groups.forEach(g => { cnt[g.type] = (cnt[g.type] || 0) + 1; g.code = TYPES[g.type].prefix + cnt[g.type]; g.items.forEach(m => m.userData.code = g.code); });
+  const pre = g => g.type === 'BLUE' && /^Đố ngang trên/.test(g.role) ? 'T' : TYPES[g.type].prefix;   // T = đố trên đỡ đá, X = xà / đố đáy
+  groups.forEach(g => { const k = pre(g); cnt[k] = (cnt[k] || 0) + 1; g.code = k + cnt[k]; g.items.forEach(m => m.userData.code = g.code); });
   members.forEach(m => m.material.color.setHex(memberColor(m).hex));
   members.forEach(m => {
     const s = makeLabel(m.userData.code, {h:22, bg:'rgba(255,255,230,0.92)', pri:0});
@@ -4180,7 +4182,11 @@ function stockPlans(keep = () => true){
   const out = {};
   for (const [s, ls] of Object.entries(st)){
     const over = ls.filter(L => L > use);
-    out[s] = {ls, bins:ffd(ls.filter(L => L <= use), use), over, m:ls.reduce((a,b) => a+b, 0)/1000};
+    const bins = ffd(ls.filter(L => L <= use), use);
+    for (let pass = 0; pass < 3; pass++) bins.filter(b => b.rem < 30).forEach(b => {
+      for (const L of [...b.cuts].sort((x, y) => x - y)){ const t = bins.find(o => o !== b && o.rem - (L + 3) >= 30 && o.rem - (L + 3) > b.rem); if (t){ b.cuts.splice(b.cuts.indexOf(L), 1); b.rem += L + 3; t.cuts.push(L); t.rem -= L + 3; break; } } });
+    bins.forEach(b => b.cuts.sort((x, y) => y - x));
+    out[s] = {ls, bins, over, m:ls.reduce((a,b) => a+b, 0)/1000};
     over.forEach(L => out[s].bins.push({rem:0, cuts:[L], joint:true}));   // dài hơn 1 cây → nối
   }
   return out;
@@ -4201,7 +4207,7 @@ function cutListHTML(full = false){
     const gs = groups.filter(g => g.type === t && g.stock === stk);
     const tot = gs.reduce((s,g) => s + g.cut*g.items.length, 0), n = gs.reduce((s,g) => s + g.items.length, 0);
     const col = memberColor(gs[0].items[0]);
-    h += `<tr class="grp"><td colspan="${nc}"><span class="chip" style="background:${col.css}"></span>Hộp ${stk}mm (${col.name.toLowerCase()})${TYPE_TAG[t] ? ' – ' + TYPE_TAG[t] : ''}</td></tr>`;
+    h += `<tr class="grp"><td colspan="${nc}"><span class="chip" style="background:${col.css}"></span>Hộp ${stk}mm (${col.name.toLowerCase()})${TYPE_TAG[t] ? ' – ' + TYPE_TAG[t] : t === 'BLUE' ? ' – ' + [gs.some(g => /^Xà đáy|^Đố ngang đáy/.test(g.role)) && 'xà đáy + đố đáy', gs.some(g => /^Đố ngang trên/.test(g.role)) && 'đố ngang trên đỡ đá, đặt đứng', gs.some(g => /^Thanh bắt ray/.test(g.role)) && 'thanh bắt ray'].filter(Boolean).join(' + ') : ''}</td></tr>`;
     gs.forEach(g => {
       const ex = full ? `<td class="loc">${locList(g.items)}</td><td class="loc">${[...new Set(g.items.map(m => m.userData.note))].join('<br>')}</td>` : '';
       h += `<tr class="it" data-k="${g.key}"><td><b>${g.code}</b></td><td>${g.role}${g.items[0].userData.angled ? ' <span class="small">(vát)</span>' : ''}</td><td class="n"><b>${g.cut}</b></td><td class="n">${g.items.length}</td><td class="n">${(g.cut*g.items.length/1000).toFixed(2)}</td><td class="n">${kgOf(g).toFixed(2)}</td>${ex}</tr>`;
@@ -4673,7 +4679,7 @@ function frameSVG(kind, maxH){
     S.text(u, v - S.fs*0.65, t.name, {size:0.9, keep:true, st:'fill="#355" font-weight="700"'});
     S.text(u, v + S.fs*0.65, `lọt lòng ${t.bay[1] - t.bay[0] - PS}`, {size:0.85, keep:true, st:'fill="#355"'});
   });
-  labelCodes(S, items);
+  if (!UI.stone) labelCodes(S, items);   // file thợ đá không có bảng cắt → không ghi mã thanh
 
   // mốc vị trí cột / đố: đo từ góc tường (mốc 0) tới tim thanh
   const marks = run => [{s:0, t:'0 góc tường'}, ...LAY[run].st.filter(t => (kind === 'base' ? t.bot || t.post : true) && t.s !== RUN[run].s1).map(t => ({s:t.s, t:String(t.s)})),
