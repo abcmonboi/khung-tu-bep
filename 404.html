@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khung tủ bếp chữ L</title>
+<script>
+// GitHub Pages chỉ phục vụ file tĩnh: …/khung, …/mat-da, …/canh, …/day-du không có file riêng nên rơi vào trang này.
+// Chuyển ngay về trang chính kèm tên tab (?r=…); trang chính tự trả lại địa chỉ đẹp bằng history.replaceState.
+(function(){
+  var m = location.pathname.match(/^(.*\/)(khung|mat-da|canh|day-du)\/?$/);
+  if (m) location.replace(m[1] + '?r=' + m[2] + (location.search ? '&' + location.search.slice(1) : '') + location.hash);
+})();
+</script>
+<style>body{font:15px system-ui,sans-serif;color:#333;display:grid;place-items:center;min-height:90vh;margin:0}a{color:#0b57d0}</style>
+</head>
+<body>
+<p>Không tìm thấy trang. <a id="home" href="/">Về trang thiết kế khung tủ bếp</a></p>
+<script>var i = location.pathname.indexOf('/khung-tu-bep/'); document.getElementById('home').href = i >= 0 ? location.pathname.slice(0, i) + '/khung-tu-bep/' : '/';</script>
+</body>
+</html>

@@ -2,6 +2,11 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
+<script>
+// …/?r=mat-da (do 404.html chuyển về) → đổi lại địa chỉ thành …/mat-da trước khi trang chạy
+(function(){ var q = new URLSearchParams(location.search), r = q.get('r'); if (!/^(khung|mat-da|canh|day-du)$/.test(r || '')) return;
+  q.delete('r'); history.replaceState(null, '', location.pathname.replace(/[^/]*$/, '') + r + (String(q) ? '?' + q : '') + location.hash); })();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Khung tủ bếp dưới chữ L – Inox 304</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1148,10 +1153,14 @@ const STATE_KEY = 'kb_state_v1';   // cấu hình lưu trong máy thay vì để
   if (q.get('tab')) initTab = q.get('tab');
   if (['simple','stone','door','full'].includes(q.get('ui'))) initUI = q.get('ui');
 })();
-// Đường dẫn theo tab (?tab=khung · ?tab=da · ?tab=day-du): link gửi thợ inox / thợ đá mở thẳng đúng tab; thắng ui= trong cấu hình
-const TAB_ROUTE = {simple:'khung', stone:'da', door:'canh', full:'day-du'}, TAB_WHO = {simple:'thợ inox', stone:'thợ đá', door:'thợ làm cánh', full:'bản đầy đủ'};
-{ const t = new URLSearchParams(location.search).get('tab'), m = Object.keys(TAB_ROUTE).find(k => TAB_ROUTE[k] === t); if (m) initUI = m; }
-const setRoute = mode => { const q = new URLSearchParams(location.search); q.set('tab', TAB_ROUTE[mode]); history.replaceState(null, '', location.pathname + '?' + q + location.hash); };
+// Đường dẫn theo tab: …/khung (thợ inox) · …/mat-da (thợ đá) · …/canh · …/day-du – link gửi từng thợ mở thẳng đúng tab.
+// GitHub Pages không có máy chủ chia đường dẫn: 404.html chuyển về trang chính, đoạn đầu trang trả lại địa chỉ đẹp; sw.js phục vụ thẳng khi đã cài.
+const TAB_ROUTE = {simple:'khung', stone:'mat-da', door:'canh', full:'day-du'}, TAB_WHO = {simple:'thợ inox', stone:'thợ đá', door:'thợ làm cánh', full:'bản đầy đủ'};
+const ROUTE_RE = new RegExp('/(' + Object.values(TAB_ROUTE).join('|') + ')/?$'), APP_ROOT = location.pathname.replace(ROUTE_RE, '/').replace(/[^/]*$/, '');
+{ const seg = (location.pathname.match(ROUTE_RE) || [])[1], t = new URLSearchParams(location.search).get('tab'), byRoute = r => Object.keys(TAB_ROUTE).find(k => TAB_ROUTE[k] === r);
+  const m = byRoute(seg) || byRoute(t) || (t === 'da' ? 'stone' : null); if (m) initUI = m; }   // ?tab=… : link cũ
+const setRoute = mode => { const q = new URLSearchParams(location.search); q.delete('tab');
+  history.replaceState(null, '', APP_ROOT + TAB_ROUTE[mode] + (String(q) ? '?' + q : '') + location.hash); };
 function hashStr(){
   const s = state, it = o => [o.type, o.run, o.d].concat('f' in o ? [o.f ?? ''] : []).join(',');
   // chỉ đưa vào link các đơn giá khác mặc định → người nhận link thấy cùng tổng tiền

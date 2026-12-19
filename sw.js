@@ -1,11 +1,12 @@
 // Service worker: lưu bộ nhớ đệm để mở được khi không có mạng (sau lần mở đầu tiên có mạng).
 // HTML: ưu tiên mạng (luôn lấy bản mới nhất), mất mạng thì dùng bản đã lưu.
 // Thư viện vendor: ưu tiên bộ nhớ đệm.
-const CACHE = 'khung-tu-bep-v21';   // v21: tab Cánh (MDF, bản lề, mở/đóng)
+const CACHE = 'khung-tu-bep-v22';   // đường dẫn thật theo tab
 const CORE = [
   './',
   './index.html',
   './khung-tu-bep-chu-L.html',
+  './404.html',
   './vendor/three.module.js',
   './vendor/addons/controls/OrbitControls.js',
 ];
@@ -23,6 +24,11 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (req.mode === 'navigate' && /\/(khung|mat-da|canh|day-du)\/?$/.test(new URL(req.url).pathname)) {   // đường dẫn tab → trang chính
+    e.respondWith(fetch('./index.html').then(res => { if (res.ok){ const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); } return res; })
+      .catch(() => caches.match('./index.html')));
+    return;
+  }
   const isVendor = req.url.includes('/vendor/');
   if (isVendor) {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
