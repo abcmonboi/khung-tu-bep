@@ -422,7 +422,7 @@ setTimeout(() => { const l = document.getElementById('loading');
 
   <details class="sec" open data-key="struct" data-tab="🏗️ Kết cấu"><summary>Kết cấu</summary>
     <div class="opt2"><span>Phương án vật tư khung</span>
-      <select id="oProf"><option value="toiuu">⭐ Tối ưu: thanh đỡ đá 30×60×0.8 · còn lại 25×25×0.8 (2 loại hộp, 1 độ dày)</option><option value="nhe">Nhẹ nhất: trộn 30×60 / 20×40 / 20×20, dày 0.6 & 0.8 (4 loại hộp)</option><option value="chuan">Chắc nhất: toàn bộ xà 30×60, cột & khung 20×40 dày 0.8</option><option value="pt">Phổ thông 2×4: toàn bộ 20×40×0.6 · giằng 20×20×0.6</option><option value="pt22">Phổ thông 2×4 + cột 2×2: xà & khung 20×40×0.6 · cột 20×20×0.6</option><option value="custom">Tự chọn từng cụm (bên dưới)</option></select></div>
+      <select id="oProf"><option value="toiuu">⭐ Tối ưu: thanh đỡ đá 30×60×0.8 · còn lại 25×25×0.8 (2 loại hộp, 1 độ dày)</option><option value="tk">Tiết kiệm: thanh đỡ đá 30×60×0.8 · còn lại 20×20×0.8 (rẻ nhất, cột mềm hơn)</option><option value="nhe">Nhẹ nhất: trộn 30×60 / 20×40 / 20×20, dày 0.6 & 0.8 (4 loại hộp)</option><option value="chuan">Chắc nhất: toàn bộ xà 30×60, cột & khung 20×40 dày 0.8</option><option value="pt">Phổ thông 2×4: toàn bộ 20×40×0.6 · giằng 20×20×0.6</option><option value="pt22">Phổ thông 2×4 + cột 2×2: xà & khung 20×40×0.6 · cột 20×20×0.6</option><option value="custom">Tự chọn từng cụm (bên dưới)</option></select></div>
     <div id="secGrid" class="secg"></div>
     <div class="opt2"><span>Khoang thường rộng tối đa</span>
       <select id="oBay"><option value="1000">1000mm</option><option value="900">900mm</option><option value="800">800mm</option><option value="700">700mm</option><option value="600">600mm</option></select></div>
@@ -615,7 +615,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 // "B bên phải" được tạo bằng cách lật gương toàn bộ mô hình theo trục X.
 const G = 60;                                         // mép lỗ → tim đố ngang (mặt đố cách mép lỗ 50)
 const SLOT_HALF = 320;                                // khoang thiết bị: tim cột cách tâm 320 → lọt lòng 600
-const DIM_DEF = {A:2200, B:2000, D:580, w:150, ws:580, leg:100, H:845, t:20, ovF:65, ovE:40, slab:2800};   // lợi đá: trước 60–70, hông 30–50 (tính từ mặt khung)
+const DIM_DEF = {A:2200, B:2200, D:580, w:150, ws:580, leg:100, H:845, t:20, ovF:65, ovE:40, slab:2800};   // lợi đá: trước 60–70, hông 30–50 (tính từ mặt khung)
 const DIM_KEYS = ['A','B','D','w','ws','leg','H','t','ovF','ovE','slab'];   // thứ tự trong link (kt=...)
 // Kích thước động – tính lại bởi recalc() mỗi lần build()
 let LA, LB, D, SD, ZS, ZW, WMAX, BRACKETS, RUN;
@@ -681,12 +681,13 @@ const SEC_KEYS = ['redH', 'red', 'redB', 'doT', 'postH', 'post', 'blue', 'gray']
 const SEC_HASH = ['red', 'post', 'blue', 'gray', 'redH', 'redB', 'postH', 'doT'];    // thứ tự trong link (thêm cụm mới ở cuối để link cũ vẫn đúng)
 const SEC_NAME = {redH:'Xà trên trước – khoang chậu / bếp', red:'Xà trên trước – khoang thường', redB:'Xà trên sau (áp tường)',
   doT:'Đố ngang trên (đỡ đá theo chiều sâu)', postH:'Cột 2 bên khoang chậu / bếp', post:'Cột còn lại + chân đế', blue:'Xà đáy, đố đáy, thanh bắt ray, đỡ chậu', gray:'Giằng đáy'};
-const SEC_OPT = {redH:['20×40', '30×60'], red:['20×40', '30×60'], redB:['20×40', '25×25', '30×60'], doT:['20×40', '25×25', '30×60'], postH:['20×20', '25×25', '20×40'], post:['20×20', '25×25', '20×40'], blue:['20×40', '25×25'], gray:['20×20', '25×25']};
+const SEC_OPT = {redH:['20×40', '30×60'], red:['20×40', '30×60'], redB:['20×40', '25×25', '30×60'], doT:['20×40', '25×25', '30×60'], postH:['20×20', '25×25', '20×40'], post:['20×20', '25×25', '20×40'], blue:['20×20', '25×25', '20×40'], gray:['20×20', '25×25']};
 const T_OPT = ['0.6', '0.8', '1.0'];
 // Tối ưu (đã dò các tổ hợp): mọi thanh đỡ đá (xà trên, đố trên) 30×60×0.8, còn lại 25×25×0.8 – 2 loại hộp, 1 độ dày, ít cây & ít thừa
 // đầu cây nhất, võng rất nhỏ; chỉ hơn bản trộn 0.6/0.8 ("Nhẹ nhất") ~0,2–0,3 tr. Số cột do lỗ khoét quyết định, bước > 800 không bớt thêm.
 const PROF = {
   toiuu:{name:'Tối ưu', redH:'30×60×0.8', red:'30×60×0.8', redB:'30×60×0.8', doT:'30×60×0.8', postH:'25×25×0.8', post:'25×25×0.8', blue:'25×25×0.8', gray:'25×25×0.8', base:'inox', bay:800},
+  tk:   {name:'Tiết kiệm (30×60 + 20×20)', redH:'30×60×0.8', red:'30×60×0.8', redB:'30×60×0.8', doT:'30×60×0.8', postH:'20×20×0.8', post:'20×20×0.8', blue:'20×20×0.8', gray:'20×20×0.8', base:'inox', bay:800},
   nhe:  {name:'Nhẹ nhất (trộn 0.6/0.8)', redH:'30×60×0.8', red:'20×40×0.8', redB:'20×40×0.6', doT:'20×40×0.6', postH:'20×40×0.8', post:'20×20×0.8', blue:'20×40×0.6', gray:'20×20×0.6', base:'inox', bay:600},
   chuan:{name:'Chắc nhất', redH:'30×60×0.8', red:'30×60×0.8', redB:'30×60×0.8', doT:'20×40×0.8', postH:'20×40×0.8', post:'20×40×0.8', blue:'20×40×0.8', gray:'20×20×0.8', base:'inox'},
   pt:   {name:'Phổ thông 2×4', redH:'20×40×0.6', red:'20×40×0.6', redB:'20×40×0.6', doT:'20×40×0.6', postH:'20×40×0.6', post:'20×40×0.6', blue:'20×40×0.6', gray:'20×20×0.6', base:'inox04'},
