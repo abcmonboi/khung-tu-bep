@@ -1006,7 +1006,8 @@ const PRICE_SRC = [
 const PRICE_DATE = 'tổng hợp 12/2026';
 let PRICE = {...PRICE_DEF};
 const PRICE_KEY = 'kb_price_v2';
-try { Object.assign(PRICE, JSON.parse(localStorage.getItem(PRICE_KEY) || localStorage.getItem('kb_price_v1') || '{}')); } catch(e) {}
+const LS = {get:k => { try { return localStorage.getItem(k); } catch(e){ return null; } }, set:(k, v) => { try { localStorage.setItem(k, v); } catch(e) {} }, del:k => { try { localStorage.removeItem(k); } catch(e) {} }};
+try { Object.assign(PRICE, JSON.parse(LS.get(PRICE_KEY) || LS.get('kb_price_v1') || '{}')); } catch(e) {}
 let priceFromLink = 0;   // số đơn giá lấy từ link chia sẻ
 const linkPriceKeys = new Set();
 
@@ -1030,8 +1031,9 @@ let initView = 'iso', initSel = '', initTab = '', initUI = '';
 const HASH0 = location.hash;   // có cấu hình trên link (link chia sẻ / link cũ) hay không
 const STATE_KEY = 'kb_state_v1';   // cấu hình lưu trong máy thay vì để trên thanh địa chỉ
 (function readHash(){
-  let saved = ''; try { saved = localStorage.getItem(STATE_KEY) || ''; } catch(e) {}
-  const h = decodeURIComponent((location.hash || saved).slice(1));
+  const raw = (location.hash || LS.get(STATE_KEY) || '').slice(1);
+  let h = raw; try { h = decodeURIComponent(raw); } catch(e) {}
+  if (location.hash.length > 1){ const prev = LS.get(STATE_KEY); if (prev && prev !== location.hash) LS.set(STATE_KEY + '_truoc', prev); }   // mở link người khác gửi: giữ lại bản cũ của máy này
   if (!h) return;
   if (!h.includes('=')) { state.dim.A = 2400; const [m,v,c] = h.split(','); if (m === '2') state.mode = 2; if (v) initView = v; if (c) initSel = c; return; }
   const q = new URLSearchParams(h);
@@ -1053,7 +1055,7 @@ const STATE_KEY = 'kb_state_v1';   // cấu hình lưu trong máy thay vì để
   app(q.get('bep'), COOK, state.cook); app(q.get('chau'), SINK, state.sink);
   app(q.get('mrb'), {on:1}, state.dw); app(q.get('lo'), {on:1}, state.oven);
   if (q.get('cay')){ const [L, t] = q.get('cay').split(',').map(Number); if (L >= 2000) state.bar.L = L; if (t >= 0) state.bar.trim = t; }
-  if (q.get('gia')){ q.get('gia').split(',').forEach(p => { const [k, v] = p.split(':'); if (k in PRICE_DEF && +v >= 0){ PRICE[k] = +v; priceFromLink++; linkPriceKeys.add(k); } }); }
+  if (q.get('gia')){ q.get('gia').split(',').forEach(p => { const [k, v] = p.split(':'); if (k in PRICE_DEF && +v >= 0){ PRICE[k] = +v; if (HASH0.length > 1){ priceFromLink++; linkPriceKeys.add(k); } } }); }
   if (DOORS[q.get('canh')]) state.doors = q.get('canh');
   if (['ho','lui'].includes(q.get('lc'))) state.plinth = q.get('lc');
   if (q.get('ro')){ const [m, l, w, dp, h] = q.get('ro').split(','); if (RO_MODELS[m]) state.ro.model = m; if (['goc','chau'].includes(l)) state.ro.loc = l; if (+w) Object.assign(state.ro, {W:+w, Dp:+dp, H:+h}); }
@@ -1100,13 +1102,13 @@ function hashStr(){
     `&bep=${it(s.cook)}&chau=${it(s.sink)}&mrb=${it(s.dw)}&lo=${it(s.oven)}` +
     `&canh=${s.doors}&opA=${s.spA}&opB=${s.spB}&h=${s.spH}&cay=${s.bar.L},${s.bar.trim}&cng=${s.fnCorner}&bat=${s.dish}&da=${s.stone}&gt=${[s.tile.size, s.tile.h, s.tile.w, s.tile.joint, s.tile.waste, s.tile.mode, s.tile.box].join(',')}` + (s.cook.model ? `&tb=${encodeURIComponent(s.cook.model)}` : '') + (s.sink.model ? `&tc=${encodeURIComponent(s.sink.model)}` : '') +
     (s.cook.type === 'custom' ? `&kb=${s.cook.cw},${s.cook.cd},${s.cook.fuel}` : '') + (s.sink.type === 'custom' ? `&kc=${s.sink.cw},${s.sink.cd},${s.sink.cr},${s.sink.mount}` : '') + `&lc=${s.plinth}&day=${s.base.mode},${s.base.mat}&pa=${s.prof}&tk=${SEC_HASH.map(k => s.sec[k].replace(/×/g, 'x')).join(',')}&tai=${s.load}&bk=${s.maxBay}&kd=${s.floor}&ce=${s.doorEval}&od=${[s.site.drain.x ?? '', s.site.drain.z ?? '', s.site.drain.d, s.site.drain.h].join(',')}&oc=${[s.site.supply.wall, s.site.supply.s ?? '', s.site.supply.y ?? '', s.site.supply.sh ?? ''].join(',')}&kc=${[s.site.gapA ?? '', s.site.gapB ?? ''].join(',')}${s.slantSwap ? '&ab=1' : ''}${s.site.feet ? `&dc=${s.site.feet}` : ''}&hm=${s.hood}&hb=${s.hb.mat},${s.hb.ceil}&tm=${s.hoodMount}&ro=${s.ro.model},${s.ro.loc},${s.ro.W},${s.ro.Dp},${s.ro.H}` + (s.done.length ? `&xong=${s.done.join(',')}` : '') + (Object.keys(s.doorCfg).length ? `&cc=${Object.entries(s.doorCfg).map(([k, v]) => `${k}:${v}`).join(',')}` : '') +
-    (Object.keys(s.fn).length ? `&cn=${Object.entries(s.fn).map(([k, v]) => `${k}:${v}`).join(',')}` : '') + (gia ? `&gia=${gia}` : '') + (UI.stone ? '&ui=stone' : UI.simple ? '&ui=simple' : '');
+    (Object.keys(s.fn).length ? `&cn=${Object.entries(s.fn).map(([k, v]) => `${k}:${v}`).join(',')}` : '') + (gia ? `&gia=${gia}` : '') + (UI.stone ? '&ui=stone' : UI.simple ? '&ui=simple' : '&ui=full');
 }
 function writeHash(){
-  try { localStorage.setItem(STATE_KEY, hashStr()); } catch(e) {}
+  LS.set(STATE_KEY, hashStr());
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);   // bỏ cấu hình khỏi thanh địa chỉ
 }
-const shareUrl = () => location.origin + location.pathname + hashStr();   // link chia sẻ: chỉ tạo khi cần gửi
+const shareUrl = () => location.href.split('#')[0] + hashStr();   // link chia sẻ: chỉ tạo khi cần gửi
 
 /* ======================= SCENE ======================= */
 const app = document.getElementById('app');
@@ -2990,10 +2992,10 @@ function openTab(k){
   if (!TABS.some(d => d.dataset.key === k)) k = 'dim';
   TABS.forEach(d => d.classList.toggle('act', d.dataset.key === k));
   tabbar.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.key === k));
-  try { localStorage.setItem('kb_tab', k); } catch(e) {}
+  LS.set('kb_tab', k);
   $('left').scrollTop = 0;
 }
-openTab(localStorage.getItem('kb_tab') || 'dim');
+openTab(LS.get('kb_tab') || 'dim');
 $('rulesBadge').onclick = () => { openTab('rules'); if (isMobile()) openSheet('left'); };
 
 /* ======================= CHẾ ĐỘ ĐƠN GIẢN – CHỈ KHUNG ======================= */
@@ -3007,7 +3009,6 @@ function setUI(mode){
   UI.simple = mode === 'simple' || UI.stone;
   document.body.classList.toggle('ui-simple', UI.simple); document.body.classList.toggle('ui-stone', UI.stone);
   document.querySelectorAll('#uiMode button').forEach(b => b.classList.toggle('on', b.dataset.ui === mode));
-  try { localStorage.setItem('kb_ui', mode); } catch(e) {}
   if (UI.simple){
     if (state.prof !== 'toiuu'){ $('oProf').value = 'toiuu'; $('oProf').onchange({target:$('oProf')}); }
     if (state.mode !== (UI.stone ? 2 : 1)) setMode(UI.stone ? 2 : 1);   // Mặt đá: xem khung + đá
@@ -3026,7 +3027,7 @@ function setUI(mode){
     // chốt kích thước cố định: sâu khung 580, khung cao 825 (chưa đá), cạnh B bên phải cạnh A (theo cách gọi chủ nhà)
     state.dim.D = DIM_DEF.D; state.dim.H = 825 + state.dim.t; state.side = state.slantSwap ? 'L' : 'R'; clampDims(state.dim); bindDims(); $('oSide').value = state.side;
   } else { $('rBody').insertBefore($('cutBody'), $('costBody')); setTab('cut');
-    document.querySelector('#left details.sec[data-key="gloss"]').appendChild($('glossBox')); SPAN_HOME.parent.insertBefore($('spanBox'), SPAN_HOME.next); openTab(localStorage.getItem('kb_tab') || 'dim'); }
+    document.querySelector('#left details.sec[data-key="gloss"]').appendChild($('glossBox')); SPAN_HOME.parent.insertBefore($('spanBox'), SPAN_HOME.next); openTab(LS.get('kb_tab') || 'dim'); }
   build();
 }
 document.querySelectorAll('#uiMode button').forEach(b => b.onclick = () => setUI(b.dataset.ui));
@@ -3112,7 +3113,7 @@ function renderSimpleCards(){
     <div class="lbl">Cần mua</div>
     <div style="font-size:12px;margin-top:3px">${Object.entries(plans).map(([st, pl]) => `Hộp ${st} × <b>${pl.bins.length}</b> cây 6m`).join(' · ')}${Q.plate ? ' + tấm 3mm gia cố tường chéo' : ''}</div>
     <div class="small">Mặc định 150.000 đ/kg. Chưa gồm đá, cánh, phụ kiện. ${state.site.feet === 'co' ? 'Thợ đã báo gồm đế cao su chỉnh chân. ' : state.site.feet === 'khong' ? '' : 'Chưa hỏi thợ về đế cao su chỉnh chân (thẻ Việc cần đo). '}Hỏi thêm giá đã gồm vận chuyển, lắp chưa.</div>`;
-  $('sKgPrice').onchange = e => { PRICE.kg_tron = Math.max(0, +e.target.value || PRICE_DEF.kg_tron); priceFromLink = 0; localStorage.setItem(PRICE_KEY, JSON.stringify(PRICE));
+  $('sKgPrice').onchange = e => { PRICE.kg_tron = Math.max(0, +e.target.value || PRICE_DEF.kg_tron); priceFromLink = 0; LS.set(PRICE_KEY, JSON.stringify(PRICE));
     const T = frameTotal(); $('sKgAmt2').textContent = vnd(T); $('sBigAmt').textContent = short(T); $('sCostSum').innerHTML = `≈ <b>${short(T)}</b>`; buildCost(); writeHash(); };
 }
 // Tab Mặt đá: khung lấy nguyên từ tab Đơn giản; chỉnh loại đá, lợi đá, khổ đá; bản vẽ & dự toán đá
@@ -3148,7 +3149,7 @@ function renderStone(){
     <tr class="tot"><td colspan="3">Mặt đá</td><td class="n">${vnd(sec.sub)}</td></tr></tbody></table>
     <div class="small">Đơn giá sửa trực tiếp được (lưu trên máy, đi kèm link). Giá đá tham khảo: ${STONE_DATE}. Chưa gồm khung inox (xem tab ⭐ Đơn giản).</div>`;
   document.querySelectorAll('#stCost input.pr').forEach(inp => inp.onchange = () => {
-    PRICE[inp.dataset.k] = Math.max(0, +inp.value || 0); priceFromLink = 0; localStorage.setItem(PRICE_KEY, JSON.stringify(PRICE));
+    PRICE[inp.dataset.k] = Math.max(0, +inp.value || 0); priceFromLink = 0; LS.set(PRICE_KEY, JSON.stringify(PRICE));
     setTimeout(() => { buildCost(); writeHash(); }); });
 }
 function renderSimple(){
@@ -3544,7 +3545,7 @@ $('tJoint').onchange = e => { state.tile.joint = Math.max(0, +e.target.value || 
 $('tWaste').onchange = e => { state.tile.waste = Math.min(40, Math.max(0, +e.target.value || 0)); build(); };
 $('tMode').onchange = e => { state.tile.mode = e.target.value; build(); };
 $('tBoxN').onchange = e => { state.tile.box = Math.max(0, Math.round(+e.target.value || 0)); build(); };
-const setPrice = (k, v) => { PRICE[k] = Math.max(0, +v || 0); localStorage.setItem(PRICE_KEY, JSON.stringify(PRICE)); build(); };
+const setPrice = (k, v) => { PRICE[k] = Math.max(0, +v || 0); LS.set(PRICE_KEY, JSON.stringify(PRICE)); build(); };
 $('tPrice').onchange = e => setPrice(state.tile.mode === 'vien' ? 'the_vien' : 'the_m2', e.target.value);
 $('tCong').onchange = e => setPrice('the_cong', e.target.value);
 $('tVt').onchange = e => setPrice('the_vt', e.target.value);
@@ -3988,9 +3989,9 @@ function buildCost(){
   $('costBody').innerHTML = h;
   document.querySelectorAll('#costBody input.pr').forEach(inp => inp.onchange = () => {
     PRICE[inp.dataset.k] = Math.max(0, +inp.value || 0); priceFromLink = 0;
-    localStorage.setItem(PRICE_KEY, JSON.stringify(PRICE)); buildCost(); renderSimple(); writeHash();
+    LS.set(PRICE_KEY, JSON.stringify(PRICE)); buildCost(); renderSimple(); writeHash();
   });
-  $('priceReset').onclick = () => { PRICE = {...PRICE_DEF}; priceFromLink = 0; localStorage.removeItem(PRICE_KEY); localStorage.removeItem('kb_price_v1'); buildCost(); renderSimple(); writeHash(); };
+  $('priceReset').onclick = () => { PRICE = {...PRICE_DEF}; priceFromLink = 0; LS.del(PRICE_KEY); LS.del('kb_price_v1'); buildCost(); renderSimple(); writeHash(); };
   updateSummary(UI.stone ? C.total : C.grand, C.bars, C.mdStone);
   if (UI.stone) renderStone();
 }
