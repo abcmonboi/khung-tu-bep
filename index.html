@@ -178,6 +178,7 @@
   body.ui-door #doorL, body.ui-door #dCards{display:block}
   #dCards .dRow{cursor:pointer}#dCards .dRow:hover td{background:#f1f4f9}#dCards .dRow.on td{background:#fff3d6}
   #doorL .row button{flex:1 1 auto}
+  #dActions button.primary{background:var(--md-primary,#0b57d0);color:#fff;font-weight:700}
   body.ui-stone #simple, body.ui-stone #sCards, body.ui-stone #todoCard{display:none !important}
   body.ui-stone #stoneL, body.ui-stone #stCards{display:block}
   #stFrame table td{font-size:12px}
@@ -470,6 +471,7 @@ setTimeout(() => { const l = document.getElementById('loading');
     </div></details>
     <details class="scard" open><summary>🔩 Bản lề bắt lên khung thế nào</summary><div id="dHinge"></div></details>
     <details class="scard"><summary>📐 Vị trí bản lề trên cánh</summary><div id="dElev"></div></details>
+    <div id="dActions" class="row"><button id="dFile" class="primary" title="File .html: ảnh cánh đóng / mở, bảng cánh, vị trí pát trên cột, hình chi tiết bản lề">⬇ Tải file cho thợ làm cánh</button><button id="dPrint" title="In hoặc Lưu PDF">🖨 PDF</button></div>
     <div class="row"><button id="dEditFrame">✏️ Sửa khung, chậu, bếp ở tab Đơn giản</button><button class="linkBtn" title="Chép link mở thẳng tab Cánh với đúng bản thiết kế này (…/?tab=canh#…)">🔗 Link</button></div>
   </div>
   <div id="stoneL">
@@ -3490,6 +3492,49 @@ function doorElevSVG(L){
     <text x="${ox + (hx ? W : 0)}" y="${oy + H + 18}" text-anchor="${hx ? 'end' : 'start'}" fill="#1f3b66" font-weight="700">← bản lề bên ${L.side}</text>
   </svg>`;
 }
+// vị trí pát trên từng cột: cột nào, mặt nào (phía khoang nào), cao độ
+function patList(plan){
+  const m = new Map();
+  plan.forEach(L => { const k = `${L.run}|${L.postAt}`; if (!m.has(k)) m.set(k, {run:L.run, s:L.postAt, items:[]}); m.get(k).items.push(L); });
+  return [...m.values()].sort((a, b) => a.run.localeCompare(b.run) || a.s - b.s);
+}
+function doorReportHTML(autoPrint){
+  clearSel(); tween = null;
+  const plan = Q.doorPlan || [], keep = {...DOOR_OPEN}, snap = open => { plan.forEach(L => DOOR_OPEN[L.id] = open); DOORS3D.forEach(d => d.cur = open ? 1 : 0); doorPose(); };
+  snap(false); const imgC = capture('iso'); snap(true); const imgO = capture('iso'), imgT = capture('top');
+  plan.forEach(L => DOOR_OPEN[L.id] = !!keep[L.id]); DOORS3D.forEach(d => d.cur = DOOR_OPEN[d.L.id] ? 1 : 0); doorPose();
+  const nH = plan.reduce((t, L) => t + L.ys.length, 0), area = plan.reduce((t, L) => t + L.W * L.H / 1e6, 0), L0 = plan.find(L => !L.isEnd && L.ht) || plan[0], LE = plan.find(L => L.isEnd);
+  const css = `body{font:12px "Segoe UI",Roboto,Arial,sans-serif;color:#111;margin:14mm}h1{font-size:17px;margin:0 0 6px}h2{font-size:13px;margin:14px 0 4px;border-bottom:1.5px solid #333;padding-bottom:2px}
+    table{width:100%;border-collapse:collapse;font-size:11px}th,td{border-bottom:1px solid #ccc;padding:3px 4px;text-align:left;vertical-align:top}.n{text-align:right;white-space:nowrap}
+    .small{font-size:10.5px;color:#444}img{width:100%;border:1px solid #bbb;margin:4px 0}.imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px}ol{margin:3px 0 6px 20px;padding:0}li{margin:2px 0}
+    .dlist{margin:3px 0 6px 20px}.desc{font-size:11px}.dtab td,.dtab th{font-size:10.5px}
+    @media print{h2,h3{break-after:avoid}img,svg,tr{break-inside:avoid}.pb{break-before:page}}`;
+  const body = `<h1>CÁNH TỦ BẾP CHỮ L – MDF CHỐNG ẨM ${DOOR_T}mm · ${plan.length} CÁNH · ${nH} BẢN LỀ</h1>
+    <div>Khung inox: cạnh A ${LA} · cạnh B ${LB} · sâu ${D} · khung cao ${Y_TOP} · chân ${Y_LEG}. Cánh trùm lên cột, chân cánh cách sàn ${Y_LEG}, mép trên dưới đá 3, khe giữa cánh 3.
+    Tay nắm: ${state.doorHandle === 'am' ? `âm – rãnh nhôm dọc cạnh mở, dài ${HANDLE_AM}` : 'thanh ngang nhô ở giữa phía trên'}.</div>
+    <div class="imgs"><img src="${imgC}"><img src="${imgO}"></div><img src="${imgT}" style="width:60%">
+    <h2>Danh sách cánh</h2><table class="dtab"><thead><tr><th>Cánh</th><th class="n">Rộng × cao × dày</th><th>Bản lề</th><th>Độ trùm · loại bản lề</th><th>Pát trên cột</th></tr></thead><tbody>${plan.map(L => `<tr><td><b>${L.id}</b></td><td class="n">${L.W} × ${L.H} × ${DOOR_T}</td><td>bên ${L.side} · ${L.ys.length} cái</td><td>${L.ov} · ${L.ht ? L.ht.name : 'không loại nào vừa'}</td><td>cột cách góc ${L.postAt}${L.spacer ? `, đệm ${L.spacer}` : ''}</td></tr>`).join('')}</tbody></table>
+    <h2>Pát bắt bản lề hàn trên khung (${nH} pát inox ${PAT.t}mm, cao ${PAT.h} × sâu ${PAT.d})</h2><table class="dtab"><thead><tr><th>Cột</th><th>Pát cho cánh</th><th class="n">Tâm pát cao từ sàn</th></tr></thead><tbody>${patList(plan).map(g => `<tr><td>Cột trước cạnh ${g.run} cách góc ${g.s}</td><td>${g.items.map(L => `${L.id} (mặt phía khoang ${L.id.replace(/[ab]$/, '')})`).join(' · ')}</td><td class="n">${g.items[0].ys.join(' · ')}</td></tr>`).join('')}</tbody></table>
+    <div class="small">Pát hàn ốp mặt trong cột phía khoang, mép trước phẳng mặt trước cột. Đóng 2 tán rút ren M4 theo lỗ đế bản lề. Hàn pát trước khi tẩy mối hàn và trước khi lắp đá.</div>
+    <h2 class="pb">Chi tiết bản lề – mặt cắt ngang</h2>${L0 ? hingeSVG(L0) : ''}${LE && LE !== L0 ? hingeSVG(LE) : ''}
+    <h2>Vị trí bản lề trên cánh</h2>${L0 ? doorElevSVG(L0) : ''}
+    <h2>Lắp đặt</h2><ol>
+      <li>Trên cánh: khoét cốc Ø${CUP_D} sâu 13, mép cốc cách mép cánh ${CUP_K}mm, tâm cốc cách đầu & chân cánh ${HINGE_END}mm (cao ${L0 ? L0.ys.join(' và ') : ''} từ sàn khi lắp).</li>
+      <li>Bắt đế bản lề vào pát bằng vít máy inox M4. Gài cánh, chỉnh 3 vít: trái–phải (khe 3 đều), trước–sau (cánh áp sát khung), lên–xuống (mép trên thẳng hàng).</li>
+      <li>Bản lề bật giảm chấn inox 304, mở ${OPEN_DEG}–110°. Cánh MDF dán kín 4 cạnh, khoang chậu chú ý chống nước.</li>
+      <li>Kiểm tra mở hết từng cánh, nhất là 2 cánh ở góc giao chữ L, không va nhau.</li></ol>
+    <h2>Vật tư cánh</h2><table><tbody>
+      <tr><td>MDF chống ẩm ${DOOR_T}mm phủ melamine / laminate</td><td class="n">${area.toFixed(2)} m² (${plan.length} cánh)</td></tr>
+      <tr><td>Bản lề bật giảm chấn inox 304</td><td class="n">${nH} cái</td></tr>
+      <tr><td>Pát inox ${PAT.t}mm ${PAT.h}×${PAT.d} + 2 tán rút ren M4</td><td class="n">${nH} bộ</td></tr>
+      <tr><td>${state.doorHandle === 'am' ? `Tay nắm âm (rãnh nhôm dọc cạnh mở, dài ${HANDLE_AM})` : 'Tay nắm thanh ngang'}</td><td class="n">${plan.length} cái</td></tr></tbody></table>
+    <h2>Tải bản lề & lưu ý bắn cánh</h2>${doorEvalHTML(true)}`;
+  return `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cánh tủ bếp chữ L – bản vẽ cho thợ làm cánh</title><style>${css}</style></head><body>
+    ${body}
+    <div class="small" style="margin-top:10px;overflow-wrap:anywhere;word-break:break-all">Link cấu hình (mở lại đúng bản này): ${shareUrl().replace(/&/g, '&amp;')}</div>
+    ${autoPrint ? '<script>window.onload = () => setTimeout(() => window.print(), 300);<\/script>' : ''}
+  </body></html>`;
+}
 function renderDoorTab(){
   if (!UI.door) return;
   const plan = Q.doorPlan || [], nH = plan.reduce((t, L) => t + L.ys.length, 0), area = plan.reduce((t, L) => t + L.W * L.H / 1e6, 0), open = plan.filter(L => DOOR_OPEN[L.id]).length;
@@ -3527,6 +3572,7 @@ $('dOpenAll').onclick = () => setAllDoors(true);
 $('dCloseAll').onclick = () => setAllDoors(false);
 $('dDemo').onclick = () => { setAllDoors(false); setTimeout(() => setAllDoors(true, true), 900); };
 $('dEditFrame').onclick = () => setUI('simple');
+$('dFile').onclick = () => exportReport(); $('dPrint').onclick = () => printReport();
 $('dList').addEventListener('click', e => { const r = e.target.closest('.dRow'); if (r) toggleDoor(+r.dataset.i); });
 function renderSimple(){
   if (!UI.simple) return;
@@ -4811,6 +4857,7 @@ function stoneReportHTML(autoPrint){
 }
 function reportHTML(autoPrint){
   if (UI.stone) return stoneReportHTML(autoPrint);
+  if (UI.door) return doorReportHTML(autoPrint);
   clearSel(); tween = null;
   const codeWas = vis.code; vis.code = true; applyVis();      // ảnh in luôn kèm mã thanh để thợ đối chiếu bảng cắt
   const iso = capture('iso'), top = capture('top');
@@ -4847,7 +4894,7 @@ function reportHTML(autoPrint){
     <h2>Sơ đồ cắt từng cây</h2>${plansHTML(C.plans)}
     ${UI.simple ? '' : `<h2>Mặt đá dày ${T_ST}</h2>${stoneHTML()}${extrasHTML()}`}
     <h2 class="pb">Lưu ý thi công & nghiệm thu</h2>${siteNotesHTML()}
-    <h2>Nếu lắp cánh – tải bản lề & lưu ý bắn cánh</h2>${doorEvalHTML(true)}
+    ${UI.simple ? '' : `<h2>Nếu lắp cánh – tải bản lề & lưu ý bắn cánh</h2>${doorEvalHTML(true)}`}
     ${UI.simple ? (() => { const K = kgQuote(); return `<h2>Khối lượng khung</h2><table><tbody><tr><td>Khung inox thành phẩm (lý thuyết, theo bảng cắt)</td><td class="n"><b>${K.kg.toFixed(1)} kg</b></td></tr><tr><td>Inox mua cả cây (${Object.entries(C.plans).map(([st, pl]) => `${pl.bins.length} cây ${st}`).join(" + ")})</td><td class="n">${K.kgBuy.toFixed(1)} kg</td></tr><tr><td>Đế tăng chỉnh chân</td><td class="n">${Q.legs} cái</td></tr></tbody></table>`; })()
       : `<h2>Dự toán (tóm tắt)</h2><table><tbody>${costRows}</tbody></table><h3>Theo cân</h3>${kgQuoteHTML(true)}`}`, gl = '';   // file gửi thợ: không kèm phần thuật ngữ
   return `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Khung tủ bếp chữ L ${LA}×${LB} – bản vẽ cho thợ</title><style>${css}</style></head><body>
@@ -4859,7 +4906,7 @@ function reportHTML(autoPrint){
 }
 const fileStamp = () => { const d = new Date(); return `${LA}x${LB}-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
 function download(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); }
-const reportName = () => `${UI.stone ? 'ban-ve-mat-da' : 'ban-ve-khung-tu-bep'}-${fileStamp()}.html`;
+const reportName = () => `${UI.stone ? 'ban-ve-mat-da' : UI.door ? 'ban-ve-canh-tu' : 'ban-ve-khung-tu-bep'}-${fileStamp()}.html`;
 const reportFile = () => new File([reportHTML(false)], reportName(), {type:'text/html'});
 function exportReport(){ download(reportFile(), reportName()); }
 // điện thoại: gửi thẳng file qua Zalo / Messenger / email… bằng bảng chia sẻ của máy
