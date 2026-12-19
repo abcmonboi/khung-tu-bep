@@ -422,6 +422,7 @@ setTimeout(() => { const l = document.getElementById('loading');
       <div class="sapp"><b>Bếp</b><select id="sCookRun"><option value="A">Cạnh A</option><option value="B">Cạnh B</option><option value="none">Không có</option></select>
         <span>tâm cách đầu hồi</span><input id="sCookD" type="number" step="10"></div>
       <div class="small" style="margin:2px 0 0 49px">Bếp gas âm Sunhouse MAMA MMB6632 – lỗ khoét 650×350</div>
+      <div id="sClear" class="small" style="margin-top:6px"></div>
       <div class="row"><button id="sOpt">⚡ Tối ưu vị trí chậu & bếp (rộng khu sơ chế)</button></div>
     </div></details>
     <div id="sRes"></div>
@@ -1787,8 +1788,25 @@ function stoneLayout(apps, warn){
 }
 
 /* ======================= MẶT ĐÁ + LỖ KHOÉT ======================= */
+function buildClearDims(c){
+  const K = c.clear; if (!K) return;
+  const {a, r} = c, y = Y_TOP + 4, sm = (r.s0 + r.s1) / 2, dm = (r.dB + r.dF) / 2, BLK = 0x111111, RED = 0xd93025;
+  const seg = (s0, d0, s1, d1, col) => { const A = P(a.run, s0, y, d0), B = P(a.run, s1, y, d1); addLine(gCutBox, [A, B], col);
+    const t = (s1 - s0) ? [0, 14] : [14, 0];   // gạch 2 đầu
+    [[s0, d0], [s1, d1]].forEach(([ss, dd]) => addLine(gCutBox, [P(a.run, ss - t[1], y, dd - t[0]), P(a.run, ss + t[1], y, dd + t[0])], col)); };
+  const lab = (s, d, text, col, pri) => { const l = makeLabel(text, {h:24, color:col, border:col, pri}); l.position.copy(P(a.run, s, y + 40, d)); gCutBox.add(l); };
+  // lòng trong (đen) – đặt sát mép trong khung để không trùng gạch đỏ
+  seg(K.s0, K.d1 - 18, K.s1, K.d1 - 18, BLK); lab((K.s0 + K.s1) / 2, K.d1 - 18, `lòng trong ${K.w}`, '#111', 2.6);
+  seg(K.s0 + 18, K.d0, K.s0 + 18, K.d1, BLK); lab(K.s0 + 18, (K.d0 + K.d1) / 2, `lòng trong ${K.dpt}`, '#111', 2.6);
+  // khe khung → lỗ (đỏ)
+  const g = K.gap, tag = v => `${v}${v < 20 ? ' ⚠ sát' : ''}`;
+  seg(K.s0, dm, r.s0, dm, RED); lab((K.s0 + r.s0) / 2, dm, tag(g.l), '#c62828', 2.4);
+  seg(r.s1, dm, K.s1, dm, RED); lab((r.s1 + K.s1) / 2, dm, tag(g.r), '#c62828', 2.4);
+  seg(sm, K.d0, sm, r.dB, RED); lab(sm, (K.d0 + r.dB) / 2, tag(g.b), '#c62828', 2.4);
+  seg(sm, r.dF, sm, K.d1, RED); lab(sm, (r.dF + K.d1) / 2, tag(g.f), '#c62828', 2.4);
+}
 function buildCutBox(){
-  (Q.cut || []).forEach(c => { const {a, r, y0, H0} = c, col = c.bad ? 0xd93025 : 0xe53935;
+  (Q.cut || []).forEach(c => { buildClearDims(c); const {a, r, y0, H0} = c, col = c.bad ? 0xd93025 : 0xe53935;
     const g = new THREE.BoxGeometry(r.x1 - r.x0, H0 - y0, r.z1 - r.z0);
     const e = new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineDashedMaterial({color:col, dashSize:16, gapSize:10}));
     e.position.set((r.x0 + r.x1) / 2, (y0 + H0) / 2, (r.z0 + r.z1) / 2); e.computeLineDistances(); e.raycast = () => {}; gCutBox.add(e);
@@ -1947,12 +1965,22 @@ const supplyOn = () => (state.site.supply.s != null || state.site.supply.sh != n
 const slantMeasured = () => (state.site.gapA != null && state.site.gapB != null) || WMAX > 0;
 // Khối chậu / thân bếp nằm dưới mặt đá = lỗ khoét × độ sâu thân (chậu ~220, bếp gas theo thông số) – chạm thanh nào thì phải đổi vị trí
 const appBody = a => a.kind === 'sink' ? (SINK[a.key]?.body ?? 220) : (COOK[a.key]?.body ?? 120);
+function holeClear(a, r){
+  const al = a.run === 'A' ? 'x' : 'z', dp = a.run === 'A' ? 'z' : 'x', ov = (p, q0, q1) => Math.min(p[1], q1) - Math.max(p[0], q0) > 1;
+  let s0 = -Infinity, s1 = Infinity, d0 = -Infinity, d1 = Infinity;
+  members.forEach(m => { const b = memberBox(m); if (b.y[1] < Y_TOP - 1) return;   // chỉ lớp thanh đỡ đá
+    if (ov(b[dp], r.dB, r.dF)){ if (b[al][1] <= r.s0 + 1) s0 = Math.max(s0, b[al][1]); if (b[al][0] >= r.s1 - 1) s1 = Math.min(s1, b[al][0]); }
+    if (ov(b[al], r.s0, r.s1)){ if (b[dp][1] <= r.dB + 1) d0 = Math.max(d0, b[dp][1]); if (b[dp][0] >= r.dF - 1) d1 = Math.min(d1, b[dp][0]); } });
+  if (![s0, s1, d0, d1].every(Number.isFinite)) return null;
+  const R = v => Math.round(v);
+  return {s0, s1, d0, d1, w:R(s1 - s0), dpt:R(d1 - d0), gap:{l:R(r.s0 - s0), r:R(s1 - r.s1), b:R(r.dB - d0), f:R(d1 - r.dF)}};
+}
 function cutChecks(apps){
   const H0 = Y_TOP + T_ST;
   return apps.map(a => { const r = holeRect(a), y0 = H0 - appBody(a), hits = [];
     members.forEach(m => { const b = memberBox(m), ov = (p, q0, q1) => Math.min(p[1], q1) - Math.max(p[0], q0);
       if (ov(b.x, r.x0, r.x1) > 2 && ov(b.z, r.z0, r.z1) > 2 && ov(b.y, y0, H0) > 2) hits.push(m); });
-    return {a, r, y0, H0, hits, bad:hits.length > 0}; });
+    return {a, r, y0, H0, hits, bad:hits.length > 0, clear:holeClear(a, r)}; });
 }
 function siteChecks(){
   const out = {}, dr = state.site.drain, sp = state.site.supply;
@@ -2712,6 +2740,9 @@ function rulesData(){
   if (Q.site?.drain) add('khung', !Q.site.drain.bad, 'Ống thoát sàn không vướng chân cột / thanh đáy', 'Chân cột đứng trên miệng ống hoặc thanh đáy chạm ống nhô là phải đổi vị trí.', Q.site.drain.bad ? 'vướng – xem thẻ Việc cần đo' : Q.site.drain.warn ? 'thanh đáy nằm trên miệng ống' : 'không vướng');
   if (Q.site?.supply) add('khung', !Q.site.supply.bad, 'Khung không đè lên ống / van nước cấp', 'Cột sau, xà sau, xà đáy sau áp tường – trùng ống thì không lắp được, khoan vít nở dễ thủng ống.', Q.site.supply.bad ? 'bị đè – xem thẻ Việc cần đo' : 'không đè');
   if (Q.post?.worst){ const w = Q.post.worst; add('khung', w.kg >= w.load, 'Cột chịu nén đủ (hệ số an toàn 2)', `Tải đá + ${state.load}kg ngay trên đầu cột + 1/4 chậu / bếp ở khoang kề.`, `cột ${w.st} cạnh ${w.run} ${w.s}: tải ~${Math.round(w.load)}kg / chịu ~${Math.round(w.kg)}kg`); }
+  if (Q.cut?.some(c => c.clear)){ const L = Q.cut.filter(c => c.clear), mn = c => Math.min(...Object.values(c.clear.gap));
+    add('khung', L.every(c => mn(c) >= 20), 'Khe thanh khung → mép lỗ khoét ≥ 20mm', 'Chừa chỗ thân chậu / bếp, kẹp chậu, silicone; thanh quá sát mép lỗ thì khó lắp và khó đi ống. Gạch đỏ trên mô hình.',
+      L.map(c => `${c.a.kind === 'sink' ? 'chậu' : 'bếp'} nhỏ nhất ${mn(c)}`).join(' · ')); }
   if (Q.cut?.length) add('khung', Q.cut.every(c => !c.bad), 'Lỗ khoét & thân chậu / bếp không chạm khung', `Khối lỗ khoét × sâu thân (chậu ~220, bếp gas ~${COOK.mama6632.body}) – nét đỏ đứt trên mô hình – không được cắt qua xà, đố, cột.`,
     Q.cut.map(c => `${c.a.kind === 'sink' ? 'chậu' : 'bếp'} ${c.bad ? 'vướng ' + [...new Set(c.hits.map(m => m.userData.code))].join(', ') : 'không chạm'}`).join(' · '));
   if (WMAX > REINF_MIN) add('khung', !!Q.plate || BRACKETS.length > 0, 'Phần đá trùm tường chéo có gia cố đỡ', 'Dải đá vát theo tường (tới ' + WMAX + 'mm) phải được đỡ bên dưới.', Q.plate ? `tấm 3mm + ${Q.ribs.length} gân` : `${BRACKETS.length} tay đỡ`);
@@ -2833,7 +2864,9 @@ function build(){
   const placed = [...LAY.A.apps, ...LAY.B.apps];
   // vị trí lỗ theo chiều sâu: f = mép trước lỗ → mép trước đá; lỗ phải nằm giữa 2 xà đỏ trước/sau
   placed.forEach(a => {
-    const f0 = Math.round((SD - a.D) / 2), lo = OV_F + RFH.w, hi = SD - a.D - RB.w;
+    // mặc định: lỗ nằm giữa ô khung (khe trước = khe sau); chậu cần ≥ 50 phía sau để khoan lỗ vòi → dồn phần dư ra trước
+    const lo = OV_F + RFH.w, hi = SD - a.D - RB.w, mid = (lo + hi) / 2;
+    const f0 = hi < lo ? Math.round((SD - a.D) / 2) : Math.round(Math.max(lo, a.kind === 'sink' ? Math.min(mid, hi - 50) : mid));
     a.fLo = lo; a.fHi = hi; a.f = a.fReq ?? f0;
     if (hi < lo){ a.f = f0; warn.push(`${a.name}: tủ quá nông – lỗ đè lên xà đỏ. Cần chiều sâu khung ≥ ${a.D + RFH.w + RB.w}.`); }
     else if (a.f < lo || a.f > hi){ a.f = Math.min(hi, Math.max(lo, a.f)); warn.push(`${a.name}: mép lỗ cách mép trước đã chỉnh về ${a.f}mm (giới hạn ${lo}–${hi} để không đè xà đỏ).`); }
@@ -3196,6 +3229,9 @@ function renderSimple(){
     $('todoCard').classList.toggle('bad', bad || done < N); $('todoCard').classList.toggle('ok', !bad && done === N);
     $('todoCnt').textContent = bad ? `✗ vướng · ${done}/${N}` : `${done}/${N}`; }
   $('sSite').innerHTML = '<ol class="dlist">' + siteCheckList(1).map(x => `<li>${x}</li>`).join('') + '</ol><div class="small">Cùng các việc trên, danh sách này in ở đầu file gửi thợ.</div>';
+  $('sClear').innerHTML = (Q.cut || []).filter(c => c.clear).map(c => { const g = c.clear.gap, v = x => x < 20 ? `<b style="color:#b3261e">${x} ⚠</b>` : x;
+    return `<b>${c.a.kind === 'sink' ? 'Chậu' : 'Bếp'}</b> – lòng trong ô khung ${c.clear.w}×${c.clear.dpt}, lỗ ${c.a.W}×${c.a.D} · khe khung → mép lỗ: trái ${v(g.l)} · phải ${v(g.r)} · sau ${v(g.b)} · <b>trước ${v(g.f)}</b>`; }).join('<br>')
+    + '<br>Trên mô hình: gạch đen = lòng trong, gạch đỏ = khe khung → lỗ (nên ≥ 20mm cho vành chậu, kẹp, silicone).';
   for (const k of ['sink', 'cook']){ const C = k === 'sink' ? 'Sink' : 'Cook', st = state[k], placed = Q.apps.find(a => a.kind === k);
     $('s' + C + 'Run').value = st.type === 'none' ? 'none' : uRun(st.run);
     $('s' + C + 'D').value = placed?.dEff ?? st.d; $('s' + C + 'D').disabled = st.type === 'none'; }
@@ -4222,6 +4258,11 @@ function frameSVG(kind, maxH){
     const [u, v] = pr(V(-Q.plate.W / 3, 0, LB - Q.plate.L / 3));
     S.text(u + sx*S.fs*0.3, v, `Tấm 3mm ${Q.plate.L}×${Q.plate.W}`, {size:0.85, rot:true, keep:true, st:'font-weight="700"'});
   }
+  // khe thanh khung → mép lỗ (đỏ) ở 4 phía
+  if (kind === 'top') (Q.cut || []).filter(c => c.clear).forEach(c => { const {a, r} = c, K = c.clear, g = K.gap, sm = (r.s0 + r.s1) / 2, dm = (r.dB + r.dF) / 2, RD = 'stroke="#d93025"';
+    [[K.s0, dm, r.s0, dm, g.l], [r.s1, dm, K.s1, dm, g.r], [sm, K.d0, sm, r.dB, g.b], [sm, r.dF, sm, K.d1, g.f]].forEach(([s0, d0, s1, d1, v]) => {
+      const A = P2(a.run, s0, 0, d0), B = P2(a.run, s1, 0, d1); S.line(...A, ...B, RD, 0.3);
+      S.text((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, String(v), {size:0.75, keep:true, st:'fill="#d93025" font-weight="700"'}); }); });
   if (kind === 'top') Q.taps.forEach(t => S.circle(...P2(t.run, t.s, 0, t.d), Math.max(t.r, 1.2*k), `fill="none" stroke="${ORANGE}"`));
   // khoang thiết bị (máy rửa bát / lò) – mặt bằng trên bỏ qua vì lò thường nằm ngay dưới lỗ bếp, chữ sẽ đè nhau
   if (kind !== 'top') Q.slots.filter(t => runs.includes(t.run)).forEach(t => {
