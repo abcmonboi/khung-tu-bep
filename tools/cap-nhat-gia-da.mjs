@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 const TK = 'https://tongkhodamienbac.com/gia-da-ban-bep/';   // giá tiền đá theo mét dài (khổ 600), chưa gồm gia công
 const GA = 'https://greenadacaocap.com/bang-gia/';           // Vicostone / Caslaquartz theo md, đã gồm gia công
 
-// key trùng với STONES trong khung-tu-bep-chu-L.html
+// key trùng với STONES trong index.html
 //  find  = chữ mốc trên trang; after = chỉ tìm sau mốc này; nth = lấy giá thứ mấy sau mốc
 //  m2    = giá trên trang tính theo m² → quy đổi md khổ 600 (× 0,6)
 const RULES = {
