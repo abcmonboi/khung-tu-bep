@@ -1661,8 +1661,8 @@ function buildFrame(lay){
     FEET.push({run, s:(s0 + s1) / 2, d:(d0 + d1) / 2});
   };
   { const c = postDim(state.sec.post);
-    postLeg('A','Cột góc ngoài – phía cạnh A (góc tường)', c.st, 0,c.PS, 0,c.PD, yT-RB.h);
-    postLeg('B','Cột góc ngoài – phía cạnh B (góc tường)', c.st, c.PD,c.PD+c.PS, 0,c.PD, yT-RB.h); }
+    // góc tường: 1 cột đỡ chung đầu xà sau A (chạy suốt) và đầu xà sau B (hàn giáp vào mặt trong xà sau A)
+    postLeg('A','Cột góc tường (đỡ chung xà sau A & B)', c.st, 0,c.PS, 0,c.PD, yT-RB.h); }
   for (const run of ['A','B']) lay[run].st.forEach((t,i) => { if (!t.post) return;
     const c = postDim(postStock(run, t.s)), hv = c.st !== state.sec.post ? ' (cột gia cường khoang chậu/bếp)' : '';
     const [p0, p1] = t.s === RUN[run].s1 ? [RUN[run].len - c.PS, RUN[run].len] : [t.s - c.PS/2, t.s + c.PS/2];   // cột đầu hồi phẳng mặt đầu khung
