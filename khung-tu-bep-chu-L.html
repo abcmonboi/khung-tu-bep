@@ -88,6 +88,12 @@
   .scard[open]>summary::before{content:"▾"}
   .scard>summary .scs{margin-left:auto;font-weight:500;font-size:12px;color:var(--md-on-sv,#556)}
   .scard>div{padding:0 10px 10px}
+  /* thẻ nguyên tắc: đạt hết → xanh, có mục sai → đỏ, nổi lên để người dùng để ý */
+  .scard.srule.ok{border:2px solid #2e9e4f}
+  .scard.srule.ok>summary{background:#e7f6ec;color:#1d6b35}
+  .scard.srule.bad{border:2px solid #d93025;box-shadow:0 0 0 4px rgba(217,48,37,.15)}
+  .scard.srule.bad>summary{background:#fde7e4;color:#b3261e}
+  .scard.srule>summary .scs{color:inherit;font-weight:700}
   /* chế độ Đơn giản: chỉ khung, phương án Tối ưu */
   #uiMode{display:flex;margin:0 0 8px}#uiMode button{flex:1;font-size:12.5px}
   #simple{display:none}
@@ -376,8 +382,6 @@ setTimeout(() => { const l = document.getElementById('loading');
     <div id="sSite" class="desc"></div>
     <div class="dimg"><span class="dh">🚪 Nếu lắp cánh – tải bản lề & lưu ý bắn cánh</span><span></span></div>
     <div id="sDoor"></div>
-    <div class="dimg"><span class="dh">📐 Nguyên tắc thiết kế (giống bản Đầy đủ)</span><span></span></div>
-    <div id="sRules"></div>
     <div class="dimg"><span class="dh">🔎 Kiểm tra chịu lực chi tiết</span><span></span></div>
     <div id="sCheck"></div>
     <div class="row"><button id="sGloss">📖 Thuật ngữ (tán rút ren, pát, hàn TIG…)</button></div>
@@ -596,6 +600,7 @@ setTimeout(() => { const l = document.getElementById('loading');
   <div id="sum" title="Bấm để xem chi tiết dự toán"></div>
   <div id="rBody"><div id="cutBody"></div><div id="costBody" style="display:none"></div>
     <div id="sCards">
+      <details class="scard srule" id="sRuleCard"><summary>📐 Nguyên tắc thiết kế <span class="scs" id="sRuleSum"></span></summary><div id="sRuleHost"></div></details>
       <details class="scard" open><summary>📋 Cắt phôi <span class="scs" id="sCutSum"></span></summary><div id="sCutHost"></div></details>
       <details class="scard" open><summary>💰 Dự toán chi phí <span class="scs" id="sCostSum"></span></summary><div id="sCostBody"></div></details>
     </div></div>
@@ -2844,7 +2849,14 @@ for (const k of ['sink', 'cook']){ const P0 = 'o' + ITEM_ID[k], C = k === 'sink'
   $('s' + C + 'D').onchange = e => { state[k].d = Math.max(0, +e.target.value || 0); build(); };
 }
 // Thẻ "Dự toán chi phí" (chế độ Đơn giản): giá khung = kg thành phẩm × đơn giá gia công – chỉ ô đơn giá chỉnh được
+let lastRuleBad = -1;
 function renderSimpleCards(){
+  const R = rulesData(), bad = R.filter(x => !x.ok).length, rc = $('sRuleCard');
+  rc.classList.toggle('ok', !bad); rc.classList.toggle('bad', bad > 0);
+  $('sRuleSum').textContent = bad ? `✗ ${bad} mục chưa đạt / ${R.length}` : `✓ Đạt hết ${R.length}/${R.length}`;
+  $('sRuleHost').innerHTML = rulesHTML(R) + '<div class="small">Cùng danh sách với bản ⚙️ Đầy đủ. Mục ốp tường, cánh, công năng… chỉnh ở bản Đầy đủ; khu sơ chế chỉnh bằng vị trí chậu & bếp.</div>';
+  if (bad > lastRuleBad && bad > 0) rc.open = true;   // có thêm mục sai → tự mở cho người dùng thấy
+  lastRuleBad = bad;
   const K = kgQuote(), plans = stockPlans(), bars = Object.values(plans).reduce((t, p) => t + p.bins.length, 0);
   $('sCutSum').textContent = `${groups.length} mã · ${bars} cây inox`;
   $('sCostSum').innerHTML = `≈ <b>${short(K.amount)}</b>`;
@@ -2874,7 +2886,6 @@ function renderSimple(){
     : WMAX > 0 ? `Khe lớn nhất ${WMAX}mm ≤ ${REINF_MIN}mm (đá ${T_ST}mm tự đỡ tối đa ~${REINF_MIN}mm) → đá tự trùm qua, chỉ cần trám keo – không cần gia cố.`
     : `<b style="color:#b3261e">Chưa đo độ chéo tường.</b> Đo khe giữa khung và tường ở 2 đầu hồi: khe ≤ ${REINF_MIN}mm thì đá tự trùm qua (trám keo); lớn hơn thì chọn cạnh bị chéo + nhập khe để thêm ke đỡ. File gửi thợ sẽ có dòng đỏ nhắc đo.`);
   $('sSite').innerHTML = '<ol class="dlist">' + siteCheckList().map(x => `<li>${x}</li>`).join('') + '</ol><div class="small">Danh sách này in ở đầu file gửi thợ.</div>';
-  $('sRules').innerHTML = rulesHTML(rulesData()) + '<div class="small">Cùng danh sách với bản ⚙️ Đầy đủ. Mục ốp tường, cánh, công năng… chỉnh ở bản Đầy đủ; khu sơ chế chỉnh bằng vị trí chậu & bếp ở trên.</div>';
   for (const k of ['sink', 'cook']){ const C = k === 'sink' ? 'Sink' : 'Cook', st = state[k], placed = Q.apps.find(a => a.kind === k);
     $('s' + C + 'Run').value = st.type === 'none' ? 'none' : st.run;
     $('s' + C + 'D').value = placed?.dEff ?? st.d; $('s' + C + 'D').disabled = st.type === 'none'; }
