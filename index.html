@@ -130,10 +130,10 @@
   .tdRes{font-size:12px;line-height:1.45;margin-top:4px}
   .tdRes .ok{color:#1d6b35;font-weight:600}.tdRes .bad{color:#b3261e;font-weight:600}.tdRes .wn{color:#8a4500;font-weight:600}
   #simple .scard .dimg{margin-top:2px}
-  #sActions{position:sticky;bottom:-12px;margin:12px -14px -12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:6px;flex-wrap:wrap;background:rgba(255,255,255,.97);border-top:1px solid var(--md-outline-v,#e1e4ea);box-shadow:0 -6px 16px rgba(16,24,40,.08);z-index:3}
-  #sActions button{flex:1 1 auto;font-size:12.5px;padding:8px 10px}
-  #sActions button.primary{flex:2 1 100%;background:var(--md-primary,#0b57d0);color:#fff;font-weight:700}
-  #sActions button.primary:hover{background:#0a4fbd}
+  #sActions,#stActions{position:sticky;bottom:-12px;margin:12px -14px -12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:6px;flex-wrap:wrap;background:rgba(255,255,255,.97);border-top:1px solid var(--md-outline-v,#e1e4ea);box-shadow:0 -6px 16px rgba(16,24,40,.08);z-index:3}
+  #sActions button,#stActions button{flex:1 1 auto;font-size:12.5px;padding:8px 10px}
+  #sActions button.primary,#stActions button.primary{flex:2 1 100%;background:var(--md-primary,#0b57d0);color:#fff;font-weight:700}
+  #sActions button.primary:hover,#stActions button.primary:hover{background:#0a4fbd}
   .scard{border:1px solid var(--md-outline-v,#e1e4ea);border-radius:12px;margin:8px 0;background:#fff;overflow:hidden}
   .scard>summary{cursor:pointer;list-style:none;padding:9px 12px;font-weight:700;font-size:13px;background:var(--md-s2,#f1f4f9);display:flex;align-items:center;gap:8px}
   .scard>summary::-webkit-details-marker{display:none}
@@ -148,7 +148,12 @@
   .scard.srule.bad>summary{background:#fde7e4;color:#b3261e}
   .scard.srule>summary .scs{color:inherit;font-weight:700}
   /* chế độ Đơn giản: chỉ khung, phương án Tối ưu */
-  #uiMode{display:flex;margin:0 0 8px}#uiMode button{flex:1;font-size:12.5px}
+  #uiMode{display:flex;margin:0 0 8px}#uiMode button{flex:1;font-size:12px;padding-left:4px;padding-right:4px;white-space:nowrap}
+  /* tab Mặt đá: dùng chung khung của tab Đơn giản, chỉ đổi nội dung 2 panel */
+  #stoneL,#stCards{display:none}
+  body.ui-stone #simple, body.ui-stone #sCards, body.ui-stone #todoCard{display:none !important}
+  body.ui-stone #stoneL, body.ui-stone #stCards{display:block}
+  #stFrame table td{font-size:12px}
   #simple{display:none}
   body.ui-simple #simple{display:block}
   body.ui-simple .strow{display:none}
@@ -399,7 +404,7 @@ setTimeout(() => { const l = document.getElementById('loading');
 
 <div id="left" class="panel">
   <div class="grab"></div>
-  <div class="seg" id="uiMode"><button data-ui="simple">⭐ Đơn giản – chỉ khung</button><button data-ui="full">⚙️ Đầy đủ</button></div>
+  <div class="seg" id="uiMode"><button data-ui="simple">⭐ Đơn giản – khung</button><button data-ui="stone">🪨 Mặt đá</button><button data-ui="full">⚙️ Đầy đủ</button></div>
   <h1 id="mainTitle">KHUNG XƯƠNG TỦ BẾP DƯỚI CHỮ L – INOX 304</h1>
   <div class="sub" id="sub"></div>
   <div class="warn" id="warn"></div>
@@ -426,6 +431,33 @@ setTimeout(() => { const l = document.getElementById('loading');
       <button id="sShare" title="Gửi file qua Zalo, Messenger… bằng bảng chia sẻ của máy">📤 Gửi</button>
       <button id="sPrint" title="In hoặc chọn Lưu dưới dạng PDF">🖨 PDF</button>
       <button id="sCsv" title="Bảng cắt mở bằng Excel / Google Sheets">📊 Excel</button>
+      <button class="linkBtn" title="Chép link mở lại đúng bản thiết kế này (gửi cho người khác hoặc mở trên máy khác)">🔗 Link</button>
+    </div>
+  </div>
+  <div id="stoneL">
+    <details class="scard" open id="stFrameCard"><summary>📐 Khung – lấy từ tab ⭐ Đơn giản</summary><div>
+      <div id="stFrame"></div>
+      <div class="row"><button id="stEditFrame">✏️ Sửa kích thước, chậu, bếp ở tab Đơn giản</button></div>
+    </div></details>
+    <details class="scard" open><summary>🪨 Loại đá & lợi đá</summary><div>
+      <select id="stStone" style="width:100%;margin-top:4px"></select>
+      <div id="stStoneInfo" class="desc" style="margin-top:4px"></div>
+      <div class="dimg">
+        <span>Đá dày (chốt theo khung)</span><b class="dv" id="stT"></b>
+        <span>Lợi đá trước (từ mặt khung, nên 60–70)</span><input id="stOvF" type="number" step="5">
+        <span>Lợi đá đầu hồi (nên 30–50)</span><input id="stOvE" type="number" step="5">
+        <span>Dài tấm đá tối đa (khổ đá)</span><input id="stSlab" type="number" step="100">
+        <span style="color:#556">→ Sâu tổng có đá</span><b class="dv" id="stSD"></b>
+        <span style="color:#556">→ Cao hoàn thiện (mặt đá)</span><b class="dv" id="stH0"></b>
+      </div>
+      <div id="stOv"></div>
+    </div></details>
+    <div id="stRes"></div>
+    <div id="stActions">
+      <button id="stFile" class="primary" title="File .html gồm ảnh 3D, bản vẽ mặt đá có kích thước, bảng tấm & lỗ khoét, lưu ý gia công – mở trên điện thoại / máy tính không cần mạng">⬇ Tải file cho thợ đá</button>
+      <button id="stShare" title="Gửi file qua Zalo, Messenger… bằng bảng chia sẻ của máy">📤 Gửi</button>
+      <button id="stPrint" title="In hoặc chọn Lưu dưới dạng PDF">🖨 PDF</button>
+      <button class="linkBtn" title="Chép link mở lại đúng bản thiết kế này (gửi cho người khác hoặc mở trên máy khác)">🔗 Link</button>
     </div>
   </div>
 
@@ -653,6 +685,10 @@ setTimeout(() => { const l = document.getElementById('loading');
           <span>♨️ Nước nóng – cách góc tường (trống = không có)</span><input id="ocH" type="number" step="10" min="0" placeholder="không có">
           <span>Cao từ sàn (tới tâm ống, mm)</span><input id="ocY" type="number" step="10" min="0" placeholder="chưa đo">
         </div><div class="tdRes" id="ocRes"></div></div></div>
+    <div class="todo" id="tdFeet"><div class="tdItem"><span class="ic" id="tdiFeet"></span><div><div class="tt">Hỏi thợ: đế cao su chỉnh chân đã kèm giá chưa</div><div class="sb" id="tdsFeet"></div></div></div>
+      <div class="tdIn"><div class="small" id="feetNote"></div>
+        <div class="opt2"><span>Thợ trả lời</span><select id="sFeet"><option value="">Chưa hỏi</option><option value="co">Đã gồm trong giá khung</option><option value="khong">Chưa gồm – tính thêm</option></select></div>
+        <div class="tdRes" id="feetRes"></div></div></div>
     <div class="todo" id="tdMore"><div class="tdItem"><span class="ic">📏</span><div><div class="tt">Kiểm tra thêm tại công trình</div><div class="sb">vị trí cột, ổ điện / ống gas, gạch len chân tường, sàn phẳng</div></div></div>
       <div class="tdIn"><div id="sSite"></div></div></div>
   </div>
@@ -679,6 +715,11 @@ setTimeout(() => { const l = document.getElementById('loading');
       <details class="scard"><summary>💰 Dự toán chi phí <span class="scs" id="sCostSum"></span></summary><div id="sCostBody"></div></details>
       <details class="scard"><summary>🔎 Kiểm tra chịu lực</summary><div id="sCheck"></div></details>
       <details class="scard" id="sGlossCard"><summary>📖 Thuật ngữ</summary><div id="sGlossHost"></div></details>
+    </div>
+    <div id="stCards">
+      <details class="scard" open><summary>🪨 Cắt đá – bản vẽ & lỗ khoét <span class="scs" id="stCutSum"></span></summary><div id="stCut"></div></details>
+      <details class="scard srule" id="stRuleCard"><summary>📐 Nguyên tắc mặt đá <span class="scs" id="stRuleSum"></span></summary><div id="stRuleHost"></div></details>
+      <details class="scard"><summary>💰 Dự toán mặt đá <span class="scs" id="stCostSum"></span></summary><div id="stCost"></div></details>
     </div></div>
 </div>
 
@@ -977,7 +1018,7 @@ const state = {
   dw:{type:'none', run:'A', d:1500}, oven:{type:'none', run:'B', d:730},
   doors:'none', spA:'none', spB:'none', spH:600,
   bar:{L:6000, trim:20},
-  fn:{}, fnCorner:'trong', dish:'treo', stone:STONE_DEF, plinth:'ho', tile:{size:'75x150', h:75, w:150, joint:2, waste:10, mode:'m2', box:0}, doorCfg:{}, done:[], base:{mode:'none', mat:'inox'}, site:{gapA:null, gapB:null, drain:{x:1800, z:200, d:110, h:150}, supply:{wall:'A', s:1570, sh:1630, y:500}}, doorEval:'pvc_hi', floor:'frame', prof:'toiuu', sec:{redH:'30×60×0.8', red:'30×60×0.8', redB:'30×60×0.8', doT:'30×60×0.8', postH:'25×25×0.8', post:'25×25×0.8', blue:'25×25×0.8', gray:'25×25×0.8'}, load:100, maxBay:800, hood:'shb6118b', hb:{mat:'inox', ceil:2700}, hoodMount:'lung', ro:{model:'karofi_u95pro', loc:'chau', W:300, Dp:250, H:450},   // công năng: chỉ lưu khoang người dùng đổi khác gợi ý
+  fn:{}, fnCorner:'trong', dish:'treo', stone:STONE_DEF, plinth:'ho', tile:{size:'75x150', h:75, w:150, joint:2, waste:10, mode:'m2', box:0}, doorCfg:{}, done:[], base:{mode:'none', mat:'inox'}, site:{gapA:null, gapB:null, drain:{x:1800, z:200, d:110, h:150}, supply:{wall:'A', s:1570, sh:1630, y:500}, feet:''}, doorEval:'pvc_hi', floor:'frame', prof:'toiuu', sec:{redH:'30×60×0.8', red:'30×60×0.8', redB:'30×60×0.8', doT:'30×60×0.8', postH:'25×25×0.8', post:'25×25×0.8', blue:'25×25×0.8', gray:'25×25×0.8'}, load:100, maxBay:800, hood:'shb6118b', hb:{mat:'inox', ceil:2700}, hoodMount:'lung', ro:{model:'karofi_u95pro', loc:'chau', W:300, Dp:250, H:450},   // công năng: chỉ lưu khoang người dùng đổi khác gợi ý
 };
 const CORNER = {
   mu:'Ô góc 580×580 thông với khoang đầu cạnh A (và B) – cất đồ ít dùng, với tay vào. Rẻ nhất, không cần phụ kiện.',
@@ -986,9 +1027,11 @@ const CORNER = {
 };
 const vis = {stocks:{}, mep:false, fn:false, dims:true, wall:true, code:false, types:{RED:true,POST:true,BLUE:true,YEL:true,GREEN:true,GRAY:true}};
 let initView = 'iso', initSel = '', initTab = '', initUI = '';
-const HASH0 = location.hash;   // hash lúc mở trang (trước khi trang tự ghi hash)
+const HASH0 = location.hash;   // có cấu hình trên link (link chia sẻ / link cũ) hay không
+const STATE_KEY = 'kb_state_v1';   // cấu hình lưu trong máy thay vì để trên thanh địa chỉ
 (function readHash(){
-  const h = decodeURIComponent(location.hash.slice(1));
+  let saved = ''; try { saved = localStorage.getItem(STATE_KEY) || ''; } catch(e) {}
+  const h = decodeURIComponent((location.hash || saved).slice(1));
   if (!h) return;
   if (!h.includes('=')) { state.dim.A = 2400; const [m,v,c] = h.split(','); if (m === '2') state.mode = 2; if (v) initView = v; if (c) initSel = c; return; }
   const q = new URLSearchParams(h);
@@ -1033,6 +1076,7 @@ const HASH0 = location.hash;   // hash lúc mở trang (trước khi trang tự 
   if (q.get('od')){ const [x, z, d, h] = q.get('od').split(','); Object.assign(state.site.drain, {x:num(x), z:num(z), d:num(d) ?? 110, h:num(h) ?? 0}); }
   if (q.get('oc')){ const [w, sv, y, sh] = q.get('oc').split(','); Object.assign(state.site.supply, {wall:w === 'B' ? 'B' : 'A', s:num(sv), y:num(y), sh:num(sh)}); }
   if (q.get('kc')){ const [a, b] = q.get('kc').split(','); state.site.gapA = num(a); state.site.gapB = num(b); }
+  if (['co', 'khong'].includes(q.get('dc'))) state.site.feet = q.get('dc');
   if (q.get('ab') === '1') state.slantSwap = true;
   if ([600, 700, 800, 900, 1000].includes(+q.get('bk'))) state.maxBay = +q.get('bk');
   if (q.get('xong')) state.done = q.get('xong').split(',').filter(Boolean);
@@ -1046,7 +1090,7 @@ const HASH0 = location.hash;   // hash lúc mở trang (trước khi trang tự 
   if (q.get('v')) initView = q.get('v');
   if (q.get('sel')) initSel = q.get('sel');
   if (q.get('tab')) initTab = q.get('tab');
-  if (['simple','full'].includes(q.get('ui'))) initUI = q.get('ui');
+  if (['simple','stone','full'].includes(q.get('ui'))) initUI = q.get('ui');
 })();
 function hashStr(){
   const s = state, it = o => [o.type, o.run, o.d].concat('f' in o ? [o.f ?? ''] : []).join(',');
@@ -1055,10 +1099,14 @@ function hashStr(){
   return `#m=${s.mode}&L=${s.side}&kt=${DIM_KEYS.map(k => s.dim[k]).join(',')}&g=${s.reinf}&goc=${s.corner}` +
     `&bep=${it(s.cook)}&chau=${it(s.sink)}&mrb=${it(s.dw)}&lo=${it(s.oven)}` +
     `&canh=${s.doors}&opA=${s.spA}&opB=${s.spB}&h=${s.spH}&cay=${s.bar.L},${s.bar.trim}&cng=${s.fnCorner}&bat=${s.dish}&da=${s.stone}&gt=${[s.tile.size, s.tile.h, s.tile.w, s.tile.joint, s.tile.waste, s.tile.mode, s.tile.box].join(',')}` + (s.cook.model ? `&tb=${encodeURIComponent(s.cook.model)}` : '') + (s.sink.model ? `&tc=${encodeURIComponent(s.sink.model)}` : '') +
-    (s.cook.type === 'custom' ? `&kb=${s.cook.cw},${s.cook.cd},${s.cook.fuel}` : '') + (s.sink.type === 'custom' ? `&kc=${s.sink.cw},${s.sink.cd},${s.sink.cr},${s.sink.mount}` : '') + `&lc=${s.plinth}&day=${s.base.mode},${s.base.mat}&pa=${s.prof}&tk=${SEC_HASH.map(k => s.sec[k].replace(/×/g, 'x')).join(',')}&tai=${s.load}&bk=${s.maxBay}&kd=${s.floor}&ce=${s.doorEval}&od=${[s.site.drain.x ?? '', s.site.drain.z ?? '', s.site.drain.d, s.site.drain.h].join(',')}&oc=${[s.site.supply.wall, s.site.supply.s ?? '', s.site.supply.y ?? '', s.site.supply.sh ?? ''].join(',')}&kc=${[s.site.gapA ?? '', s.site.gapB ?? ''].join(',')}${s.slantSwap ? '&ab=1' : ''}&hm=${s.hood}&hb=${s.hb.mat},${s.hb.ceil}&tm=${s.hoodMount}&ro=${s.ro.model},${s.ro.loc},${s.ro.W},${s.ro.Dp},${s.ro.H}` + (s.done.length ? `&xong=${s.done.join(',')}` : '') + (Object.keys(s.doorCfg).length ? `&cc=${Object.entries(s.doorCfg).map(([k, v]) => `${k}:${v}`).join(',')}` : '') +
-    (Object.keys(s.fn).length ? `&cn=${Object.entries(s.fn).map(([k, v]) => `${k}:${v}`).join(',')}` : '') + (gia ? `&gia=${gia}` : '') + (UI.simple ? '&ui=simple' : '');
+    (s.cook.type === 'custom' ? `&kb=${s.cook.cw},${s.cook.cd},${s.cook.fuel}` : '') + (s.sink.type === 'custom' ? `&kc=${s.sink.cw},${s.sink.cd},${s.sink.cr},${s.sink.mount}` : '') + `&lc=${s.plinth}&day=${s.base.mode},${s.base.mat}&pa=${s.prof}&tk=${SEC_HASH.map(k => s.sec[k].replace(/×/g, 'x')).join(',')}&tai=${s.load}&bk=${s.maxBay}&kd=${s.floor}&ce=${s.doorEval}&od=${[s.site.drain.x ?? '', s.site.drain.z ?? '', s.site.drain.d, s.site.drain.h].join(',')}&oc=${[s.site.supply.wall, s.site.supply.s ?? '', s.site.supply.y ?? '', s.site.supply.sh ?? ''].join(',')}&kc=${[s.site.gapA ?? '', s.site.gapB ?? ''].join(',')}${s.slantSwap ? '&ab=1' : ''}${s.site.feet ? `&dc=${s.site.feet}` : ''}&hm=${s.hood}&hb=${s.hb.mat},${s.hb.ceil}&tm=${s.hoodMount}&ro=${s.ro.model},${s.ro.loc},${s.ro.W},${s.ro.Dp},${s.ro.H}` + (s.done.length ? `&xong=${s.done.join(',')}` : '') + (Object.keys(s.doorCfg).length ? `&cc=${Object.entries(s.doorCfg).map(([k, v]) => `${k}:${v}`).join(',')}` : '') +
+    (Object.keys(s.fn).length ? `&cn=${Object.entries(s.fn).map(([k, v]) => `${k}:${v}`).join(',')}` : '') + (gia ? `&gia=${gia}` : '') + (UI.stone ? '&ui=stone' : UI.simple ? '&ui=simple' : '');
 }
-const writeHash = () => history.replaceState(null, '', hashStr());
+function writeHash(){
+  try { localStorage.setItem(STATE_KEY, hashStr()); } catch(e) {}
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);   // bỏ cấu hình khỏi thanh địa chỉ
+}
+const shareUrl = () => location.origin + location.pathname + hashStr();   // link chia sẻ: chỉ tạo khi cần gửi
 
 /* ======================= SCENE ======================= */
 const app = document.getElementById('app');
@@ -1842,14 +1890,14 @@ function buildDims(lay){
   dim(gDims, V(0,Y_TOP,LB), V(D,Y_TOP,LB), V(0,H0+175,LB), V(D,H0+175,LB), `sâu ${D}`, mid);
   // sâu tổng sau khi lắp đá (khung + đua trước)
   const so = {h:50, color:0x0b7a75, textColor:'#0b6b66', border:'#0b7a75', off:V(0,40,0), pri:2.8};
-  if (!UI.simple){ dim(gDims, V(LA+OV_E,H0,0), V(LA+OV_E,H0,SD), V(LA+OV_E,H0+455,0), V(LA+OV_E,H0+455,SD), `sâu tổng có đá ${SD}`, so);
+  if (!UI.simple || UI.stone){ dim(gDims, V(LA+OV_E,H0,0), V(LA+OV_E,H0,SD), V(LA+OV_E,H0+455,0), V(LA+OV_E,H0+455,SD), `sâu tổng có đá ${SD}`, so);
   dim(gDims, V(xw(ZW),H0,ZW), V(SD,H0,ZW), V(xw(ZW),H0+455,ZW), V(SD,H0+455,ZW),
     WMAX > 0 ? `sâu tổng đầu hồi B ${Math.round(SD - xw(ZW))}\n(${SD} + vát tường ${WMAX})` : `sâu tổng có đá ${SD}`, so); }
   const hx = LA + 40, hz = SD + 10, hv = {h:46, off:V(150,0,0), pri:2.2};
   dim(gDims, V(LA,0,hz), V(LA,Y_LEG,hz), V(hx+170,0,hz), V(hx+170,Y_LEG,hz), `chân ${Y_LEG}`, {...hv, h:42, arrow:30});
   dim(gDims, V(LA,Y_LEG,hz), V(LA,Y_TOP,hz), V(hx+170,Y_LEG,hz), V(hx+170,Y_TOP,hz), `thân ${Y_TOP - Y_LEG}`, hv);
   dim(gDims, V(LA,0,hz), V(LA,Y_TOP,hz), V(hx+420,0,hz), V(hx+420,Y_TOP,hz), `khung ${Y_TOP}`, hv);
-  if (!UI.simple) dim(gDims, V(LA+OV_E,0,hz), V(LA+OV_E,H0,hz), V(hx+680,0,hz), V(hx+680,H0,hz), `hoàn thiện ${H0}`, {...hv, off:V(185,0,0)});
+  if (!UI.simple || UI.stone) dim(gDims, V(LA+OV_E,0,hz), V(LA+OV_E,H0,hz), V(hx+680,0,hz), V(hx+680,H0,hz), `hoàn thiện ${H0}`, {...hv, off:V(185,0,0)});
   const bo = {h:50, arrow:32, color:0x1f5fd6, textColor:'#1f5fd6', pri:1.2};
   for (const run of ['A','B']){
     const st = lay[run].st.filter(t => t.post);
@@ -2881,7 +2929,7 @@ function syncItem(kind){
 function applyVis(){
   const m = state.mode, frameOn = m !== 3, fin = m === 5;
   gDims.visible = vis.dims && !fin; gWalls.visible = vis.wall; gCodes.visible = vis.code && frameOn && !fin;
-  gStone.visible = m === 2 || m === 3 || fin; gSD.visible = gCutLines.visible = !fin && !UI.simple; gCutBox.visible = !fin;   // chế độ Đơn giản: chỉ khung, không chú thích mặt đá
+  gStone.visible = m === 2 || m === 3 || fin; gSD.visible = gCutLines.visible = !fin && (!UI.simple || UI.stone); gCutBox.visible = !fin;   // chế độ Đơn giản: chỉ khung, không chú thích mặt đá
   if (Q.stoneMesh){ const sm = Q.stoneMesh.material, solid = m === 3 || fin; sm.opacity = solid ? 0.97 : 0.55; sm.depthWrite = solid; sm.needsUpdate = true; }
   gFrame.visible = gFinish.visible = frameOn; gSlots.visible = frameOn && !fin;
   gFn.visible = vis.fn; gMep.visible = vis.fn || vis.mep; gHood.visible = vis.fn || vis.mep || fin; gAppl.visible = vis.fn || fin;
@@ -2950,17 +2998,19 @@ $('rulesBadge').onclick = () => { openTab('rules'); if (isMobile()) openSheet('l
 
 /* ======================= CHẾ ĐỘ ĐƠN GIẢN – CHỈ KHUNG ======================= */
 // Khoá phương án Tối ưu, chỉ xem khung, chỉ hỏi các số ảnh hưởng tới khung. Bảng cắt / dự toán / bản in chỉ còn phần khung.
-const UI = {simple:false};
+const UI = {simple:false, stone:false};   // stone: tab Mặt đá = khung y hệt tab Đơn giản + mặt đá
 const SPAN_HOME = {parent:$('spanBox').parentNode, next:$('spanBox').nextSibling};   // chỗ gốc của bảng kiểm tra trong tab Kết cấu
 const simpleLast = {sink:'ban', cook:'mama6632', w:0};   // nhớ loại chậu / bếp khi chọn "Không có" rồi bật lại
 function setUI(mode){
-  UI.simple = mode === 'simple';
-  document.body.classList.toggle('ui-simple', UI.simple);
+  UI.stone = mode === 'stone'; lastTotal = null;
+  document.querySelector('#mbar button[data-sheet="cut"]').innerHTML = UI.stone ? '🪨<br>Cắt đá' : '📋<br>Cắt phôi';
+  UI.simple = mode === 'simple' || UI.stone;
+  document.body.classList.toggle('ui-simple', UI.simple); document.body.classList.toggle('ui-stone', UI.stone);
   document.querySelectorAll('#uiMode button').forEach(b => b.classList.toggle('on', b.dataset.ui === mode));
   try { localStorage.setItem('kb_ui', mode); } catch(e) {}
   if (UI.simple){
     if (state.prof !== 'toiuu'){ $('oProf').value = 'toiuu'; $('oProf').onchange({target:$('oProf')}); }
-    if (state.mode !== 1) setMode(1);
+    if (state.mode !== (UI.stone ? 2 : 1)) setMode(UI.stone ? 2 : 1);   // Mặt đá: xem khung + đá
     state.load = 100;
     ruleCardOpen = false;   // chỉ Kích thước & Cắt phôi mở sẵn, còn lại gập
     if (tab === 'cost') setTab('cut');
@@ -3004,6 +3054,15 @@ $('sReinf').onchange = e => { state.reinf = e.target.value; $('oReinf').value = 
 const fidOf = sid => state.slantSwap && sid === 'sA' ? 'dLB' : state.slantSwap && sid === 'sB' ? 'dLA' : S_DIM[sid];
 for (const sid of Object.keys(S_DIM)) $(sid).onchange = e => { const fid = fidOf(sid); $(fid).value = e.target.value; $(fid).onchange({target:$(fid)}); };
 $('sOpt').onclick = () => $('optPos').click();
+// tab Mặt đá: ô nhập ghi thẳng vào ô bản Đầy đủ rồi kích hoạt (dùng chung 1 đường xử lý)
+const ST_DIM = {stOvF:'dOvF', stOvE:'dOvE', stSlab:'dSlab'};
+$('stStone').onchange = e => { $('oStone').value = e.target.value; $('oStone').onchange({target:$('oStone')}); };
+for (const [sid, fid] of Object.entries(ST_DIM)) $(sid).onchange = e => { $(fid).value = e.target.value; $(fid).onchange({target:$(fid)}); };
+$('stEditFrame').onclick = () => setUI('simple');
+document.querySelectorAll('.linkBtn').forEach(b => b.onclick = async () => {
+  try { await navigator.clipboard.writeText(shareUrl()); b.textContent = '✔ Đã chép'; } catch(e) { prompt('Sao chép link này:', shareUrl()); }
+  setTimeout(() => b.textContent = '🔗 Link', 1800); });
+$('stPrint').onclick = printReport; $('stFile').onclick = exportReport; $('stShare').onclick = shareReport;
 // thẻ nổi việc cần đo: bấm 1 việc → mở thẻ nhập số bên trái, cuộn tới ô & đặt con trỏ
 $('todoList').addEventListener('click', e => { const it = e.target.closest('.tdItem'); if (!it) return;
   const td = it.parentElement, on = td.classList.toggle('open');
@@ -3021,9 +3080,10 @@ for (const [id, [k, f]] of Object.entries(siteIn)) $(id).onchange = e => {
   const v = e.target.value, opt = f === 'd' || f === 'h';   // đường kính / độ nhô có số mặc định; vị trí để trống = chưa đo
   state.site[k][f] = v === '' || !(+v >= 0) ? (opt ? (f === 'd' ? 110 : 0) : null) : +v; build(); };
 $('ocW').onchange = e => { state.site.supply.wall = e.target.value; build(); };
+$('sFeet').onchange = e => { state.site.feet = e.target.value; build(); };
 // thanh hành động (cố định, không vẽ lại theo kết quả)
 $('sPrint').onclick = printReport; $('sFile').onclick = exportReport; $('sCsv').onclick = exportCSV; $('sShare').onclick = shareReport;
-setTimeout(() => { if (!canShareFile()) $('sShare').style.display = 'none'; });   // canShareFile khai báo phía dưới
+setTimeout(() => { if (!canShareFile()) $('sShare').style.display = $('stShare').style.display = 'none'; });   // canShareFile khai báo phía dưới
 $('oFloor').onchange = e => { state.floor = e.target.value; build(); };
 for (const k of ['sink', 'cook']){ const P0 = 'o' + ITEM_ID[k], C = k === 'sink' ? 'Sink' : 'Cook';
   $('s' + C + 'Run').onchange = e => {
@@ -3042,17 +3102,54 @@ function renderSimpleCards(){
   $('sRuleHost').innerHTML = rulesHTML(R) + '<div class="small">Cùng danh sách với bản ⚙️ Đầy đủ. Mục ốp tường, cánh, công năng… chỉnh ở bản Đầy đủ; khu sơ chế chỉnh bằng vị trí chậu & bếp.</div>';
   const K = kgQuote(), plans = stockPlans(), bars = Object.values(plans).reduce((t, p) => t + p.bins.length, 0);
   $('sCutSum').textContent = `${groups.length} mã · ${K.kg.toFixed(1)} kg · ${bars} cây inox`;
-  $('sCostSum').innerHTML = `≈ <b>${short(K.amount)}</b>`;
+  $('sCostSum').innerHTML = `≈ <b>${short(frameTotal())}</b>`;
   $('sCostBody').innerHTML = `<table style="margin-top:6px"><tbody>
       <tr><td>Khung inox thành phẩm</td><td class="n">${K.kg.toFixed(1)} kg</td></tr>
       <tr><td>Đơn giá gia công (inox + công cắt, hàn, mài)</td><td class="n"><input id="sKgPrice" class="pr" type="number" step="5000" min="0" value="${K.price}"> đ/kg</td></tr>
-      <tr class="tot"><td>Giá khung</td><td class="n" id="sKgAmt2">${vnd(K.amount)}</td></tr>
+      ${feetExtra() ? `<tr><td>Khung theo kg</td><td class="n">${vnd(K.amount)}</td></tr><tr><td>Đế cao su tăng chỉnh chân (thợ tính thêm) ${Q.legs} × ${vnd(PRICE.foot)}</td><td class="n">${vnd(feetExtra())}</td></tr>` : ''}
+      <tr class="tot"><td>Giá khung${feetExtra() ? ' + đế' : ''}</td><td class="n" id="sKgAmt2">${vnd(frameTotal())}</td></tr>
     </tbody></table>
     <div class="lbl">Cần mua</div>
     <div style="font-size:12px;margin-top:3px">${Object.entries(plans).map(([st, pl]) => `Hộp ${st} × <b>${pl.bins.length}</b> cây 6m`).join(' · ')}${Q.plate ? ' + tấm 3mm gia cố tường chéo' : ''}</div>
-    <div class="small">Mặc định 150.000 đ/kg. Chưa gồm đá, cánh, phụ kiện. Hỏi thợ giá đã gồm đế tăng chỉnh, vận chuyển, lắp chưa.</div>`;
+    <div class="small">Mặc định 150.000 đ/kg. Chưa gồm đá, cánh, phụ kiện. ${state.site.feet === 'co' ? 'Thợ đã báo gồm đế cao su chỉnh chân. ' : state.site.feet === 'khong' ? '' : 'Chưa hỏi thợ về đế cao su chỉnh chân (thẻ Việc cần đo). '}Hỏi thêm giá đã gồm vận chuyển, lắp chưa.</div>`;
   $('sKgPrice').onchange = e => { PRICE.kg_tron = Math.max(0, +e.target.value || PRICE_DEF.kg_tron); priceFromLink = 0; localStorage.setItem(PRICE_KEY, JSON.stringify(PRICE));
-    const Q2 = kgQuote(); $('sKgAmt2').textContent = vnd(Q2.amount); $('sBigAmt').textContent = short(Q2.amount); $('sCostSum').innerHTML = `≈ <b>${short(Q2.amount)}</b>`; buildCost(); writeHash(); };
+    const T = frameTotal(); $('sKgAmt2').textContent = vnd(T); $('sBigAmt').textContent = short(T); $('sCostSum').innerHTML = `≈ <b>${short(T)}</b>`; buildCost(); writeHash(); };
+}
+// Tab Mặt đá: khung lấy nguyên từ tab Đơn giản; chỉnh loại đá, lợi đá, khổ đá; bản vẽ & dự toán đá
+function renderStone(){
+  if (!UI.stone) return;
+  const ST = Q.stone, H0 = Y_TOP + T_ST, sk = Q.apps.find(a => a.kind === 'sink'), ck = Q.apps.find(a => a.kind === 'cook');
+  $('mainTitle').textContent = 'MẶT ĐÁ BẾP CHỮ L – THEO KHUNG ⭐ ĐƠN GIẢN';
+  $('sub').innerHTML = `Đá ${STONES[state.stone].name.split(' (')[0]} dày ${T_ST} · phủ bì cạnh A ${LA + OV_E} · cạnh B ${ZW} · <b>sâu tổng ${SD}</b> · cao hoàn thiện <b>${H0}</b>`;
+  $('stFrame').innerHTML = `<table><tbody>
+    <tr><td>Cạnh A × cạnh B (khung, từ góc tường)</td><td class="n"><b>${$('sA').value} × ${$('sB').value}</b></td></tr>
+    <tr><td>Sâu khung · khung cao (chưa đá)</td><td class="n">${D} · ${Y_TOP}</td></tr>
+    <tr><td>Chậu bán âm${sk ? ` – cạnh ${uRun(sk.run)}` : ''}</td><td class="n">${sk ? `tâm cách đầu hồi ${sk.dEff}` : 'không có'}</td></tr>
+    <tr><td>Bếp gas âm${ck ? ` – cạnh ${uRun(ck.run)}` : ''}</td><td class="n">${ck ? `tâm cách đầu hồi ${ck.dEff}` : 'không có'}</td></tr>
+    <tr><td>Khe tường chéo A / B</td><td class="n">${state.site.gapA ?? 'chưa đo'} / ${state.site.gapB ?? 'chưa đo'}</td></tr>
+  </tbody></table>${state.slantSwap ? '<div class="small">Cạnh A của bạn có tường chéo nên trên bản vẽ mang tên <b>B</b> (giống bản vẽ khung).</div>' : ''}`;
+  if (!$('stStone').options.length) $('stStone').innerHTML = $('oStone').innerHTML;   // danh sách đá dựng sau đoạn gắn sự kiện
+  if (document.activeElement !== $('stStone')) $('stStone').value = state.stone;
+  $('stStoneInfo').innerHTML = $('stoneInfo').innerHTML;
+  for (const [sid, fid] of Object.entries(ST_DIM)) if (document.activeElement !== $(sid)) $(sid).value = $(fid).value;
+  $('stT').textContent = T_ST; $('stSD').textContent = SD; $('stH0').textContent = H0;
+  $('stOv').innerHTML = overhangSVG();
+  const R = rulesData().filter(r => r.g === 'da'), bad = R.filter(r => !r.ok), C = costData(), sec = C.secs[0];
+  $('stRes').innerHTML = `<div class="sres${bad.length ? ' bad' : ''}"><div class="big">${bad.length ? `✗ Mặt đá còn ${bad.length} điều chưa đạt` : '✓ Mặt đá đạt'} · ≈ ${short(sec.sub)}</div>
+    ${ST.pieces.length} tấm (${ST.pieces.map(pc => `${pc.name} ${pc.len}`).join(' · ')}) · ${ST.seams.length} mối nối thẳng + 1 mối ghép góc · ${Q.stoneArea.toFixed(2)} m² ≈ ${C.mdStone.toFixed(2)} md${bad.length ? '<br>' : ''}
+    ${bad.map(r => `✗ ${r.title} – hiện ${r.val}`).join('<br>')}</div>`;
+  $('stCutSum').textContent = `${ST.pieces.length} tấm · ${Q.apps.length + Q.taps.length} lỗ`;
+  $('stCut').innerHTML = `<div class="small" style="margin-top:6px">Đơn vị mm, mốc 0 = góc tường. Nét đỏ = mối nối, nét cam = lỗ khoét / lỗ vòi.</div>${stoneSVG(170)}${stoneHTML()}`;
+  const rc = $('stRuleCard'); rc.classList.toggle('ok', !bad.length); rc.classList.toggle('bad', bad.length > 0);
+  $('stRuleSum').textContent = bad.length ? `✗ ${bad.length} mục chưa đạt / ${R.length}` : `✓ Đạt hết ${R.length}/${R.length}`;
+  $('stRuleHost').innerHTML = rulesHTML(R);
+  $('stCostSum').innerHTML = `≈ <b>${short(sec.sub)}</b>`;
+  $('stCost').innerHTML = `<table style="margin-top:6px"><tbody>${sec.rows.map(r => `<tr><td>${r.label}</td><td class="n">${r.q} ${r.u}</td><td class="n"><input class="pr" type="number" step="${r.u.startsWith('%') ? 1 : 1000}" data-k="${r.k}" value="${PRICE[r.k]}"></td><td class="n">${vnd(r.amount)}</td></tr>`).join('')}
+    <tr class="tot"><td colspan="3">Mặt đá</td><td class="n">${vnd(sec.sub)}</td></tr></tbody></table>
+    <div class="small">Đơn giá sửa trực tiếp được (lưu trên máy, đi kèm link). Giá đá tham khảo: ${STONE_DATE}. Chưa gồm khung inox (xem tab ⭐ Đơn giản).</div>`;
+  document.querySelectorAll('#stCost input.pr').forEach(inp => inp.onchange = () => {
+    PRICE[inp.dataset.k] = Math.max(0, +inp.value || 0); priceFromLink = 0; localStorage.setItem(PRICE_KEY, JSON.stringify(PRICE));
+    setTimeout(() => { buildCost(); writeHash(); }); });
 }
 function renderSimple(){
   if (!UI.simple) return;
@@ -3076,19 +3173,24 @@ function renderSimple(){
     $('tdiGapA').textContent = ic(gA); $('tdiGapB').textContent = ic(gB);
     $('tdiDrain').textContent = ic(dOn, dOn && Q.site.drain?.bad, dOn && Q.site.drain?.warn);
     $('tdiSupply').textContent = ic(sOn, sOn && Q.site.supply?.bad);
-    const done = [gA, gB, dOn, sOn].filter(Boolean).length, bad = (dOn && Q.site.drain.bad) || (sOn && Q.site.supply.bad);
+    const fA = !!state.site.feet, N = 5;
+    $('tdiFeet').textContent = ic(fA, false, state.site.feet === 'khong'); $('sFeet').value = state.site.feet;
+    $('feetNote').textContent = `Khung có ${Q.legs} chân inox. Hỏi thợ giá khung đã kèm đế cao su tăng chỉnh chân (vặn ren lên xuống, bù sàn lệch, chống trầy sàn) chưa.`;
+    $('feetRes').innerHTML = state.site.feet === 'khong' ? `<span class="wn">Cộng thêm ${Q.legs} × ${vnd(PRICE.foot)} ≈ ${vnd(feetExtra())}</span> vào giá khung.` : state.site.feet === 'co' ? '<span class="ok">✓ Đã gồm trong giá khung.</span>' : '';
+    const done = [gA, gB, dOn, sOn, fA].filter(Boolean).length, bad = (dOn && Q.site.drain.bad) || (sOn && Q.site.supply.bad);
     const strip = h => h.replace(/<[^>]+>/g, '');
     const items = [
       {k:'GapA', done:gA, sb:gA ? `khe ${state.site.gapA}mm${state.site.gapA > REINF_MIN ? ' → cần ke đỡ' : ''}` : 'chưa đo'},
       {k:'GapB', done:gB, sb:gB ? `khe ${state.site.gapB}mm${state.site.gapB > REINF_MIN ? ' → cần ke đỡ' : ''}` : 'chưa đo'},
       {k:'Drain', done:dOn, bad:dOn && Q.site.drain.bad, warn:dOn && Q.site.drain.warn, sb:dOn ? strip(R.drain).split(/[–.(]/)[0] : 'cách tường B và tường A tới tâm ống'},
       {k:'Supply', done:sOn, bad:sOn && Q.site.supply.bad, sb:sOn ? strip(R.supply).split(/[–.:]/)[0] : 'cách góc + độ cao ống / van'},
+      {k:'Feet', done:fA, warn:state.site.feet === 'khong', sb:state.site.feet === 'co' ? 'đã gồm trong giá' : state.site.feet === 'khong' ? `chưa gồm – cộng ${short(feetExtra())}` : 'chưa hỏi'},
     ];
     for (const it of items){ const el = $('td' + it.k).firstElementChild; el.className = 'tdItem' + (it.done ? ' done' : '') + (it.bad ? ' bad' : it.warn ? ' wn' : '');
       $('tdi' + it.k).classList.toggle('pend', !it.done); $('tds' + it.k).textContent = it.sb; }
-    $('todoCard').classList.toggle('bad', bad || done < 4); $('todoCard').classList.toggle('ok', !bad && done === 4);
-    $('todoCnt').textContent = bad ? `✗ vướng · ${done}/4` : `${done}/4`; }
-  $('sSite').innerHTML = '<ol class="dlist">' + siteCheckList(1).map(x => `<li>${x}</li>`).join('') + '</ol><div class="small">Cùng 4 việc trên, danh sách này in ở đầu file gửi thợ.</div>';
+    $('todoCard').classList.toggle('bad', bad || done < N); $('todoCard').classList.toggle('ok', !bad && done === N);
+    $('todoCnt').textContent = bad ? `✗ vướng · ${done}/${N}` : `${done}/${N}`; }
+  $('sSite').innerHTML = '<ol class="dlist">' + siteCheckList(1).map(x => `<li>${x}</li>`).join('') + '</ol><div class="small">Cùng các việc trên, danh sách này in ở đầu file gửi thợ.</div>';
   for (const k of ['sink', 'cook']){ const C = k === 'sink' ? 'Sink' : 'Cook', st = state[k], placed = Q.apps.find(a => a.kind === k);
     $('s' + C + 'Run').value = st.type === 'none' ? 'none' : st.run;
     $('s' + C + 'D').value = placed?.dEff ?? st.d; $('s' + C + 'D').disabled = st.type === 'none'; }
@@ -3097,7 +3199,7 @@ function renderSimple(){
   const ok = !bad.length && (!pw || pw.kg >= pw.load) && (!dw || dw.ok);
   const wH = (Q.spans || []).filter(x => x.hole).sort((a, b) => b.d / b.lim - a.d / a.lim)[0];
   $('sRes').innerHTML = `<div class="sres${ok ? '' : ' bad'}">
-    <div class="big">${ok ? '✓ Khung đạt' : '✗ Khung chưa đạt'} · ≈ <span id="sBigAmt">${short(kgQuote().amount)}</span></div>
+    <div class="big">${ok ? '✓ Khung đạt' : '✗ Khung chưa đạt'} · ≈ <span id="sBigAmt">${short(frameTotal())}</span></div>
     ${wH ? `Khoang chậu/bếp: xà ${wH.st} nhịp ${wH.L}mm võng ${wH.d.toFixed(1)} / cho phép ${wH.lim.toFixed(1)}mm (đá + chậu + 100kg tì).<br>` : ''}
     ${bad.length ? `Nhịp không đạt: ${bad.map(x => `${x.run} ${x.s0}→${x.s1}`).join(', ')} – tô đỏ trên mô hình.<br>` : ''}
     ${dw ? `Đố đỡ đá ${dw.st} dài ${Math.round(dw.L)}: võng ${dw.d.toFixed(1)} / cho phép ${dw.lim.toFixed(1)}mm (ứng suất ${Math.round(dw.sig / FY_INOX * 100)}%).<br>` : ''}
@@ -3316,8 +3418,8 @@ function renderLegend(){
 }
 document.querySelectorAll('#views button').forEach(b => b.onclick = () => { goView(b.dataset.v); if (isMobile()) closeSheets(); });
 $('copyLink').onclick = async () => {
-  try { await navigator.clipboard.writeText(location.href); $('copyLink').textContent = '✔ Đã chép link'; }
-  catch(e) { prompt('Sao chép link này:', location.href); }
+  try { await navigator.clipboard.writeText(shareUrl()); $('copyLink').textContent = '✔ Đã chép link'; }
+  catch(e) { prompt('Sao chép link này:', shareUrl()); }
   setTimeout(() => $('copyLink').textContent = '🔗 Sao chép link', 1800);
 };
 // tuỳ chọn
@@ -3836,7 +3938,8 @@ function costData(){
       row(s3, 'Keo dán gạch + keo ron', +T.area.toFixed(2), 'm²', 'the_vt', T.vt);
     }
   }
-  if (UI.simple) secs.splice(1);   // chế độ đơn giản: chỉ dự toán khung
+  if (UI.stone) secs.splice(0, secs.length, secs[1]);   // tab Mặt đá: chỉ phần đá
+  else if (UI.simple) secs.splice(1);   // chế độ đơn giản: chỉ dự toán khung
   let total = 0;
   secs.forEach(s => { s.sub = s.rows.reduce((a,r) => a + r.amount, 0); total += s.sub; });
   const cont = total * 0.05;
@@ -3844,6 +3947,9 @@ function costData(){
 }
 // Đơn giá theo cân: vật liệu gốc (inox mua cả cây × đ/kg) và thành phẩm (kg khung làm xong × đ/kg, kiểu thợ hay báo).
 // Chênh giữa 2 cái = công cắt hàn mài + vật tư phụ + hao hụt đầu cây + lời của thợ.
+// đế cao su tăng chỉnh chân: thợ báo chưa gồm thì cộng vào giá khung (số chân × đơn giá đế)
+const feetExtra = () => state.site.feet === 'khong' ? (Q.legs || 0) * PRICE.foot : 0;
+const frameTotal = () => kgQuote().amount + feetExtra();
 function kgQuote(){
   const plans = stockPlans(), kgFrame = Object.entries(plans).reduce((t, [st, pl]) => t + pl.m * kgm(st), 0) + (Q.plate?.kg || 0);
   const kgBuy = Object.entries(plans).reduce((t, [st, pl]) => t + pl.bins.length * state.bar.L / 1000 * kgm(st), 0) + (Q.plate?.kg || 0);
@@ -3885,7 +3991,8 @@ function buildCost(){
     localStorage.setItem(PRICE_KEY, JSON.stringify(PRICE)); buildCost(); renderSimple(); writeHash();
   });
   $('priceReset').onclick = () => { PRICE = {...PRICE_DEF}; priceFromLink = 0; localStorage.removeItem(PRICE_KEY); localStorage.removeItem('kb_price_v1'); buildCost(); renderSimple(); writeHash(); };
-  updateSummary(C.grand, C.bars, C.mdStone);
+  updateSummary(UI.stone ? C.total : C.grand, C.bars, C.mdStone);
+  if (UI.stone) renderStone();
 }
 const short = n => n >= 1e6 ? (n/1e6).toFixed(1).replace('.', ',') + ' tr' : Math.round(n/1000) + 'k';
 let lastTotal = null;
@@ -3897,8 +4004,10 @@ function updateSummary(total, bars, md){
   }
   lastTotal = total;
   const bl = state.bar.L / 1000;
-  $('sum').innerHTML = UI.simple ? `Khung ≈ <b>${short(kgQuote().amount)}</b> · ${bars} cây inox ${bl}m` : `Dự toán ≈ <b>${short(total)}</b> · ${bars} cây inox ${bl}m · đá ${md.toFixed(2)} md ${delta}`;
-  $('mtitle').innerHTML = `<b>Chữ L ${LA}×${LB}</b> · ≈ <b>${short(UI.simple ? kgQuote().amount : total)}</b> · ${bars} cây inox${UI.simple ? "" : delta}`;   // Đơn giản: giá khung theo kg
+  if (UI.stone){ $('sum').innerHTML = `Mặt đá ≈ <b>${short(total)}</b> · ${Q.stone.pieces.length} tấm · ${Q.stoneArea.toFixed(2)} m²`;
+    $('mtitle').innerHTML = `<b>Mặt đá chữ L ${LA + OV_E}×${ZW}</b> · ≈ <b>${short(total)}</b> · ${Q.stone.pieces.length} tấm`; return; }
+  $('sum').innerHTML = UI.simple ? `Khung ≈ <b>${short(frameTotal())}</b> · ${bars} cây inox ${bl}m` : `Dự toán ≈ <b>${short(total)}</b> · ${bars} cây inox ${bl}m · đá ${md.toFixed(2)} md ${delta}`;
+  $('mtitle').innerHTML = `<b>Chữ L ${LA}×${LB}</b> · ≈ <b>${short(UI.simple ? frameTotal() : total)}</b> · ${bars} cây inox${UI.simple ? "" : delta}`;   // Đơn giản: giá khung theo kg
 }
 
 /* ======================= NHÃN: CỠ CHỮ + CHỐNG CHỒNG ======================= */
@@ -4139,6 +4248,57 @@ function frameSVG(kind, maxH){
   }
   return S.svg();
 }
+// Mặt bằng mặt đá nhìn từ trên: từng tấm, mối nối, lỗ khoét, lỗ vòi + kích thước đo từ góc tường
+function stoneSVG(maxH){
+  const sx = state.side === 'R' ? -1 : 1, pr = p => [sx*p.x, p.z], X = (x, z) => pr(V(x, 0, z));
+  const ST = Q.stone, col = '#' + STONES[state.stone].color.toString(16).padStart(6, '0'), ORANGE = '#d9480f', RED = '#b3261e';
+  const piecePts = pc => pc.run === 'A' ? [X(pc.s0, 0), X(pc.s1, 0), X(pc.s1, SD), X(pc.s0, SD)]
+    : (() => { const zs = [pc.s0, ...(WMAX > 0 && ZS > pc.s0 && ZS < pc.s1 ? [ZS] : []), pc.s1]; return [...zs.map(z => X(SD, z)), ...[...zs].reverse().map(z => X(xw(z), z))]; })();
+  const back = [], zE = ZW + 60, xE = xw(ZW);
+  back.push([X(-60,-60), X(LA+OV_E+60,-60), X(LA+OV_E+60,0), X(0,0)]);
+  back.push([X(0,-60), X(0,ZS), X(xE,ZW), X(xE,zE), X(xE-60,zE), X(-60,ZS), X(-60,-60)].filter((q,i,a) => !i || q[0] !== a[i-1][0] || q[1] !== a[i-1][1]));
+  const polys = ST.pieces.map(piecePts), ext = bbox2([...back.flat(), ...polys.flat()]);
+  const S = sheet(ext, 182, maxH), k = S.k;
+  back.forEach(b => S.poly(b, 'fill="#e2e2e2" stroke="#888"'));
+  polys.forEach(pp => S.poly(pp, `fill="${col}" fill-opacity="0.35" stroke="#333"`));
+  // mối ghép góc L + mối nối thẳng (đỏ)
+  const seam = (a, b) => S.line(...a, ...b, `stroke="${RED}"`, 0.6);
+  if (ST.aFull) seam(X(xw(SD), SD), X(SD, SD)); else seam(X(SD, 0), X(SD, SD));
+  ST.seams.forEach(m => m.run === 'A' ? seam(X(m.s, 0), X(m.s, SD)) : seam(X(xw(m.s), m.s), X(SD, m.s)));
+  // lỗ khoét (cam) + lỗ vòi
+  Q.apps.forEach(a => { const r = holeRect(a), [u0, v0, u1, v1] = bbox2([X(r.x0, r.z0), X(r.x1, r.z1)]), rot = a.run === 'B';
+    S.rect(u0, v0, u1, v1, `fill="#fff" stroke="${ORANGE}"`, a.R);
+    const cu = (u0 + u1) / 2, cv = (v0 + v1) / 2, o = rot ? [S.fs*0.75, 0] : [0, S.fs*0.75];
+    S.text(cu - o[0], cv - o[1], a.kind === 'sink' ? 'Lỗ chậu' : 'Lỗ bếp', {size:0.85, rot, keep:true, st:`fill="${ORANGE}" font-weight="700"`});
+    S.text(cu + o[0], cv + o[1], `${a.W}×${a.D} R${a.R} · cách mép trước ${r.f}`, {size:0.8, rot, keep:true, st:`fill="${ORANGE}"`}); });
+  Q.taps.forEach(t => { const [u, v] = X(...(t.run === 'A' ? [t.s, t.d] : [t.d, t.s])); S.circle(u, v, Math.max(t.r, 1.2*k), `fill="#fff" stroke="${ORANGE}"`);
+    S.text(u, v - S.fs*1.2, `Ø${t.dia}`, {size:0.8, st:`fill="${ORANGE}"`}); });
+  // tên & kích thước từng tấm – đặt vào phần đá trống (tránh lỗ khoét)
+  ST.pieces.forEach((pc, i) => { const [u0, v0, u1, v1] = bbox2(polys[i]), rot = pc.run === 'B';
+    const holes = Q.apps.filter(a => a.run === pc.run && a.c + a.W/2 > pc.s0 && a.c - a.W/2 < pc.s1).map(a => [a.c - a.W/2, a.c + a.W/2]).sort((a, b) => a[0] - b[0]);
+    const lo = pc.run === (ST.aFull ? 'A' : 'B') && pc.corner ? SD : pc.s0;   // bỏ qua ô góc khi tìm chỗ trống
+    let best = [lo, pc.s1], cur = lo, gaps = [];
+    holes.forEach(([a, b]) => { gaps.push([cur, a]); cur = Math.max(cur, b); }); gaps.push([cur, pc.s1]);
+    if (holes.length) best = gaps.reduce((m, g) => g[1] - g[0] > m[1] - m[0] ? g : m);
+    const sm = (best[0] + best[1]) / 2, [tu, tv] = pc.run === 'A' ? [sx*sm, (v0 + v1) / 2] : [(u0 + u1) / 2, sm];
+    S.text(tu - (rot ? S.fs*0.7 : 0), tv - (rot ? 0 : S.fs*0.7), pc.name + (pc.corner ? ' (gồm ô góc)' : ''), {size:0.95, rot, keep:true, st:'font-weight="700"'});
+    S.text(tu + (rot ? S.fs*0.7 : 0), tv + (rot ? 0 : S.fs*0.7), `${pc.len} × ${pc.w}`, {size:0.95, rot, keep:true}); });
+  // dãy mốc đo từ góc tường: mối nối / đầu đá (đen, phía tường) + mép lỗ & tâm lỗ vòi (cam, phía trước)
+  const mk = run => [{s:0, t:'0 góc tường'}, ...(run === (ST.aFull ? 'B' : 'A') ? [{s:SD, t:`${SD} mối góc`}] : []),
+    ...ST.seams.filter(m => m.run === run).map(m => ({s:m.s, t:`${m.s} mối nối`})), {s:run === 'A' ? LA + OV_E : ZW, t:`${run === 'A' ? LA + OV_E : ZW} đầu đá`}];
+  const hm = run => [...Q.apps.filter(a => a.run === run).flatMap(a => { const r = holeRect(a); return [r.s0, r.s1]; }), ...Q.taps.filter(t => t.run === run).map(t => t.s)]
+    .map(v => Math.round(v)).filter((v, i, a) => a.indexOf(v) === i);
+  const vA = -60 - 4*k, outA = ordU(S, mk('A').map(o => ({u:sx*o.s, t:o.t})), vA, -1);
+  dimTotal(S, 0, outA - 4*k, sx*(LA + OV_E), outA - 4*k, `Đá cạnh A: ${LA + OV_E}`, -1);
+  const uB = sx*(Math.min(0, -WMAX) - 60 - 4*k), outB = ordV(S, mk('B').map(o => ({v:o.s, t:o.t})), uB, -sx);
+  dimTotal(S, outB - sx*4*k, 0, outB - sx*4*k, ZW, `Đá cạnh B: ${ZW}`, -sx);
+  ordU(S, hm('A').map(v => ({u:sx*v, t:String(v)})), SD + 4*k, 1, ORANGE);
+  ordV(S, hm('B').map(v => ({v, t:String(v)})), sx*(SD + 4*k), sx, ORANGE);
+  // bề sâu đá ở 2 đầu
+  ordV(S, [{v:0, t:'0 tường'}, {v:SD, t:`${SD} mép đá`}], sx*(LA + OV_E) + sx*4*k, sx);
+  ordU(S, [{u:sx*xw(ZW), t:'tường'}, {u:sx*SD, t:`sâu ${Math.round(SD - xw(ZW))}`}], ZW + 4*k, 1);
+  return S.svg();
+}
 function drawingsHTML(){
   const lg = [...new Map(groups.map(g => { const c = memberColor(g.items[0]); return [c.css + g.stock, `<span class="chip" style="background:${c.css}"></span>hộp ${g.stock}${ROLE_COLOR.has(g.type) ? ' ' + TYPE_TAG[g.type] : ''}`]; })).values()].join(' · ');
   const side = state.side === 'R' ? 'phải' : 'trái';
@@ -4160,6 +4320,7 @@ function siteCheckList(extra){   // extra: chỉ các mục kiểm tra thêm (b�
     `<b>Vị trí cột hiện tại</b> (từ góc tường tới tim cột, mỗi vị trí có 1 cột sau sát tường + 1 cột trước cách tường ${D}mm): cạnh A ${pos('A')}mm · cạnh B ${pos('B')}mm.`,
     `<b>Ổ điện, aptomat, ống gas</b> (bếp từ cần dây riêng + aptomat; máy lọc, máy rửa bát cần ổ cắm): không bị xà, cột che, còn tay với tới.`,
     `<b>Chân tường có gạch len / phào</b> (thường cao 80–120mm) thì khung không áp sát tường được: đo độ dày len, trừ vào chiều sâu hoặc đục bỏ đoạn len sau tủ.`,
+    state.site.feet ? '' : `<b>Hỏi thợ đế cao su tăng chỉnh chân</b> (${Q.legs} chân) đã kèm trong giá khung chưa – chưa thì báo thêm tiền.`,
     `<b>Sàn phẳng không</b>: đo chênh cao lớn nhất dưới chân tủ – đế tăng chỉnh bù được khoảng ±15mm, chênh hơn phải kê / đổ lại sàn.`,
   ];
   return (extra ? L.slice(5) : L).filter(Boolean);
@@ -4201,7 +4362,47 @@ function printReport(){
   win.document.write(reportHTML(true)); win.document.close();
 }
 // Bản in / file gửi thợ: 1 file HTML tự chứa (ảnh nhúng sẵn, bản vẽ SVG) – mở được trên điện thoại, không cần mạng
+function stoneNotesHTML(){
+  const ck = Q.apps.find(a => a.kind === 'cook');
+  return `<ol>
+    <li><b>Đo lại trên khung thật trước khi cắt</b> (làm dưỡng giấy / ván): khung lắp xong, cân bằng mới đo đá. Số trên bản vẽ là lý thuyết – lệch quá 5mm thì báo lại.</li>
+    <li>Khe giữa đá và tường: ≤ ${REINF_MIN}mm thì đá ${T_ST}mm tự trùm qua, trám silicone; lớn hơn phải có ke đỡ trên khung (thợ khung làm). ${slantMeasured() ? '' : '<b style="color:#b3261e">Chưa đo độ chéo tường – đo khe dọc cả 2 cạnh trước khi cắt.</b>'}</li>
+    <li>Lỗ khoét: góc lỗ bo theo bản vẽ (tối thiểu R10) chống nứt; dải đá trước lỗ ≥ 60mm.${ck ? ` Bếp gas khoét đúng ${ck.W}×${ck.D} theo dưỡng của hãng, mép sau lỗ cách tường ≥ 50mm.` : ''} Chậu bán âm: hèm sâu theo vành chậu.</li>
+    <li>Mối nối thẳng & mối ghép góc L: dán keo màu cùng màu đá, mài phẳng, không để mối đi qua hoặc sát lỗ khoét (≥ 150mm).</li>
+    <li>Mài bóng cạnh trước và 2 đầu hồi; cạnh sát tường để mộc. Lỗ vòi khoan đúng tâm theo bảng.</li>
+    <li>Đặt đá lên khung bằng keo / silicone trung tính; không kê nêm gỗ.</li>
+  </ol>`;
+}
+function stoneReportHTML(autoPrint){
+  clearSel(); tween = null;
+  const iso = capture('iso'), top = capture('top'), C = costData(), sec = C.secs[0], H0 = Y_TOP + T_ST;
+  const css = `body{font:12px "Segoe UI",Roboto,Arial,sans-serif;color:#111;margin:14mm}h1{font-size:17px;margin:0 0 6px}h2{font-size:13px;margin:14px 0 4px;border-bottom:1.5px solid #333;padding-bottom:2px}
+    table{width:100%;border-collapse:collapse;font-size:11px}th,td{border-bottom:1px solid #ccc;padding:3px 4px;text-align:left;vertical-align:top}.n{text-align:right;white-space:nowrap}
+    tr.tot td{font-weight:700;background:#fff3c4}.small{font-size:10.5px;color:#444}img{width:100%;border:1px solid #bbb;margin:4px 0}.imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .warn{background:#fff4e0;color:#8a4500;padding:4px 6px;margin:6px 0}.dw{display:block;width:100%;height:auto;border:1px solid #bbb;margin:2px 0 6px}ol{margin:3px 0 6px 20px;padding:0}li{margin:2px 0}
+    .rk{margin:3px 0}.rk.bad{color:#b3261e}.rgh{font-weight:700;margin-top:6px}.why{color:#555;font-size:10.5px}
+    @media print{h2,h3{break-after:avoid}img,svg,tr{break-inside:avoid}.pb{break-before:page}}`;
+  const body = `<h1>MẶT ĐÁ BẾP CHỮ L – ${STONES[state.stone].name}</h1>
+    <div>Đá dày <b>${T_ST}</b> · phủ bì cạnh A <b>${LA + OV_E}</b> · cạnh B <b>${ZW}</b> · sâu tổng <b>${SD}</b> · cao hoàn thiện <b>${H0}</b><br>
+    Khung inox: cạnh A ${LA} · cạnh B ${LB} · sâu ${D} · cao ${Y_TOP} · lợi đá trước ${OV_F}, đầu hồi ${OV_E} · cạnh B bên ${state.side === 'R' ? 'phải' : 'trái'} cạnh A${WMAX > 0 ? ` · tường B chéo lệch ${WMAX}` : ''}<br>
+    ${Q.stone.pieces.length} tấm · ${Q.stone.seams.length} mối nối thẳng + 1 mối ghép góc L · ${Q.stoneArea.toFixed(2)} m² ≈ ${C.mdStone.toFixed(2)} md</div>
+    ${slantMeasured() ? '' : `<div class="warn" style="background:#fde7e4;color:#b3261e;font-weight:700;border:2px solid #e57368">⚠ CHƯA ĐO ĐỘ CHÉO TƯỜNG – đo khe đá ↔ tường dọc 2 cạnh trước khi cắt. Khe > ${REINF_MIN}mm phải có ke đỡ đá trên khung.</div>`}
+    <div class="imgs"><img src="${iso}"><img src="${top}"></div>
+    <h2 class="pb">Bản vẽ mặt đá – nhìn từ trên xuống (đơn vị mm, mốc 0 = góc tường)</h2>
+    <div class="small">Nét đỏ = mối nối · nét cam = lỗ khoét / lỗ vòi · số cam = vị trí mép lỗ / tâm lỗ vòi tính từ góc tường.</div>${stoneSVG(230)}
+    <h2>Tấm đá, lỗ khoét, lỗ khoan</h2>${stoneHTML()}
+    <h2>Lợi đá so với mặt khung</h2>${overhangSVG()}
+    <h2>Nguyên tắc mặt đá</h2>${rulesHTML(rulesData().filter(r => r.g === 'da'))}
+    <h2>Lưu ý gia công & lắp đá</h2>${stoneNotesHTML()}
+    <h2>Dự toán mặt đá</h2><table><tbody>${sec.rows.map(r => `<tr><td>${r.label}</td><td class="n">${r.q} ${r.u}</td><td class="n">${vnd(r.amount)}</td></tr>`).join('')}<tr class="tot"><td colspan="2">Mặt đá</td><td class="n">${vnd(sec.sub)}</td></tr></tbody></table>`;
+  return `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mặt đá bếp chữ L ${LA + OV_E}×${ZW} – bản vẽ cho thợ đá</title><style>${css}</style></head><body>
+    ${body}
+    <div class="small" style="margin-top:10px">Link cấu hình (mở lại đúng bản này): ${shareUrl().replace(/&/g, '&amp;')}</div>
+    ${autoPrint ? '<script>window.onload = () => setTimeout(() => window.print(), 300);<\/script>' : ''}
+  </body></html>`;
+}
 function reportHTML(autoPrint){
+  if (UI.stone) return stoneReportHTML(autoPrint);
   clearSel(); tween = null;
   const codeWas = vis.code; vis.code = true; applyVis();      // ảnh in luôn kèm mã thanh để thợ đối chiếu bảng cắt
   const iso = capture('iso'), top = capture('top');
@@ -4241,22 +4442,23 @@ function reportHTML(autoPrint){
     ${UI.simple ? '' : `<h2>Mặt đá dày ${T_ST}</h2>${stoneHTML()}${extrasHTML()}`}
     <h2 class="pb">Lưu ý thi công & nghiệm thu</h2>${siteNotesHTML()}
     <h2>Nếu lắp cánh – tải bản lề & lưu ý bắn cánh</h2>${doorEvalHTML(true)}
-    ${UI.simple ? (() => { const K = kgQuote(); return `<h2>Giá khung</h2><table><tbody><tr><td>Khung inox thành phẩm ${K.kg.toFixed(1)} kg × ${vnd(K.price)}/kg (đơn giá gia công: inox + công cắt, hàn, mài)</td><td class="n"><b>${vnd(K.amount)}</b></td></tr></tbody></table>`; })()
+    ${UI.simple ? (() => { const K = kgQuote(); return `<h2>Giá khung</h2><table><tbody><tr><td>Khung inox thành phẩm ${K.kg.toFixed(1)} kg × ${vnd(K.price)}/kg (đơn giá gia công: inox + công cắt, hàn, mài)</td><td class="n"><b>${vnd(K.amount)}</b></td></tr>${feetExtra() ? `<tr><td>Đế cao su tăng chỉnh chân (thợ tính thêm) ${Q.legs} × ${vnd(PRICE.foot)}</td><td class="n">${vnd(feetExtra())}</td></tr><tr class="tot"><td>Giá khung + đế</td><td class="n">${vnd(frameTotal())}</td></tr>` : ''}</tbody></table><div class="small">Đế cao su chỉnh chân: ${state.site.feet === 'co' ? 'thợ báo đã gồm trong giá' : state.site.feet === 'khong' ? 'thợ báo chưa gồm – đã cộng ở trên' : '<b style="color:#b3261e">chưa hỏi thợ – hỏi lại trước khi chốt giá</b>'}.</div>`; })()
       : `<h2>Dự toán (tóm tắt)</h2><table><tbody>${costRows}</tbody></table><h3>Theo cân</h3>${kgQuoteHTML(true)}`}`, gl = glossPrintHTML(body);
   return `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Khung tủ bếp chữ L ${LA}×${LB} – bản vẽ cho thợ</title><style>${css}</style></head><body>
     ${body}
     ${gl ? `<h2 class="pb">Giải thích thuật ngữ</h2>${gl}` : ''}
-    <div class="small" style="margin-top:10px">Link cấu hình: ${location.href.replace(/&/g, '&amp;')}</div>
+    <div class="small" style="margin-top:10px">Link cấu hình (mở lại đúng bản này): ${shareUrl().replace(/&/g, '&amp;')}</div>
     ${autoPrint ? '<script>window.onload = () => setTimeout(() => window.print(), 300);<\/script>' : ''}
   </body></html>`;
 }
 const fileStamp = () => { const d = new Date(); return `${LA}x${LB}-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
 function download(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); }
-const reportFile = () => new File([reportHTML(false)], `ban-ve-khung-tu-bep-${fileStamp()}.html`, {type:'text/html'});
-function exportReport(){ download(reportFile(), `ban-ve-khung-tu-bep-${fileStamp()}.html`); }
+const reportName = () => `${UI.stone ? 'ban-ve-mat-da' : 'ban-ve-khung-tu-bep'}-${fileStamp()}.html`;
+const reportFile = () => new File([reportHTML(false)], reportName(), {type:'text/html'});
+function exportReport(){ download(reportFile(), reportName()); }
 // điện thoại: gửi thẳng file qua Zalo / Messenger / email… bằng bảng chia sẻ của máy
 const canShareFile = () => { try { return !!navigator.canShare?.({files:[new File(['x'], 'x.html', {type:'text/html'})]}); } catch(e){ return false; } };
-async function shareReport(){ const f = reportFile(); try { await navigator.share({files:[f], title:'Bản vẽ khung tủ bếp'}); } catch(e){ if (e.name !== 'AbortError') download(f, f.name); } }
+async function shareReport(){ const f = reportFile(); try { await navigator.share({files:[f], title:UI.stone ? 'Bản vẽ mặt đá' : 'Bản vẽ khung tủ bếp'}); } catch(e){ if (e.name !== 'AbortError') download(f, f.name); } }
 $('printBtn').onclick = printReport;
 
 /* ======================= KHỞI ĐỘNG ======================= */
@@ -4278,7 +4480,7 @@ if (innerWidth <= 1100 && innerWidth > 820) { $('right').classList.add('min'); $
 curView = VIEW_KEYS.includes(initView) ? initView : 'iso';
 { const v = viewOf(curView); camera.position.copy(v.p); controls.target.copy(v.t); }
 { const g = groups.find(g => g.code === initSel); if (g) selectGroup(g.key); }
-{ const m = initUI || (HASH0.length > 1 ? 'full' : 'simple'); if (m === 'simple') setUI('simple'); else document.querySelector('#uiMode [data-ui="full"]').classList.add('on'); }
+{ const m = initUI || (HASH0.length > 1 ? 'full' : 'simple'); if (m === 'simple' || m === 'stone') setUI(m); else document.querySelector('#uiMode [data-ui="full"]').classList.add('on'); }
 if (['cut','cost','left'].includes(initTab)){
   if (isMobile()) document.querySelector(`#mbar button[data-sheet="${initTab}"]`).click();
   else if (initTab !== 'left') setTab(initTab);
