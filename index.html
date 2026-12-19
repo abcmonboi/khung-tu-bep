@@ -2456,8 +2456,11 @@ function buildRails(bays){
       'Hàn giữa cột trước & cột sau, mặt trong phẳng mặt trong cột để bắt ray trượt. Chỉnh cao độ theo ray / phụ kiện thực tế trước khi hàn.')); })));
 }
 // lỗ vòi trên đá: vòi rửa Ø35 sau chậu, vòi lọc RO Ø14 (khi có máy lọc)
+// Đơn giản / Mặt đá / Cánh: chủ nhà chốt vòi lắp trên chậu (chậu có lỗ vòi sẵn) → không khoan đá
+const tapOnSink = () => UI.simple;
 function tapHoles(placed, warn){
   const out = [];
+  if (tapOnSink()) return out;
   placed.filter(a => a.kind === 'sink').forEach(a => {
     const r = holeRect(a), zone = r.dB - RB.w;   // khoảng giữa mặt trong xà trên sau và mép sau lỗ chậu
     if (zone < 45){ warn.push(`Sau chậu chỉ còn ${zone}mm – không đủ khoan lỗ vòi. Kéo chậu ra trước (giảm "mép lỗ cách mép trước").`); return; }
@@ -3046,7 +3049,7 @@ function build(){
   placed.forEach(a => {
     // mặc định: lỗ nằm giữa ô khung (khe trước = khe sau); chậu cần ≥ 50 phía sau để khoan lỗ vòi → dồn phần dư ra trước
     const lo = OV_F + RFH.w, hi = SD - a.D - RB.w, mid = (lo + hi) / 2;
-    const f0 = hi < lo ? Math.round((SD - a.D) / 2) : Math.round(Math.max(lo, a.kind === 'sink' ? Math.min(mid, hi - 50) : mid));
+    const f0 = hi < lo ? Math.round((SD - a.D) / 2) : Math.round(Math.max(lo, a.kind === 'sink' && !tapOnSink() ? Math.min(mid, hi - 50) : mid));
     a.fLo = lo; a.fHi = hi; a.f = a.fReq ?? f0;
     if (hi < lo){ a.f = f0; warn.push(`${a.name}: tủ quá nông – lỗ đè lên xà trên. Cần chiều sâu khung ≥ ${a.D + RFH.w + RB.w}.`); }
     else if (a.f < lo || a.f > hi){ a.f = Math.min(hi, Math.max(lo, a.f)); warn.push(`${a.name}: mép lỗ cách mép trước đã chỉnh về ${a.f}mm (giới hạn ${lo}–${hi} để không đè xà trên).`); }
@@ -4865,7 +4868,7 @@ function stoneNotesHTML(){
     <li>Khe giữa đá và tường: ≤ ${REINF_MIN}mm thì đá ${T_ST}mm tự trùm qua, trám silicone; lớn hơn phải có ke đỡ trên khung (thợ khung làm). ${slantMeasured() ? '' : '<b style="color:#b3261e">Chưa đo độ chéo tường – đo khe dọc cả 2 cạnh trước khi cắt.</b>'}</li>
     <li>Lỗ khoét: góc lỗ bo theo bản vẽ (tối thiểu R10) chống nứt; dải đá trước lỗ ≥ 60mm.${ck ? ` Bếp gas khoét đúng ${ck.W}×${ck.D} theo dưỡng của hãng, mép sau lỗ cách tường ≥ 50mm.` : ''} Chậu bán âm: hèm sâu theo vành chậu.</li>
     <li>Mối nối thẳng & mối ghép góc L: dán keo màu cùng màu đá, mài phẳng, không để mối đi qua hoặc sát lỗ khoét (≥ 150mm).</li>
-    <li>Mài bóng cạnh trước và 2 đầu hồi; cạnh sát tường để mộc. Lỗ vòi khoan đúng tâm theo bảng.</li>
+    <li>Mài bóng cạnh trước và 2 đầu hồi; cạnh sát tường để mộc. ${tapOnSink() ? "Vòi rửa lắp trên chậu (chậu có lỗ vòi sẵn) – <b>không khoan đá</b>; khoét lỗ chậu theo dưỡng của hãng." : "Lỗ vòi khoan đúng tâm theo bảng."}</li>
     <li>Đặt đá lên khung bằng keo / silicone trung tính; không kê nêm gỗ.</li>
   </ol>`;
 }
