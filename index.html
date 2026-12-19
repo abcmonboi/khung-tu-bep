@@ -410,7 +410,7 @@ setTimeout(() => { const l = document.getElementById('loading');
         <span>Dài cạnh B (tính từ góc tường)</span><input id="sB" type="number" step="10">
       </div>
     </div></details>
-    <details class="scard" open><summary>🍳 Chậu & bếp <span class="scs">2 khoang được gia cường</span></summary><div>
+    <details class="scard"><summary>🍳 Chậu & bếp <span class="scs">2 khoang được gia cường</span></summary><div>
       <div class="sapp"><b>Chậu</b><select id="sSinkRun"><option value="A">Cạnh A</option><option value="B">Cạnh B</option><option value="none">Không có</option></select>
         <span>tâm cách đầu hồi</span><input id="sSinkD" type="number" step="10"></div>
       <div class="small" style="margin:2px 0 0 49px">Chậu bán âm – lỗ khoét 750×450 R50</div>
@@ -628,8 +628,8 @@ setTimeout(() => { const l = document.getElementById('loading');
 
 <div id="ruleCard" class="panel"></div>
 
-<div id="todoCard" class="panel">
-  <div class="tdch" id="todoHead"><b>✅ Việc cần đo để bản vẽ chuẩn</b><span id="todoCnt"></span><button class="mini" id="todoMin" title="Thu gọn / mở">–</button></div>
+<div id="todoCard" class="panel shut">
+  <div class="tdch" id="todoHead"><b>✅ Việc cần đo để bản vẽ chuẩn</b><span id="todoCnt"></span><button class="mini" id="todoMin" title="Thu gọn / mở">+</button></div>
   <div id="todoList">
     <div class="small tdHint">Bấm từng việc để nhập số. Ô trống = chưa đo, điền số là xong – trang tự tính gia cố, kiểm tra vướng khung và vẽ lên mô hình (đỏ = vướng).</div>
     <div class="todo" id="tdGapA"><div class="tdItem"><span class="ic" id="tdiGapA"></span><div><div class="tt">Đo khe tường chéo – cạnh A</div><div class="sb" id="tdsGapA"></div></div></div>
@@ -2960,6 +2960,7 @@ function setUI(mode){
     if (state.prof !== 'toiuu'){ $('oProf').value = 'toiuu'; $('oProf').onchange({target:$('oProf')}); }
     if (state.mode !== 1) setMode(1);
     state.load = 100;
+    ruleCardOpen = false;   // chỉ Kích thước & Cắt phôi mở sẵn, còn lại gập
     if (tab === 'cost') setTab('cut');
     if (state.dim.t !== 20){ state.dim.t = 20; bindDims(); }
     $('sCheck').appendChild($('spanBox')); $('sGlossHost').appendChild($('glossBox'));
