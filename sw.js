@@ -1,7 +1,7 @@
 // Service worker: lưu bộ nhớ đệm để mở được khi không có mạng (sau lần mở đầu tiên có mạng).
 // HTML: ưu tiên mạng (luôn lấy bản mới nhất), mất mạng thì dùng bản đã lưu.
 // Thư viện vendor: ưu tiên bộ nhớ đệm.
-const CACHE = 'khung-tu-bep-v27';   // tô màu đoạn tường chéo
+const CACHE = 'khung-tu-bep-v28';   // v28: file gửi thợ gọn (bỏ thuật ngữ, cần đo, nguyên tắc, giá)
 const CORE = [
   './',
   './index.html',
