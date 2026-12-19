@@ -450,7 +450,7 @@ setTimeout(() => { const l = document.getElementById('loading');
       <button id="sShare" title="Gửi file qua Zalo, Messenger… bằng bảng chia sẻ của máy">📤 Gửi</button>
       <button id="sPrint" title="In hoặc chọn Lưu dưới dạng PDF">🖨 PDF</button>
       <button id="sCsv" title="Bảng cắt mở bằng Excel / Google Sheets">📊 Excel</button>
-      <button class="linkBtn" title="Chép link mở lại đúng bản thiết kế này (gửi cho người khác hoặc mở trên máy khác)">🔗 Link</button>
+      <button class="linkBtn" title="Chép link gửi thợ inox: mở thẳng tab Khung với đúng bản thiết kế này (…/?tab=khung#…)">🔗 Link</button>
     </div>
   </div>
   <div id="stoneL">
@@ -476,7 +476,7 @@ setTimeout(() => { const l = document.getElementById('loading');
       <button id="stFile" class="primary" title="File .html gồm ảnh 3D, bản vẽ mặt đá có kích thước, bảng tấm & lỗ khoét, lưu ý gia công – mở trên điện thoại / máy tính không cần mạng">⬇ Tải file cho thợ đá</button>
       <button id="stShare" title="Gửi file qua Zalo, Messenger… bằng bảng chia sẻ của máy">📤 Gửi</button>
       <button id="stPrint" title="In hoặc chọn Lưu dưới dạng PDF">🖨 PDF</button>
-      <button class="linkBtn" title="Chép link mở lại đúng bản thiết kế này (gửi cho người khác hoặc mở trên máy khác)">🔗 Link</button>
+      <button class="linkBtn" title="Chép link gửi thợ đá: mở thẳng tab Mặt đá với đúng bản thiết kế này (…/?tab=da#…)">🔗 Link</button>
     </div>
   </div>
 
@@ -1131,6 +1131,10 @@ const STATE_KEY = 'kb_state_v1';   // cấu hình lưu trong máy thay vì để
   if (q.get('tab')) initTab = q.get('tab');
   if (['simple','stone','full'].includes(q.get('ui'))) initUI = q.get('ui');
 })();
+// Đường dẫn theo tab (?tab=khung · ?tab=da · ?tab=day-du): link gửi thợ inox / thợ đá mở thẳng đúng tab; thắng ui= trong cấu hình
+const TAB_ROUTE = {simple:'khung', stone:'da', full:'day-du'}, TAB_WHO = {simple:'thợ inox', stone:'thợ đá', full:'bản đầy đủ'};
+{ const t = new URLSearchParams(location.search).get('tab'), m = Object.keys(TAB_ROUTE).find(k => TAB_ROUTE[k] === t); if (m) initUI = m; }
+const setRoute = mode => { const q = new URLSearchParams(location.search); q.set('tab', TAB_ROUTE[mode]); history.replaceState(null, '', location.pathname + '?' + q + location.hash); };
 function hashStr(){
   const s = state, it = o => [o.type, o.run, o.d].concat('f' in o ? [o.f ?? ''] : []).join(',');
   // chỉ đưa vào link các đơn giá khác mặc định → người nhận link thấy cùng tổng tiền
@@ -3106,6 +3110,7 @@ function setUI(mode){
   UI.simple = mode === 'simple' || UI.stone;
   document.body.classList.toggle('ui-simple', UI.simple); document.body.classList.toggle('ui-stone', UI.stone);
   document.querySelectorAll('#uiMode button').forEach(b => b.classList.toggle('on', b.dataset.ui === mode));
+  setRoute(mode);
   if (UI.simple){
     if (state.prof !== 'toiuu'){ $('oProf').value = 'toiuu'; $('oProf').onchange({target:$('oProf')}); }
     if (state.mode !== (UI.stone ? 2 : 1)) setMode(UI.stone ? 2 : 1);   // Mặt đá: xem khung + đá
@@ -3159,7 +3164,7 @@ $('stStone').onchange = e => { $('oStone').value = e.target.value; $('oStone').o
 for (const [sid, fid] of Object.entries(ST_DIM)) $(sid).onchange = e => { $(fid).value = e.target.value; $(fid).onchange({target:$(fid)}); };
 $('stEditFrame').onclick = () => setUI('simple');
 document.querySelectorAll('.linkBtn').forEach(b => b.onclick = async () => {
-  try { await navigator.clipboard.writeText(shareUrl()); b.textContent = '✔ Đã chép'; } catch(e) { prompt('Sao chép link này:', shareUrl()); }
+  try { await navigator.clipboard.writeText(shareUrl()); b.textContent = `✔ Đã chép link ${TAB_WHO[UI.stone ? 'stone' : 'simple']}`; } catch(e) { prompt('Sao chép link này:', shareUrl()); }
   setTimeout(() => b.textContent = '🔗 Link', 1800); });
 $('stPrint').onclick = printReport; $('stFile').onclick = exportReport; $('stShare').onclick = shareReport;
 // thẻ nổi việc cần đo: bấm 1 việc → mở thẻ nhập số bên trái, cuộn tới ô & đặt con trỏ
@@ -4612,7 +4617,7 @@ if (innerWidth <= 1100 && innerWidth > 820) { $('right').classList.add('min'); $
 curView = VIEW_KEYS.includes(initView) ? initView : 'iso';
 { const v = viewOf(curView); camera.position.copy(v.p); controls.target.copy(v.t); }
 { const g = groups.find(g => g.code === initSel); if (g) selectGroup(g.key); }
-{ const m = initUI || (HASH0.length > 1 ? 'full' : 'simple'); if (m === 'simple' || m === 'stone') setUI(m); else document.querySelector('#uiMode [data-ui="full"]').classList.add('on'); }
+{ const m = initUI || (HASH0.length > 1 ? 'full' : 'simple'); if (m === 'simple' || m === 'stone') setUI(m); else { document.querySelector('#uiMode [data-ui="full"]').classList.add('on'); setRoute('full'); } }
 if (['cut','cost','left'].includes(initTab)){
   if (isMobile()) document.querySelector(`#mbar button[data-sheet="${initTab}"]`).click();
   else if (initTab !== 'left') setTab(initTab);
