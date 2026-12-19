@@ -66,6 +66,13 @@
   .rgh{font-weight:700;font-size:12px;padding:5px 0 3px;display:flex;justify-content:space-between;gap:6px;color:#1f3b66}
   .rg.bad .rgh{color:#8c1d18}
   .rgh span{font-weight:600;font-size:11.5px}
+  /* thanh trượt zoom cạnh mép phải vùng 3D */
+  #zoomBar{right:494px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;border-radius:22px;z-index:3}
+  #zoomBar button{width:34px;height:34px;padding:0;border-radius:50%;font-size:20px;line-height:1;font-weight:700}
+  #zoomBar input{writing-mode:vertical-lr;direction:rtl;width:22px;height:180px;margin:0;cursor:pointer;accent-color:var(--md-primary,#0b57d0)}
+  @media (max-width:1380px){ #zoomBar{right:444px} }
+  @media (max-width:1100px){ #zoomBar{right:404px} }
+  @media (max-width:820px){ #zoomBar{right:8px;top:96px;transform:none;padding:6px 4px} #zoomBar input{height:120px} #zoomBar button{width:30px;height:30px} }
   #ruleCard{right:494px;bottom:12px;width:330px;max-height:42vh;overflow:auto;padding:0;font-size:12px;z-index:2}
   #ruleCard .rch{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer;position:sticky;top:0;background:inherit;border-radius:16px}
   #ruleCard .rch b{flex:1;font-size:12px}
@@ -644,6 +651,12 @@ setTimeout(() => { const l = document.getElementById('loading');
 
 </div>
 
+<div id="zoomBar" class="panel" title="Zoom: kéo thanh trượt, bấm + / −, lăn chuột, vuốt 2 ngón trên touchpad hoặc chụm 2 ngón trên điện thoại">
+  <button id="zoomIn" aria-label="Phóng to">+</button>
+  <input id="zoomR" type="range" min="0" max="1000" step="1" aria-label="Zoom">
+  <button id="zoomOut" aria-label="Thu nhỏ">−</button>
+</div>
+
 <div id="viewbar" class="panel">
   <div class="seg" id="vmode">
     <button data-m="1" title="Chỉ khung inox">🔩<span> Khung</span></button>
@@ -801,7 +814,8 @@ function recalc(){
   T_ST = d.t; Y_TOP = d.H - d.t; Y_RED = Y_TOP - Math.max(RF.h, RFH.h, RB.h); Y_LEG = d.leg; Y_BR = Y_LEG + BH;   // Y_RED = đáy xà thấp nhất (lọt lòng thiết bị)
   OV_F = d.ovF; OV_E = d.ovE; SLAB = d.slab;
   SD = D + OV_F; ZW = LB + OV_E;
-  RUN = { A:{s0:D-10, s1:LA-20, end:LA+OV_E, len:LA}, B:{s0:D+20, s1:LB-20, end:ZW, len:LB} };
+  // trục góc giao: cột trước A nằm trong dải xà trước B (x = D−PD…D), cột trước B áp ngay sau mặt trước A (z = D…D+PS) → 2 cột áp sát nhau, hàn được
+  { const pc = postDim(PF.post); RUN = { A:{s0:Math.round(D - pc.PD/2), s1:LA-20, end:LA+OV_E, len:LA}, B:{s0:Math.floor(D + pc.PS/2), s1:LB-20, end:ZW, len:LB} }; }
   // tay đỡ gia cố: từ đầu hồi B lùi vào mỗi 450, chỉ đặt nơi khe tường đủ rộng (~40mm)
   REINF_MIN = Math.min(80, 4 * T_ST);
   BRACKETS = [];
@@ -1134,6 +1148,17 @@ const camera = new THREE.PerspectiveCamera(45, innerWidth/innerHeight, 5, 60000)
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true; controls.dampingFactor = 0.12;
 controls.zoomToCursor = true; controls.minDistance = 60; controls.maxDistance = 16000;
+// thanh trượt zoom: kéo lên = lại gần (thang log cho đều tay), +/− mỗi bấm 25%
+const byId = id => document.getElementById(id);   // $ khai báo phía dưới
+const ZLOG = [Math.log(controls.minDistance), Math.log(controls.maxDistance)], camDist = () => camera.position.distanceTo(controls.target);
+const syncZoom = () => { if (document.activeElement !== byId('zoomR')) byId('zoomR').value = Math.round(1000 * (ZLOG[1] - Math.log(camDist())) / (ZLOG[1] - ZLOG[0])); };
+function setCamDist(d){ tween = null; d = Math.min(controls.maxDistance, Math.max(controls.minDistance, d));
+  const off = camera.position.clone().sub(controls.target).setLength(d); camera.position.copy(controls.target).add(off); controls.update(); }
+byId('zoomR').oninput = e => setCamDist(Math.exp(ZLOG[1] - e.target.value / 1000 * (ZLOG[1] - ZLOG[0])));
+byId('zoomR').onchange = e => e.target.blur();
+byId('zoomIn').onclick = () => { setCamDist(camDist() / 1.25); syncZoom(); };
+byId('zoomOut').onclick = () => { setCamDist(camDist() * 1.25); syncZoom(); };
+controls.addEventListener('change', syncZoom);
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0x8a96a3, 1.1));
 const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(3000, 5000, 4000); scene.add(sun);
@@ -2298,9 +2323,12 @@ function railYs(b){
 }
 // XANH – thanh bắt ray: hàn giữa cột trước & sau, mặt trong phẳng mặt trong cột
 function buildRails(bays){
-  bays.forEach(b => railYs(b).forEach(y => [[b.s0 + b.ps0/2 - BW, b.s0 + b.ps0/2, 'đầu gần góc'], [b.s1 - b.ps1/2, b.s1 - b.ps1/2 + BW, 'đầu xa góc']].forEach(([u, v, side]) =>
-    boxRun(b.run, 'BLUE', 'Thanh bắt ray (kệ / ngăn kéo)', `Khoang ${b.id} – ${FN[b.fn].name.toLowerCase()}, bên ${side}, cao ${y}→${y + BH}`, u, v, y, y + BH, BW, D - BW, 'd',
-      'Hàn giữa cột trước & cột sau, mặt trong phẳng mặt trong cột để bắt ray trượt. Chỉnh cao độ theo ray / phụ kiện thực tế trước khi hàn.'))));
+  const done = new Map();   // cột chung 2 khoang, thanh trùng chỗ (cột hẹp bằng thanh) → 1 thanh bắt ray cho cả 2 bên
+  bays.forEach(b => railYs(b).forEach(y => [[b.s0 + b.ps0/2 - BW, b.s0 + b.ps0/2, 'đầu gần góc'], [b.s1 - b.ps1/2, b.s1 - b.ps1/2 + BW, 'đầu xa góc']].forEach(([u, v, side]) => {
+    const k = `${b.run}|${Math.round(u)}|${Math.round(v)}|${y}`, loc = `Khoang ${b.id} – ${FN[b.fn].name.toLowerCase()}, bên ${side}`;
+    if (done.has(k)){ done.get(k).userData.loc += ` + ${loc} (dùng chung, bắt ray 2 mặt)`; return; }
+    done.set(k, boxRun(b.run, 'BLUE', 'Thanh bắt ray (kệ / ngăn kéo)', `${loc}, cao ${y}→${y + BH}`, u, v, y, y + BH, BW, D - BW, 'd',
+      'Hàn giữa cột trước & cột sau, mặt trong phẳng mặt trong cột để bắt ray trượt. Chỉnh cao độ theo ray / phụ kiện thực tế trước khi hàn.')); })));
 }
 // lỗ vòi trên đá: vòi rửa Ø35 sau chậu, vòi lọc RO Ø14 (khi có máy lọc)
 function tapHoles(placed, warn){
