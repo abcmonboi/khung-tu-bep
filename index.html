@@ -168,7 +168,11 @@
   /* chế độ Đơn giản: chỉ khung, phương án Tối ưu */
   #uiMode{display:flex;margin:0 0 8px}#uiMode button{flex:1;font-size:12px;padding-left:4px;padding-right:4px;white-space:nowrap}
   /* tab Mặt đá: dùng chung khung của tab Đơn giản, chỉ đổi nội dung 2 panel */
-  #stoneL,#stCards{display:none}
+  #stoneL,#stCards,#doorL,#dCards{display:none}
+  body.ui-door #simple, body.ui-door #sCards, body.ui-door #todoCard{display:none !important}
+  body.ui-door #doorL, body.ui-door #dCards{display:block}
+  #dCards .dRow{cursor:pointer}#dCards .dRow:hover td{background:#f1f4f9}#dCards .dRow.on td{background:#fff3d6}
+  #doorL .row button{flex:1 1 auto}
   body.ui-stone #simple, body.ui-stone #sCards, body.ui-stone #todoCard{display:none !important}
   body.ui-stone #stoneL, body.ui-stone #stCards{display:block}
   #stFrame table td{font-size:12px}
@@ -422,7 +426,7 @@ setTimeout(() => { const l = document.getElementById('loading');
 
 <div id="left" class="panel">
   <div class="grab"></div>
-  <div class="seg" id="uiMode"><button data-ui="simple">⭐ Đơn giản – khung</button><button data-ui="stone">🪨 Mặt đá</button><button data-ui="full">⚙️ Đầy đủ</button></div>
+  <div class="seg" id="uiMode"><button data-ui="simple">⭐ Đơn giản</button><button data-ui="stone">🪨 Mặt đá</button><button data-ui="door">🚪 Cánh</button><button data-ui="full">⚙️ Đầy đủ</button></div>
   <h1 id="mainTitle">KHUNG XƯƠNG TỦ BẾP DƯỚI CHỮ L – INOX 304</h1>
   <div class="sub" id="sub"></div>
   <div class="warn" id="warn"></div>
@@ -452,6 +456,15 @@ setTimeout(() => { const l = document.getElementById('loading');
       <button id="sCsv" title="Bảng cắt mở bằng Excel / Google Sheets">📊 Excel</button>
       <button class="linkBtn" title="Chép link gửi thợ inox: mở thẳng tab Khung với đúng bản thiết kế này (…/?tab=khung#…)">🔗 Link</button>
     </div>
+  </div>
+  <div id="doorL">
+    <details class="scard" open><summary>🚪 Cánh MDF 18mm – bấm cánh để mở / đóng</summary><div>
+      <div id="dInfo"></div>
+      <div class="row"><button id="dOpenAll">▶ Mở hết</button><button id="dCloseAll">◀ Đóng hết</button><button id="dDemo">🎬 Mở lần lượt</button></div>
+    </div></details>
+    <details class="scard" open><summary>🔩 Bản lề bắt lên khung thế nào</summary><div id="dHinge"></div></details>
+    <details class="scard"><summary>📐 Vị trí bản lề trên cánh</summary><div id="dElev"></div></details>
+    <div class="row"><button id="dEditFrame">✏️ Sửa khung, chậu, bếp ở tab Đơn giản</button><button class="linkBtn" title="Chép link mở thẳng tab Cánh với đúng bản thiết kế này (…/?tab=canh#…)">🔗 Link</button></div>
   </div>
   <div id="stoneL">
     <details class="scard" open id="stFrameCard"><summary>📐 Khung – lấy từ tab ⭐ Đơn giản</summary><div>
@@ -746,6 +759,10 @@ setTimeout(() => { const l = document.getElementById('loading');
       <details class="scard"><summary>💰 Dự toán chi phí <span class="scs" id="sCostSum"></span></summary><div id="sCostBody"></div></details>
       <details class="scard"><summary>🔎 Kiểm tra chịu lực</summary><div id="sCheck"></div></details>
       <details class="scard" id="sGlossCard"><summary>📖 Thuật ngữ</summary><div id="sGlossHost"></div></details>
+    </div>
+    <div id="dCards">
+      <details class="scard" open><summary>📋 Danh sách cánh & bản lề <span class="scs" id="dListSum"></span></summary><div id="dList"></div></details>
+      <details class="scard"><summary>🔎 Lực nhổ bản lề – theo vật liệu cánh</summary><div id="dEval"></div></details>
     </div>
     <div id="stCards">
       <details class="scard" open><summary>🪨 Cắt đá – bản vẽ & lỗ khoét <span class="scs" id="stCutSum"></span></summary><div id="stCut"></div></details>
@@ -1129,10 +1146,10 @@ const STATE_KEY = 'kb_state_v1';   // cấu hình lưu trong máy thay vì để
   if (q.get('v')) initView = q.get('v');
   if (q.get('sel')) initSel = q.get('sel');
   if (q.get('tab')) initTab = q.get('tab');
-  if (['simple','stone','full'].includes(q.get('ui'))) initUI = q.get('ui');
+  if (['simple','stone','door','full'].includes(q.get('ui'))) initUI = q.get('ui');
 })();
 // Đường dẫn theo tab (?tab=khung · ?tab=da · ?tab=day-du): link gửi thợ inox / thợ đá mở thẳng đúng tab; thắng ui= trong cấu hình
-const TAB_ROUTE = {simple:'khung', stone:'da', full:'day-du'}, TAB_WHO = {simple:'thợ inox', stone:'thợ đá', full:'bản đầy đủ'};
+const TAB_ROUTE = {simple:'khung', stone:'da', door:'canh', full:'day-du'}, TAB_WHO = {simple:'thợ inox', stone:'thợ đá', door:'thợ làm cánh', full:'bản đầy đủ'};
 { const t = new URLSearchParams(location.search).get('tab'), m = Object.keys(TAB_ROUTE).find(k => TAB_ROUTE[k] === t); if (m) initUI = m; }
 const setRoute = mode => { const q = new URLSearchParams(location.search); q.set('tab', TAB_ROUTE[mode]); history.replaceState(null, '', location.pathname + '?' + q + location.hash); };
 function hashStr(){
@@ -1143,7 +1160,7 @@ function hashStr(){
     `&bep=${it(s.cook)}&chau=${it(s.sink)}&mrb=${it(s.dw)}&lo=${it(s.oven)}` +
     `&canh=${s.doors}&opA=${s.spA}&opB=${s.spB}&h=${s.spH}&cay=${s.bar.L},${s.bar.trim}&cng=${s.fnCorner}&bat=${s.dish}&da=${s.stone}&gt=${[s.tile.size, s.tile.h, s.tile.w, s.tile.joint, s.tile.waste, s.tile.mode, s.tile.box].join(',')}` + (s.cook.model ? `&tb=${encodeURIComponent(s.cook.model)}` : '') + (s.sink.model ? `&tc=${encodeURIComponent(s.sink.model)}` : '') +
     (s.cook.type === 'custom' ? `&kb=${s.cook.cw},${s.cook.cd},${s.cook.fuel}` : '') + (s.sink.type === 'custom' ? `&kc=${s.sink.cw},${s.sink.cd},${s.sink.cr},${s.sink.mount}` : '') + `&lc=${s.plinth}&day=${s.base.mode},${s.base.mat}&pa=${s.prof}&tk=${SEC_HASH.map(k => s.sec[k].replace(/×/g, 'x')).join(',')}&tai=${s.load}&bk=${s.maxBay}&kd=${s.floor}&ce=${s.doorEval}&od=${[s.site.drain.x ?? '', s.site.drain.z ?? '', s.site.drain.d, s.site.drain.h].join(',')}&oc=${[s.site.supply.wall, s.site.supply.s ?? '', s.site.supply.y ?? '', s.site.supply.sh ?? ''].join(',')}&kc=${[s.site.gapA ?? '', s.site.gapB ?? ''].join(',')}${s.slantSwap ? '&ab=1' : ''}${s.site.feet ? `&dc=${s.site.feet}` : ''}${s.site.floorDev != null ? `&ps=${s.site.floorDev}` : ''}&hm=${s.hood}&hb=${s.hb.mat},${s.hb.ceil}&tm=${s.hoodMount}&ro=${s.ro.model},${s.ro.loc},${s.ro.W},${s.ro.Dp},${s.ro.H}` + (s.done.length ? `&xong=${s.done.join(',')}` : '') + (Object.keys(s.doorCfg).length ? `&cc=${Object.entries(s.doorCfg).map(([k, v]) => `${k}:${v}`).join(',')}` : '') +
-    (Object.keys(s.fn).length ? `&cn=${Object.entries(s.fn).map(([k, v]) => `${k}:${v}`).join(',')}` : '') + (gia ? `&gia=${gia}` : '') + (UI.stone ? '&ui=stone' : UI.simple ? '&ui=simple' : '&ui=full');
+    (Object.keys(s.fn).length ? `&cn=${Object.entries(s.fn).map(([k, v]) => `${k}:${v}`).join(',')}` : '') + (gia ? `&gia=${gia}` : '') + (UI.stone ? '&ui=stone' : UI.door ? '&ui=door' : UI.simple ? '&ui=simple' : '&ui=full');
 }
 function writeHash(){
   LS.set(STATE_KEY, hashStr());
@@ -1581,7 +1598,7 @@ function renderSecGrid(){
   $('secGrid').innerHTML = '<span class="sh">Cụm thanh</span><span class="sh">Tiết diện</span><span class="sh">Dày (mm)</span>' + SEC_KEYS.map(k => { const [sz, t] = splitSec(state.sec[k]);
     return `<span>${SEC_NAME[k]}</span><select data-sk="${k}" data-sp="sz"${SEC_OPT[k].length < 2 ? ' disabled' : ''}>${opt(SEC_OPT[k], sz)}</select><select data-sk="${k}" data-sp="t">${opt(T_OPT, t)}</select>`; }).join('');
 }
-function renderDoors(){ const h = doorEvalHTML(false); $('doorBox').innerHTML = h ? '<div style="margin-top:8px"><b>🚪 Nếu lắp cánh – tải bản lề & lưu ý bắn cánh</b></div>' + h : ''; if (UI.simple) $('sDoor').innerHTML = h; }
+function renderDoors(){ const h = doorEvalHTML(false); $('doorBox').innerHTML = h ? '<div style="margin-top:8px"><b>🚪 Nếu lắp cánh – tải bản lề & lưu ý bắn cánh</b></div>' + h : ''; if (UI.simple) $('sDoor').innerHTML = h; if (UI.door) $('dEval').innerHTML = h; }
 document.addEventListener('change', e => { if (e.target.classList?.contains('doorEvalSel')){ state.doorEval = e.target.value; renderDoors(); writeHash(); } });
 function renderSpans(){
   $('mainTitle').textContent = 'KHUNG XƯƠNG TỦ BẾP DƯỚI CHỮ L – INOX 304 · ' + profName().toUpperCase();
@@ -2945,7 +2962,7 @@ function build(){
   Q.stone = stoneLayout(placed, warn);
   Q.bays = computeBays(LAY, warn);
   Q.taps = tapHoles(placed, warn);
-  Q.fseg = null; FEET = []; buildFrame(LAY); buildFeet(); Q.site = siteChecks(); Q.cut = cutChecks(placed); Q.spans = spanChecks(); Q.post = postCheck(); Q.dos = doChecks(); buildSpanMarks(); buildRails(Q.bays); if (WMAX > REINF_MIN) buildReinf(LAY, warn); else { Q.plate = null; Q.ribs = []; } buildStone(LAY, placed); buildCutBox(); buildDims(LAY); buildWalls(); buildFinish(LAY); buildSlots(LAY); buildFn(Q.bays); Q.roFit = roFit(); buildRO(); buildFixtures(); Q.mep = computeMep(); buildMep(Q.mep);
+  Q.fseg = null; FEET = []; buildFrame(LAY); buildFeet(); Q.site = siteChecks(); Q.cut = cutChecks(placed); Q.spans = spanChecks(); Q.post = postCheck(); Q.dos = doChecks(); buildSpanMarks(); buildRails(Q.bays); if (WMAX > REINF_MIN) buildReinf(LAY, warn); else { Q.plate = null; Q.ribs = []; } buildStone(LAY, placed); buildCutBox(); buildDims(LAY); buildWalls(); buildFinish(LAY); buildDoors(); buildSlots(LAY); buildFn(Q.bays); Q.roFit = roFit(); buildRO(); buildFixtures(); Q.mep = computeMep(); buildMep(Q.mep);
   Q.apps = placed;
   Q.slots = [...LAY.A.slots, ...LAY.B.slots];
 
@@ -3101,19 +3118,20 @@ $('rulesBadge').onclick = () => { openTab('rules'); if (isMobile()) openSheet('l
 
 /* ======================= CHẾ ĐỘ ĐƠN GIẢN – CHỈ KHUNG ======================= */
 // Khoá phương án Tối ưu, chỉ xem khung, chỉ hỏi các số ảnh hưởng tới khung. Bảng cắt / dự toán / bản in chỉ còn phần khung.
-const UI = {simple:false, stone:false};   // stone: tab Mặt đá = khung y hệt tab Đơn giản + mặt đá
+const UI = {simple:false, stone:false, door:false};   // stone: tab Mặt đá = khung y hệt tab Đơn giản + mặt đá
 const SPAN_HOME = {parent:$('spanBox').parentNode, next:$('spanBox').nextSibling};   // chỗ gốc của bảng kiểm tra trong tab Kết cấu
 const simpleLast = {sink:'ban', cook:'mama6632', w:0};   // nhớ loại chậu / bếp khi chọn "Không có" rồi bật lại
 function setUI(mode){
-  UI.stone = mode === 'stone'; lastTotal = null;
-  document.querySelector('#mbar button[data-sheet="cut"]').innerHTML = UI.stone ? '🪨<br>Cắt đá' : '📋<br>Cắt phôi';
-  UI.simple = mode === 'simple' || UI.stone;
-  document.body.classList.toggle('ui-simple', UI.simple); document.body.classList.toggle('ui-stone', UI.stone);
+  UI.stone = mode === 'stone'; UI.door = mode === 'door'; lastTotal = null;
+  document.querySelector('#mbar button[data-sheet="cut"]').innerHTML = UI.stone ? '🪨<br>Cắt đá' : UI.door ? '🚪<br>Cánh' : '📋<br>Cắt phôi';
+  UI.simple = mode === 'simple' || UI.stone || UI.door;   // Mặt đá & Cánh dùng chung khung tab Đơn giản
+  document.body.classList.toggle('ui-simple', UI.simple); document.body.classList.toggle('ui-stone', UI.stone); document.body.classList.toggle('ui-door', UI.door);
+  if (UI.door) state.doorEval = 'mdf';
   document.querySelectorAll('#uiMode button').forEach(b => b.classList.toggle('on', b.dataset.ui === mode));
   setRoute(mode);
   if (UI.simple){
     if (state.prof !== 'toiuu'){ $('oProf').value = 'toiuu'; $('oProf').onchange({target:$('oProf')}); }
-    if (state.mode !== (UI.stone ? 2 : 1)) setMode(UI.stone ? 2 : 1);   // Mặt đá: xem khung + đá
+    if (state.mode !== (UI.stone || UI.door ? 2 : 1)) setMode(UI.stone || UI.door ? 2 : 1);   // Mặt đá / Cánh: xem khung + đá
     state.load = 100;
     ruleCardOpen = OPEN.ruleCard ?? false;   // mặc định chỉ Kích thước & Cắt phôi mở, còn lại gập (trừ khi người dùng đã mở)
     if (tab === 'cost') setTab('cut');
@@ -3164,7 +3182,7 @@ $('stStone').onchange = e => { $('oStone').value = e.target.value; $('oStone').o
 for (const [sid, fid] of Object.entries(ST_DIM)) $(sid).onchange = e => { $(fid).value = e.target.value; $(fid).onchange({target:$(fid)}); };
 $('stEditFrame').onclick = () => setUI('simple');
 document.querySelectorAll('.linkBtn').forEach(b => b.onclick = async () => {
-  try { await navigator.clipboard.writeText(shareUrl()); b.textContent = `✔ Đã chép link ${TAB_WHO[UI.stone ? 'stone' : 'simple']}`; } catch(e) { prompt('Sao chép link này:', shareUrl()); }
+  try { await navigator.clipboard.writeText(shareUrl()); b.textContent = `✔ Đã chép link ${TAB_WHO[UI.stone ? 'stone' : UI.door ? 'door' : 'simple']}`; } catch(e) { prompt('Sao chép link này:', shareUrl()); }
   setTimeout(() => b.textContent = '🔗 Link', 1800); });
 $('stPrint').onclick = printReport; $('stFile').onclick = exportReport; $('stShare').onclick = shareReport;
 // thẻ nổi việc cần đo: bấm 1 việc → mở thẻ nhập số bên trái, cuộn tới ô & đặt con trỏ
@@ -3264,6 +3282,169 @@ function renderStone(){
     PRICE[inp.dataset.k] = inp.value === '' ? PRICE_DEF[inp.dataset.k] : Math.max(0, +inp.value || 0); priceFromLink = 0; LS.set(PRICE_KEY, JSON.stringify(PRICE));
     setTimeout(() => { buildCost(); writeHash(); }); });
 }
+/* ======================= TAB CÁNH: CÁNH MDF + BẢN LỀ BẬT (theo khung tab Đơn giản) ======================= */
+// Bản lề bật giảm chấn cốc Ø35: cốc khoét trên mặt sau cánh, đế bản lề bắt vào pát inox hàn ở mặt trong cột (phía khoang).
+// Độ trùm (overlay) = khoảng cánh che lên cột tính từ mặt bắt đế → chọn loại bản lề thẳng / cong vừa / cong nhiều.
+const DOOR_T = 18, CUP_D = 35, CUP_K = 4, HINGE_END = 100, OPEN_DEG = 105;
+const PAT = {t:2, h:50, d:60}, PLATE = {t:12, h:40, d0:8, d1:52};   // pát inox 2mm 50×60; đế bản lề (đế thẳng) cách mặt trước khung 8–52
+const HINGE_TYPES = [{ov:16, name:'trùm ngoài (thẳng)', short:'thẳng'}, {ov:9, name:'trùm nửa (cong vừa)', short:'cong vừa'}, {ov:0, name:'lọt lòng (cong nhiều)', short:'cong nhiều'}];
+const DOOR_OPEN = {};   // id cánh → đang mở (giữ qua các lần vẽ lại)
+let gDoor = null, DOORS3D = [];
+function doorPlan(){
+  const out = [];
+  for (const run of ['A','B']){
+    const st = LAY[run].st.filter(t => t.post), R = RUN[run], bounds = [D + 21, ...st.slice(1, -1).map(t => t.s), R.len], y0 = Y_LEG, y1 = Y_TOP - 3;
+    for (let i = 0; i < bounds.length - 1; i++){
+      const u = bounds[i], v = bounds[i+1], bay = Q.bays.find(b => b.run === run && b.i === i);
+      const leaves = bay ? doorLeaves(bay, u + 1.5, v - 1.5) : [{s0:u + 1.5, s1:v - 1.5, hinge:'far'}];
+      leaves.forEach((L, k) => {
+        const near = L.hinge === 'near', sgn = near ? 1 : -1, E = near ? L.s0 : L.s1;
+        const pst = near ? st[i] : st[i + 1], ps = postDim(postStock(run, pst.s)).PS, isEnd = !near && i + 1 === bounds.length - 1;
+        const F = near ? pst.s + ps / 2 : isEnd ? R.len - ps : pst.s - ps / 2;   // mặt trong cột phía khoang – chỗ hàn pát
+        const ov = Math.round(near ? F - E : E - F), H = Math.round(y1 - y0), W = Math.round(L.s1 - L.s0);
+        const ht = HINGE_TYPES.find(h => h.ov <= ov - PAT.t) || null, spacer = ht ? Math.round(ov - PAT.t - ht.ov) : 0;
+        const n = H > 1600 ? 4 : H > 900 ? 3 : 2, ys = Array.from({length:n}, (_, j) => Math.round(y0 + HINGE_END + j * (H - 2 * HINGE_END) / (n - 1)));
+        out.push({run, id:(bay?.id ?? run + (i + 1)) + (leaves.length > 1 ? 'ab'[k] : ''), s0:L.s0, s1:L.s1, W, H, y0, y1, hinge:L.hinge, sgn, E, F, ov, ht, spacer, ys,
+          side:near ? cornerWord(run) : farWord(run), postAt:Math.round(pst.s), isEnd});
+      });
+    }
+  }
+  return out;
+}
+const boxW = (run, s0, s1, y0, y1, d0, d1, mat) => { const a = P(run, s0, y0, d0), b = P(run, s1, y1, d1);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.5, Math.abs(b.x - a.x)), Math.max(0.5, Math.abs(b.y - a.y)), Math.max(0.5, Math.abs(b.z - a.z))), mat);
+  m.position.copy(a).add(b).multiplyScalar(0.5); m.raycast = () => {}; return m; };
+function buildDoors(){
+  DOORS3D = []; Q.doorPlan = null;
+  if (!UI.door) return;
+  gDoor = new THREE.Group(); world.add(gDoor);
+  const plan = Q.doorPlan = doorPlan();
+  const mdf = new THREE.MeshStandardMaterial({color:0xefe9dd, roughness:0.62}), edge = new THREE.LineBasicMaterial({color:0x8a8070});
+  const steel = new THREE.MeshStandardMaterial({color:0xc3c9cf, metalness:0.8, roughness:0.28}), patM = new THREE.MeshStandardMaterial({color:0xe0a030, metalness:0.5, roughness:0.4});
+  const handleM = new THREE.MeshStandardMaterial({color:0x3a3f45, metalness:0.7, roughness:0.35});
+  plan.forEach((L, idx) => {
+    const us = L.run === 'A' ? V(1, 0, 0) : V(0, 0, 1), ud = L.run === 'A' ? V(0, 0, 1) : V(1, 0, 0);
+    const loc = (ds, y, dd) => us.clone().multiplyScalar(ds).add(ud.clone().multiplyScalar(dd)).setY(y);   // gốc = mép bản lề, mặt trước cánh
+    const boxL = (ls, lh, ld, c, mat) => { const m = new THREE.Mesh(L.run === 'A' ? new THREE.BoxGeometry(ls, lh, ld) : new THREE.BoxGeometry(ld, lh, ls), mat); m.position.copy(c); return m; };
+    const pivot = new THREE.Group(); pivot.position.copy(P(L.run, L.E, 0, D + DOOR_T)); gDoor.add(pivot);
+    const door = boxL(L.W, L.H, DOOR_T, loc(L.sgn * L.W / 2, (L.y0 + L.y1) / 2, -DOOR_T / 2), mdf);
+    door.add(Object.assign(new THREE.LineSegments(new THREE.EdgesGeometry(door.geometry), edge), {raycast(){}}));
+    door.userData = {kind:'door', idx}; pivot.add(door); pickables.push(door);
+    const hd = boxL(12, 160, 8, loc(L.sgn * (L.W - 40), L.y1 - 150, 4), handleM); hd.raycast = () => {}; pivot.add(hd);   // tay nắm ở mép đối diện bản lề
+    const lb = makeLabel(`${L.id} · ${L.W}×${L.H}`, {h:24, color:'#5a4a30', border:'#b9a98a', pri:1.4}); lb.position.copy(loc(L.sgn * L.W / 2, L.y0 + L.H * 0.62, 6)); pivot.add(lb);
+    const hinges = L.ys.map(y => {
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(CUP_D / 2, CUP_D / 2, 13, 24), steel); cup.raycast = () => {};
+      cup.rotation[L.run === 'A' ? 'x' : 'z'] = Math.PI / 2; cup.position.copy(loc(L.sgn * (CUP_K + CUP_D / 2), y, -DOOR_T + 6)); pivot.add(cup);
+      const si = L.sgn, pt = PAT.t + L.spacer;   // pát (kể cả đệm) hàn ốp mặt trong cột, đế bản lề bắt lên pát
+      gDoor.add(boxW(L.run, L.F, L.F + si * pt, y - PAT.h / 2, y + PAT.h / 2, D - PAT.d, D, patM));
+      gDoor.add(boxW(L.run, L.F + si * pt, L.F + si * (pt + PLATE.t), y - PLATE.h / 2, y + PLATE.h / 2, D - PLATE.d1, D - PLATE.d0, steel));
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(1, 12, 14), steel); arm.raycast = () => {}; gDoor.add(arm);
+      return {cup, anchor:P(L.run, L.F + si * (pt + PLATE.t / 2), y, D - PLATE.d0 - 4), arm};
+    });
+    DOORS3D.push({L, pivot, hinges, cur:DOOR_OPEN[L.id] ? 1 : 0});
+  });
+  doorPose();
+}
+const _cw = new THREE.Vector3(), _ax = new THREE.Vector3(1, 0, 0);
+function doorPose(){
+  DOORS3D.forEach(d => {
+    const a = THREE.MathUtils.degToRad(OPEN_DEG) * (d.cur < 0.5 ? 2 * d.cur * d.cur : 1 - Math.pow(-2 * d.cur + 2, 2) / 2);
+    d.pivot.rotation.y = (d.L.run === 'A' ? -d.L.sgn : d.L.sgn) * a;
+    d.pivot.updateMatrixWorld(true);
+    d.hinges.forEach(h => { h.cup.getWorldPosition(_cw); world.worldToLocal(_cw);   // tay bản lề nối đế (cố định) với cốc (theo cánh)
+      const dir = _cw.clone().sub(h.anchor), L = Math.max(1, dir.length());
+      h.arm.position.copy(h.anchor).addScaledVector(dir, 0.5); h.arm.scale.x = L; h.arm.quaternion.setFromUnitVectors(_ax, dir.normalize()); });
+  });
+}
+function doorTick(){
+  if (!DOORS3D.length) return;
+  let moving = false;
+  DOORS3D.forEach(d => { const t = DOOR_OPEN[d.L.id] ? 1 : 0; if (Math.abs(d.cur - t) > 1e-3){ d.cur += Math.sign(t - d.cur) * Math.min(Math.abs(t - d.cur), 0.022); moving = true; } });
+  if (moving) doorPose();
+}
+function toggleDoor(idx){ const L = DOORS3D[idx]?.L; if (!L) return; DOOR_OPEN[L.id] = !DOOR_OPEN[L.id]; renderDoorTab(); }
+function setAllDoors(open, stagger){
+  (Q.doorPlan || []).forEach((L, i) => stagger ? setTimeout(() => { DOOR_OPEN[L.id] = open; renderDoorTab(); }, i * 260) : DOOR_OPEN[L.id] = open);
+  renderDoorTab();
+}
+// Hình chi tiết: mặt cắt ngang tại bản lề (nhìn từ trên xuống) – cột, pát, đế, tay, cốc trong cánh, độ trùm
+function hingeSVG(L){
+  // x: mặt trong cột = 0, dương = vào khoang; y: mặt trước khung = 0, dương = ra phía người đứng. Chữ để ở chú thích bên dưới (số ①…), hình chỉ ghi số đo
+  const k = 2.1, ov = L.ov, pt = PAT.t + L.spacer, x0 = -ov - 48, X = x => 6 + (x - x0) * k, Y = y => 8 + (y + 66) * k;
+  const R = (a, b, c, d, st) => `<rect x="${X(Math.min(a, c))}" y="${Y(Math.min(b, d))}" width="${Math.abs(c - a) * k}" height="${Math.abs(d - b) * k}" ${st}/>`;
+  const T = (x, y, t, st = '') => `<text x="${X(x)}" y="${Y(y)}" ${st}>${t}</text>`;
+  const N = (x, y, n) => `<circle cx="${X(x)}" cy="${Y(y)}" r="8" fill="#1f3b66"/><text x="${X(x)}" y="${Y(y) + 4}" text-anchor="middle" fill="#fff" font-weight="700" font-size="11">${n}</text>`;
+  const dimH = (a, b, y, t, col) => `<line x1="${X(a)}" y1="${Y(y)}" x2="${X(b)}" y2="${Y(y)}" stroke="${col}" stroke-width="1.3" marker-start="url(#hA)" marker-end="url(#hA)"/>` + T((a + b) / 2, y - 3, t, `text-anchor="middle" fill="${col}" font-weight="700" font-size="12"`);
+  const cx = -ov + CUP_K + CUP_D / 2, ax = pt + PLATE.t / 2, xE = 92;
+  const svg = `<svg viewBox="0 0 ${X(xE) + 6} ${Y(DOOR_T + 30)}" width="100%" style="max-width:560px;display:block;background:#fff;border:1px solid #e1e4ea;border-radius:8px;margin:6px 0 2px" font-family="Segoe UI,Roboto,Arial" font-size="11">
+    <defs><marker id="hA" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 z" fill="context-stroke"/></marker></defs>
+    ${R(-25, -25, 0, 0, 'fill="#2f6fe0" stroke="#1a1a1a"')}
+    ${R(0, -PAT.d, pt, 0, 'fill="#e0a030" stroke="#1a1a1a"')}
+    ${R(pt, -PLATE.d1, pt + PLATE.t, -PLATE.d0, 'fill="#c3c9cf" stroke="#1a1a1a"')}
+    <line x1="${X(ax)}" y1="${Y(-PLATE.d0)}" x2="${X(cx)}" y2="${Y(DOOR_T - 6)}" stroke="#6b737b" stroke-width="${3.5 * k}" stroke-linecap="round"/>
+    ${R(-ov, 0, xE, DOOR_T, 'fill="#efe9dd" stroke="#1a1a1a"')}
+    ${R(cx - CUP_D / 2, 0, cx + CUP_D / 2, 13, 'fill="#c3c9cf" stroke="#1a1a1a"')}
+    ${L.isEnd ? '' : R(x0, 0, -ov - 3, DOOR_T, 'fill="#f6f3ec" stroke="#999" stroke-dasharray="4 3"')}
+    <line x1="${X(-ov)}" y1="${Y(-56)}" x2="${X(-ov)}" y2="${Y(DOOR_T + 2)}" stroke="#b3261e" stroke-dasharray="3 2"/><line x1="${X(0)}" y1="${Y(-56)}" x2="${X(0)}" y2="${Y(-25)}" stroke="#b3261e" stroke-dasharray="3 2"/>
+    ${dimH(-ov, 0, -52, `trùm ${ov}`, '#b3261e')}${dimH(-ov, -ov + CUP_K, DOOR_T + 9, String(CUP_K), '#444')}
+    ${N(-12.5, -12.5, 1)}${N(pt / 2 + 1, -PAT.d - 2, 2)}${N(pt + PLATE.t / 2, -PLATE.d1 - 9, 3)}${N((ax + cx) / 2 + 9, (-PLATE.d0 + DOOR_T - 6) / 2, 4)}${N(cx, 6.5, 5)}${N(xE - 14, DOOR_T / 2, 6)}${L.isEnd ? '' : N(x0 + 14, DOOR_T / 2, 7)}
+    ${T(x0, DOOR_T + 24, '↓ phía người đứng · nhìn từ trên xuống', 'fill="#777" font-size="10"')}
+  </svg>`;
+  return svg + `<div class="small" style="line-height:1.55"><b>Cánh ${L.id}</b>, bản lề bên ${L.side}: dùng bản lề <b style="color:#b3261e">${L.ht ? L.ht.name : '⚠ không loại nào vừa – dời bản lề sang cột khác'}</b><br>
+    ① Cột 25×25 · ② Pát inox ${PAT.t}mm${L.spacer ? ` + đệm ${L.spacer}mm` : ''} (cao ${PAT.h} × sâu ${PAT.d}) hàn ốp mặt trong cột · ③ Đế bản lề, 2 vít M4 vào tán rút ren trên pát ·
+    ④ Tay bản lề · ⑤ Cốc Ø${CUP_D} sâu 13 khoét trong cánh, mép cốc cách mép cánh ${CUP_K} · ⑥ Cánh MDF ${DOOR_T}mm${L.isEnd ? '' : ' · ⑦ Cánh bên cạnh, khe 3'} ·
+    <b style="color:#b3261e">trùm ${ov}</b> = phần cánh che lên cột, tính từ mặt bắt pát.</div>`;
+}
+// Mặt đứng 1 cánh: vị trí cốc bản lề, tay nắm, kích thước
+function doorElevSVG(L){
+  const k = 0.34, W = L.W * k, H = L.H * k, ox = 70, oy = 22, left = L.side === 'trái', hx = left ? 0 : W;   // nhìn từ phía trước cánh
+  const cxs = left ? (CUP_K + CUP_D / 2) * k : W - (CUP_K + CUP_D / 2) * k;
+  return `<svg viewBox="0 0 ${W + 215} ${H + 60}" width="100%" style="max-width:380px;display:block;background:#fff;border:1px solid #e1e4ea;border-radius:8px;margin:6px 0" font-family="Segoe UI,Roboto,Arial" font-size="10.5">
+    <rect x="${ox}" y="${oy}" width="${W}" height="${H}" fill="#efe9dd" stroke="#1a1a1a"/>
+    ${L.ys.map(y => { const cy = oy + (L.y1 - y) * k; return `<circle cx="${ox + cxs}" cy="${cy}" r="${CUP_D / 2 * k}" fill="#c3c9cf" stroke="#1a1a1a"/><line x1="${ox - 8}" y1="${cy}" x2="${ox + cxs}" y2="${cy}" stroke="#b3261e" stroke-dasharray="3 2"/><text x="${ox - 10}" y="${cy + 3.5}" text-anchor="end" fill="#b3261e" font-weight="700">${y} từ sàn</text>`; }).join('')}
+    <rect x="${ox + (left ? W - 40 * k - 3 : 40 * k - 3)}" y="${oy + 70 * k}" width="6" height="${160 * k}" fill="#3a3f45"/>
+    <text x="${ox + W / 2}" y="${oy + H / 2}" text-anchor="middle" font-weight="700" fill="#5a4a30">${L.id}</text><text x="${ox + W / 2}" y="${oy + H / 2 + 14}" text-anchor="middle" fill="#5a4a30">${L.W} × ${L.H}</text>
+    <text x="${ox + W + 8}" y="${oy + 10}" fill="#333">đầu cánh</text><text x="${ox + W + 8}" y="${oy + 24}" fill="#555">cốc cách đầu/chân ${HINGE_END}</text>
+    <text x="${ox + W + 8}" y="${oy + H}" fill="#333">chân cánh ${L.y0} từ sàn</text>
+    <text x="${ox + (hx ? W : 0)}" y="${oy + H + 18}" text-anchor="${hx ? 'end' : 'start'}" fill="#1f3b66" font-weight="700">← bản lề bên ${L.side}</text>
+  </svg>`;
+}
+function renderDoorTab(){
+  if (!UI.door) return;
+  const plan = Q.doorPlan || [], nH = plan.reduce((t, L) => t + L.ys.length, 0), area = plan.reduce((t, L) => t + L.W * L.H / 1e6, 0), open = plan.filter(L => DOOR_OPEN[L.id]).length;
+  const grp = {}; plan.forEach(L => { const key = `${L.W} × ${L.H}`; grp[key] = (grp[key] || 0) + 1; });
+  $('mainTitle').textContent = 'CÁNH TỦ MDF – THEO KHUNG ⭐ ĐƠN GIẢN';
+  $('sub').innerHTML = `${plan.length} cánh MDF chống ẩm ${DOOR_T}mm · ${nH} bản lề bật giảm chấn · chân cánh cách sàn ${Y_LEG} · mép trên dưới đá 3 · khe giữa cánh 3`;
+  $('dInfo').innerHTML = `<table><tbody>${Object.entries(grp).map(([k, n]) => `<tr><td>Cánh ${k} × ${DOOR_T}</td><td class="n"><b>${n}</b> cánh</td></tr>`).join('')}
+    <tr><td>Tổng diện tích MDF</td><td class="n">${area.toFixed(2)} m²</td></tr><tr><td>Đang mở</td><td class="n">${open} / ${plan.length}</td></tr></tbody></table>`;
+  const L0 = plan.find(L => !L.isEnd && L.ht) || plan[0], LE = plan.find(L => L.isEnd);
+  $('dHinge').innerHTML = !L0 ? '' : hingeSVG(L0) + (LE && LE !== L0 ? `<div class="small" style="margin-top:6px"><b>Cánh ở đầu hồi</b> (${LE.id}) trùm hết cột đầu hồi (${LE.ov}mm) → ${LE.ht ? `bản lề ${LE.ht.name}` : 'không loại nào vừa'}${LE.spacer ? `, pát kê thêm đệm ${LE.spacer}mm` : ''}:</div>` + hingeSVG(LE) : '')
+    + `<ol class="dlist">
+      <li><b>Hàn pát</b> inox ${PAT.t}mm (${PAT.h} cao × ${PAT.d} sâu) ốp mặt trong cột phía khoang, mép trước phẳng mặt trước cột, tâm pát ngang tâm bản lề. Hàn trước khi tẩy mối hàn & lắp đá.</li>
+      <li>Khoan + đóng <b>2 tán rút ren M4</b> trên pát theo lỗ đế bản lề (đế thẳng 0mm), bắt đế bằng vít máy inox M4.</li>
+      <li>Trên cánh: khoét <b>cốc Ø${CUP_D} sâu 13</b>, mép cốc cách mép cánh ${CUP_K}mm, tâm cốc cách đầu & chân cánh ${HINGE_END}mm; bắt 2 vít gỗ.</li>
+      <li>Gài cánh vào đế (bản lề gài nhanh), chỉnh 3 vít: <b>trái–phải</b> (khe 3 đều), <b>trước–sau</b> (cánh áp sát khung), <b>lên–xuống</b> (mép trên thẳng hàng).</li>
+      <li>Bản lề giảm chấn inox 304, mở ${OPEN_DEG}–110°. Cánh ${DOOR_T}mm MDF cao ${L0.H} ≤ 900 → 2 bản lề / cánh.</li></ol>`;
+  $('dElev').innerHTML = L0 ? doorElevSVG(L0) + '<div class="small">Mọi cánh cùng chiều cao nên cốc bản lề ở cùng cao độ: ' + L0.ys.map(y => `<b>${y}</b>`).join(' và ') + ' mm tính từ sàn (tâm pát trên cột cũng ở cao độ này).</div>' : '';
+  $('dList').innerHTML = `<table class="dtab"><thead><tr><th>Cánh</th><th class="n">Rộng × cao</th><th>Bản lề</th><th>Trùm · loại</th><th>Pát trên cột</th></tr></thead><tbody>${plan.map((L, i) => `<tr class="dRow${DOOR_OPEN[L.id] ? ' on' : ''}" data-i="${i}">
+      <td><b>${L.id}</b> ${DOOR_OPEN[L.id] ? '🔓' : ''}</td><td class="n">${L.W} × ${L.H}</td><td>bên ${L.side} · ${L.ys.length} cái</td>
+      <td>${L.ov} · ${L.ht ? L.ht.short : '<b style="color:#b3261e">không vừa</b>'}</td><td>cột cách góc ${L.postAt}${L.spacer ? `, đệm ${L.spacer}` : ''}</td></tr>`).join('')}</tbody></table>
+    <div class="small">Bấm 1 dòng hoặc bấm vào cánh trên mô hình để mở / đóng. Cao độ tâm bản lề: ${L0 ? L0.ys.join(' và ') : ''} mm từ sàn.</div>
+    <div class="lbl">Vật tư cánh</div><table><tbody>
+      <tr><td>MDF chống ẩm ${DOOR_T}mm phủ melamine / laminate</td><td class="n">${area.toFixed(2)} m²</td><td class="n">${vnd(area * PRICE.door_laminate)}</td></tr>
+      <tr><td>Bản lề bật giảm chấn inox 304</td><td class="n">${nH} cái</td><td class="n">${vnd(nH * PRICE.hinge)}</td></tr>
+      <tr><td>Pát inox 2mm + tán rút ren M4</td><td class="n">${nH} bộ</td><td class="n">–</td></tr>
+      <tr><td>Tay nắm</td><td class="n">${plan.length} cái</td><td class="n">${vnd(plan.length * PRICE.handle)}</td></tr>
+      <tr class="tot"><td colspan="2">Cánh + bản lề + tay nắm</td><td class="n">${vnd(area * PRICE.door_laminate + nH * PRICE.hinge + plan.length * PRICE.handle)}</td></tr></tbody></table>
+    <div class="small">Giá tham khảo (sửa ở bản ⚙️ Đầy đủ → Dự toán). Chưa gồm vách hồi, len chân, công lắp.</div>`;
+  $('dListSum').textContent = `${plan.length} cánh · ${nH} bản lề`;
+  $('dEval').innerHTML = doorEvalHTML(false);
+}
+$('dOpenAll').onclick = () => setAllDoors(true);
+$('dCloseAll').onclick = () => setAllDoors(false);
+$('dDemo').onclick = () => { setAllDoors(false); setTimeout(() => setAllDoors(true, true), 900); };
+$('dEditFrame').onclick = () => setUI('simple');
+$('dList').addEventListener('click', e => { const r = e.target.closest('.dRow'); if (r) toggleDoor(+r.dataset.i); });
 function renderSimple(){
   if (!UI.simple) return;
   for (const sid of Object.keys(S_DIM)) if (document.activeElement !== $(sid)) $(sid).value = $(fidOf(sid)).value;
@@ -3837,6 +4018,7 @@ renderer.domElement.addEventListener('pointerup', e => {
   if (!down || e.button !== 0 || !e.isPrimary) return;
   if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) > (e.pointerType === 'touch' ? 10 : 5)) return;
   const m = hitAt(e);
+  if (m?.userData.kind === 'door'){ toggleDoor(m.userData.idx); return; }   // tab Cánh: chạm cánh để mở / đóng
   if (m) selectMember(m); else { clearSel(); if (isMobile()) closeSheets(); }
 });
 let hoverPending = false;
@@ -4118,6 +4300,8 @@ function buildCost(){
   $('priceReset').onclick = () => { PRICE = {...PRICE_DEF}; priceFromLink = 0; LS.del(PRICE_KEY); LS.del('kb_price_v1'); buildCost(); renderSimple(); writeHash(); };
   updateSummary(UI.stone ? C.total : C.grand, C.bars, C.mdStone);
   if (UI.stone) renderStone();
+  if (UI.door){ renderDoorTab(); const n = (Q.doorPlan || []).length;
+    $('sum').innerHTML = `Cánh MDF: <b>${n}</b> cánh · ${(Q.doorPlan || []).reduce((t, L) => t + L.ys.length, 0)} bản lề`; $('mtitle').innerHTML = `<b>Cánh tủ chữ L</b> · ${n} cánh MDF – chạm cánh để mở`; }
 }
 const short = n => n >= 1e6 ? (n/1e6).toFixed(1).replace('.', ',') + ' tr' : Math.round(n/1000) + 'k';
 let lastTotal = null;
@@ -4617,7 +4801,7 @@ if (innerWidth <= 1100 && innerWidth > 820) { $('right').classList.add('min'); $
 curView = VIEW_KEYS.includes(initView) ? initView : 'iso';
 { const v = viewOf(curView); camera.position.copy(v.p); controls.target.copy(v.t); }
 { const g = groups.find(g => g.code === initSel); if (g) selectGroup(g.key); }
-{ const m = initUI || (HASH0.length > 1 ? 'full' : 'simple'); if (m === 'simple' || m === 'stone') setUI(m); else { document.querySelector('#uiMode [data-ui="full"]').classList.add('on'); setRoute('full'); } }
+{ const m = initUI || (HASH0.length > 1 ? 'full' : 'simple'); if (['simple', 'stone', 'door'].includes(m)) setUI(m); else { document.querySelector('#uiMode [data-ui="full"]').classList.add('on'); setRoute('full'); } }
 if (['cut','cost','left'].includes(initTab)){
   if (isMobile()) document.querySelector(`#mbar button[data-sheet="${initTab}"]`).click();
   else if (initTab !== 'left') setTab(initTab);
@@ -4635,6 +4819,7 @@ renderer.setAnimationLoop(now => {
     controls.target.lerpVectors(tween.t0, tween.t1, k);
     if (k >= 1) tween = null;
   }
+  doorTick();
   controls.update();
   layoutLabels(renderer.domElement.clientWidth, renderer.domElement.clientHeight);
   renderer.render(scene, camera);
