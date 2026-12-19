@@ -649,7 +649,8 @@ setTimeout(() => { const l = document.getElementById('loading');
     <div class="todo" id="tdSupply"><div class="tdItem"><span class="ic" id="tdiSupply"></span><div><div class="tt">Nguồn nước cấp trên tường</div><div class="sb" id="tdsSupply"></div></div></div>
       <div class="tdIn"><div class="small">Khung có đè lên ống / van không?</div><div class="dimg">
           <span>Trên tường</span><select id="ocW"><option value="A">Tường A</option><option value="B">Tường B</option></select>
-          <span>Cách góc tường (tới tâm ống, mm)</span><input id="ocS" type="number" step="10" min="0" placeholder="chưa đo">
+          <span>💧 Nước lạnh – cách góc tường (tới tâm ống, mm)</span><input id="ocS" type="number" step="10" min="0" placeholder="chưa đo">
+          <span>♨️ Nước nóng – cách góc tường (trống = không có)</span><input id="ocH" type="number" step="10" min="0" placeholder="không có">
           <span>Cao từ sàn (tới tâm ống, mm)</span><input id="ocY" type="number" step="10" min="0" placeholder="chưa đo">
         </div><div class="tdRes" id="ocRes"></div></div></div>
     <div class="todo" id="tdMore"><div class="tdItem"><span class="ic">📏</span><div><div class="tt">Kiểm tra thêm tại công trình</div><div class="sb">vị trí cột, ổ điện / ống gas, gạch len chân tường, sàn phẳng</div></div></div>
@@ -976,7 +977,7 @@ const state = {
   dw:{type:'none', run:'A', d:1500}, oven:{type:'none', run:'B', d:730},
   doors:'none', spA:'none', spB:'none', spH:600,
   bar:{L:6000, trim:20},
-  fn:{}, fnCorner:'trong', dish:'treo', stone:STONE_DEF, plinth:'ho', tile:{size:'75x150', h:75, w:150, joint:2, waste:10, mode:'m2', box:0}, doorCfg:{}, done:[], base:{mode:'none', mat:'inox'}, site:{gapA:null, gapB:null, drain:{x:1800, z:200, d:110, h:0}, supply:{wall:'A', s:null, y:null}}, doorEval:'pvc_hi', floor:'frame', prof:'toiuu', sec:{redH:'30×60×0.8', red:'30×60×0.8', redB:'30×60×0.8', doT:'30×60×0.8', postH:'25×25×0.8', post:'25×25×0.8', blue:'25×25×0.8', gray:'25×25×0.8'}, load:100, maxBay:800, hood:'shb6118b', hb:{mat:'inox', ceil:2700}, hoodMount:'lung', ro:{model:'karofi_u95pro', loc:'chau', W:300, Dp:250, H:450},   // công năng: chỉ lưu khoang người dùng đổi khác gợi ý
+  fn:{}, fnCorner:'trong', dish:'treo', stone:STONE_DEF, plinth:'ho', tile:{size:'75x150', h:75, w:150, joint:2, waste:10, mode:'m2', box:0}, doorCfg:{}, done:[], base:{mode:'none', mat:'inox'}, site:{gapA:null, gapB:null, drain:{x:1800, z:200, d:110, h:150}, supply:{wall:'A', s:1600, sh:2000, y:500}}, doorEval:'pvc_hi', floor:'frame', prof:'toiuu', sec:{redH:'30×60×0.8', red:'30×60×0.8', redB:'30×60×0.8', doT:'30×60×0.8', postH:'25×25×0.8', post:'25×25×0.8', blue:'25×25×0.8', gray:'25×25×0.8'}, load:100, maxBay:800, hood:'shb6118b', hb:{mat:'inox', ceil:2700}, hoodMount:'lung', ro:{model:'karofi_u95pro', loc:'chau', W:300, Dp:250, H:450},   // công năng: chỉ lưu khoang người dùng đổi khác gợi ý
 };
 const CORNER = {
   mu:'Ô góc 580×580 thông với khoang đầu cạnh A (và B) – cất đồ ít dùng, với tay vào. Rẻ nhất, không cần phụ kiện.',
@@ -1030,7 +1031,7 @@ const HASH0 = location.hash;   // hash lúc mở trang (trước khi trang tự 
   if (DOOR_MAT[q.get('ce')]) state.doorEval = q.get('ce');
   const num = v => v === '' || v == null || isNaN(+v) ? null : +v;
   if (q.get('od')){ const [x, z, d, h] = q.get('od').split(','); Object.assign(state.site.drain, {x:num(x), z:num(z), d:num(d) ?? 110, h:num(h) ?? 0}); }
-  if (q.get('oc')){ const [w, sv, y] = q.get('oc').split(','); Object.assign(state.site.supply, {wall:w === 'B' ? 'B' : 'A', s:num(sv), y:num(y)}); }
+  if (q.get('oc')){ const [w, sv, y, sh] = q.get('oc').split(','); Object.assign(state.site.supply, {wall:w === 'B' ? 'B' : 'A', s:num(sv), y:num(y), sh:num(sh)}); }
   if (q.get('kc')){ const [a, b] = q.get('kc').split(','); state.site.gapA = num(a); state.site.gapB = num(b); }
   if (q.get('ab') === '1') state.slantSwap = true;
   if ([600, 700, 800, 900, 1000].includes(+q.get('bk'))) state.maxBay = +q.get('bk');
@@ -1054,7 +1055,7 @@ function hashStr(){
   return `#m=${s.mode}&L=${s.side}&kt=${DIM_KEYS.map(k => s.dim[k]).join(',')}&g=${s.reinf}&goc=${s.corner}` +
     `&bep=${it(s.cook)}&chau=${it(s.sink)}&mrb=${it(s.dw)}&lo=${it(s.oven)}` +
     `&canh=${s.doors}&opA=${s.spA}&opB=${s.spB}&h=${s.spH}&cay=${s.bar.L},${s.bar.trim}&cng=${s.fnCorner}&bat=${s.dish}&da=${s.stone}&gt=${[s.tile.size, s.tile.h, s.tile.w, s.tile.joint, s.tile.waste, s.tile.mode, s.tile.box].join(',')}` + (s.cook.model ? `&tb=${encodeURIComponent(s.cook.model)}` : '') + (s.sink.model ? `&tc=${encodeURIComponent(s.sink.model)}` : '') +
-    (s.cook.type === 'custom' ? `&kb=${s.cook.cw},${s.cook.cd},${s.cook.fuel}` : '') + (s.sink.type === 'custom' ? `&kc=${s.sink.cw},${s.sink.cd},${s.sink.cr},${s.sink.mount}` : '') + `&lc=${s.plinth}&day=${s.base.mode},${s.base.mat}&pa=${s.prof}&tk=${SEC_HASH.map(k => s.sec[k].replace(/×/g, 'x')).join(',')}&tai=${s.load}&bk=${s.maxBay}&kd=${s.floor}&ce=${s.doorEval}&od=${[s.site.drain.x ?? '', s.site.drain.z ?? '', s.site.drain.d, s.site.drain.h].join(',')}&oc=${[s.site.supply.wall, s.site.supply.s ?? '', s.site.supply.y ?? ''].join(',')}&kc=${[s.site.gapA ?? '', s.site.gapB ?? ''].join(',')}${s.slantSwap ? '&ab=1' : ''}&hm=${s.hood}&hb=${s.hb.mat},${s.hb.ceil}&tm=${s.hoodMount}&ro=${s.ro.model},${s.ro.loc},${s.ro.W},${s.ro.Dp},${s.ro.H}` + (s.done.length ? `&xong=${s.done.join(',')}` : '') + (Object.keys(s.doorCfg).length ? `&cc=${Object.entries(s.doorCfg).map(([k, v]) => `${k}:${v}`).join(',')}` : '') +
+    (s.cook.type === 'custom' ? `&kb=${s.cook.cw},${s.cook.cd},${s.cook.fuel}` : '') + (s.sink.type === 'custom' ? `&kc=${s.sink.cw},${s.sink.cd},${s.sink.cr},${s.sink.mount}` : '') + `&lc=${s.plinth}&day=${s.base.mode},${s.base.mat}&pa=${s.prof}&tk=${SEC_HASH.map(k => s.sec[k].replace(/×/g, 'x')).join(',')}&tai=${s.load}&bk=${s.maxBay}&kd=${s.floor}&ce=${s.doorEval}&od=${[s.site.drain.x ?? '', s.site.drain.z ?? '', s.site.drain.d, s.site.drain.h].join(',')}&oc=${[s.site.supply.wall, s.site.supply.s ?? '', s.site.supply.y ?? '', s.site.supply.sh ?? ''].join(',')}&kc=${[s.site.gapA ?? '', s.site.gapB ?? ''].join(',')}${s.slantSwap ? '&ab=1' : ''}&hm=${s.hood}&hb=${s.hb.mat},${s.hb.ceil}&tm=${s.hoodMount}&ro=${s.ro.model},${s.ro.loc},${s.ro.W},${s.ro.Dp},${s.ro.H}` + (s.done.length ? `&xong=${s.done.join(',')}` : '') + (Object.keys(s.doorCfg).length ? `&cc=${Object.entries(s.doorCfg).map(([k, v]) => `${k}:${v}`).join(',')}` : '') +
     (Object.keys(s.fn).length ? `&cn=${Object.entries(s.fn).map(([k, v]) => `${k}:${v}`).join(',')}` : '') + (gia ? `&gia=${gia}` : '') + (UI.simple ? '&ui=simple' : '');
 }
 const writeHash = () => history.replaceState(null, '', hashStr());
@@ -1920,13 +1921,14 @@ function siteChecks(){
   }
   if (supplyOn()){
     const run = state.slantSwap ? flipRun(sp.wall) : sp.wall, r = 25;   // ống + co / van ~Ø50
-    const hits = [];
-    members.forEach(m => {
-      const b = memberBox(m), back = run === 'A' ? b.z[0] < 5 : b.x[0] < 5; if (!back) return;
-      const along = run === 'A' ? b.x : b.z;
-      if (sp.s + r > along[0] && sp.s - r < along[1] && sp.y + r > b.y[0] && sp.y - r < b.y[1]) hits.push({m});
-    });
-    out.supply = {run, hits, bad:hits.length > 0};
+    const pipes = [{name:'lạnh', s:sp.s, col:0x1e88e5}, ...(sp.sh != null ? [{name:'nóng', s:sp.sh, col:0xe53935}] : [])], hits = [];
+    pipes.forEach(pp => { pp.hits = [];
+      members.forEach(m => {
+        const b = memberBox(m), back = run === 'A' ? b.z[0] < 5 : b.x[0] < 5; if (!back) return;
+        const along = run === 'A' ? b.x : b.z;
+        if (pp.s + r > along[0] && pp.s - r < along[1] && sp.y + r > b.y[0] && sp.y - r < b.y[1]){ pp.hits.push({m}); hits.push({m, pipe:pp.name}); }
+      }); });
+    out.supply = {run, pipes, hits, bad:hits.length > 0};
   }
   return out;
 }
@@ -1936,18 +1938,18 @@ function buildSitePipes(){
   if (S.drain){ const g = new THREE.CylinderGeometry(S.drain.r, S.drain.r, Math.max(8, state.site.drain.h), 28), m = new THREE.Mesh(g, mat(S.drain.bad ? 0xd93025 : S.drain.warn ? 0xf29900 : 0x5f6368));
     m.position.set(S.drain.x, Math.max(8, state.site.drain.h) / 2, S.drain.z); m.raycast = () => {}; gWalls.add(m);
     const lb = makeLabel(`Ống thoát Ø${state.site.drain.d}${S.drain.bad ? ' – VƯỚNG KHUNG' : ''}`, {h:30, color:S.drain.bad ? '#b3261e' : '#333', border:S.drain.bad ? '#b3261e' : '#777', pri:2.5}); lb.position.set(S.drain.x, 160, S.drain.z); gWalls.add(lb); }
-  if (S.supply){ const sp = state.site.supply, g = new THREE.CylinderGeometry(12, 12, 80, 20), m = new THREE.Mesh(g, mat(S.supply.bad ? 0xd93025 : 0x1e88e5));
-    if (S.supply.run === 'A'){ m.rotation.x = Math.PI / 2; m.position.set(sp.s, sp.y, 40); } else { m.rotation.z = Math.PI / 2; m.position.set(40, sp.y, sp.s); }
+  if (S.supply) S.supply.pipes.forEach(pp => { const sp = state.site.supply, bad = pp.hits.length > 0, g = new THREE.CylinderGeometry(12, 12, 80, 20), m = new THREE.Mesh(g, mat(bad ? 0xd93025 : pp.col));
+    if (S.supply.run === 'A'){ m.rotation.x = Math.PI / 2; m.position.set(pp.s, sp.y, 40); } else { m.rotation.z = Math.PI / 2; m.position.set(40, sp.y, pp.s); }
     m.raycast = () => {}; gWalls.add(m);
-    const lb = makeLabel(`Nước cấp${S.supply.bad ? ' – BỊ KHUNG ĐÈ' : ''}`, {h:30, color:S.supply.bad ? '#b3261e' : '#1565c0', border:S.supply.bad ? '#b3261e' : '#1e88e5', pri:2.5});
-    lb.position.copy(m.position).add(V(0, 70, 0)); gWalls.add(lb); }
+    const c = pp.name === 'nóng' ? '#c62828' : '#1565c0', lb = makeLabel(`Nước ${pp.name}${bad ? ' – BỊ KHUNG ĐÈ' : ''}`, {h:28, color:bad ? '#b3261e' : c, border:bad ? '#b3261e' : c, pri:2.5});
+    lb.position.copy(m.position).add(V(0, 70, 0)); gWalls.add(lb); });
 }
 function siteResHTML(){
   const S = Q.site, dr = state.site.drain, sp = state.site.supply, list = (hits) => [...new Set(hits.map(h => `${h.m.userData.code} (${h.m.userData.role})`))].join(', ');
   const drain = !drainOn() ? '' : S.drain.bad ? `<span class="bad">✗ Vướng khung:</span> ${list(S.drain.hits.filter(h => h.bad))}. Dời vị trí chậu (khung tự chia lại cột) hoặc báo thợ đổi vị trí cột.`
     : S.drain.warn ? `<span class="wn">⚠ Thanh đáy nằm ngay trên miệng ống</span> (${list(S.drain.hits)}, cao ${Y_LEG}mm) – không chạm nhưng khó đấu nối, thông tắc; nên dời chậu cho ống lọt giữa khoang.`
     : `<span class="ok">✓ Không vướng khung</span>${S.drain.inSink ? ' – ống nằm trong khoang chậu, xả thẳng xuống.' : ' – nhưng ống không nằm trong khoang chậu, ống xả phải đi ngang.'}`;
-  const supply = !supplyOn() ? '' : S.supply.bad ? `<span class="bad">✗ Khung đè lên ống / van:</span> ${list(S.supply.hits)}. Dời ống, hoặc khoét chừa / dời cột tránh.`
+  const supply = !supplyOn() ? '' : S.supply.bad ? `<span class="bad">✗ Khung đè lên ống / van:</span> ${S.supply.pipes.filter(pp => pp.hits.length).map(pp => `nước ${pp.name} – ${list(pp.hits)}`).join('; ')}. Dời ống, hoặc khoét chừa / dời cột tránh.`
     : `<span class="ok">✓ Không bị khung đè</span> – nhớ tránh khoan vít nở xà sau trúng đường ống âm tường.`;
   return {drain, supply};
 }
@@ -3014,7 +3016,7 @@ function placeTodo(){ const c = $('todoCard');
 addEventListener('resize', placeTodo); placeTodo();
 $('todoHead').onclick = () => { $('todoCard').classList.toggle('shut'); $('todoMin').textContent = $('todoCard').classList.contains('shut') ? '+' : '–'; };
 // việc cần đo: ống thoát sàn + nước cấp
-const siteIn = {odX:['drain', 'x'], odZ:['drain', 'z'], odD:['drain', 'd'], odH:['drain', 'h'], ocS:['supply', 's'], ocY:['supply', 'y']};
+const siteIn = {odX:['drain', 'x'], odZ:['drain', 'z'], odD:['drain', 'd'], odH:['drain', 'h'], ocS:['supply', 's'], ocH:['supply', 'sh'], ocY:['supply', 'y']};
 for (const [id, [k, f]] of Object.entries(siteIn)) $(id).onchange = e => {
   const v = e.target.value, opt = f === 'd' || f === 'h';   // đường kính / độ nhô có số mặc định; vị trí để trống = chưa đo
   state.site[k][f] = v === '' || !(+v >= 0) ? (opt ? (f === 'd' ? 110 : 0) : null) : +v; build(); };
@@ -3050,7 +3052,7 @@ function renderSimpleCards(){
     <div style="font-size:12px;margin-top:3px">${Object.entries(plans).map(([st, pl]) => `Hộp ${st} × <b>${pl.bins.length}</b> cây 6m`).join(' · ')}${Q.plate ? ' + tấm 3mm gia cố tường chéo' : ''}</div>
     <div class="small">Mặc định 150.000 đ/kg. Chưa gồm đá, cánh, phụ kiện. Hỏi thợ giá đã gồm đế tăng chỉnh, vận chuyển, lắp chưa.</div>`;
   $('sKgPrice').onchange = e => { PRICE.kg_tron = Math.max(0, +e.target.value || PRICE_DEF.kg_tron); priceFromLink = 0; localStorage.setItem(PRICE_KEY, JSON.stringify(PRICE));
-    const Q2 = kgQuote(); $('sKgAmt2').textContent = $('sKgAmt').textContent = vnd(Q2.amount); $('sBigAmt').textContent = short(Q2.amount); $('sCostSum').innerHTML = `≈ <b>${short(Q2.amount)}</b>`; buildCost(); writeHash(); };
+    const Q2 = kgQuote(); $('sKgAmt2').textContent = vnd(Q2.amount); $('sBigAmt').textContent = short(Q2.amount); $('sCostSum').innerHTML = `≈ <b>${short(Q2.amount)}</b>`; buildCost(); writeHash(); };
 }
 function renderSimple(){
   if (!UI.simple) return;
@@ -3100,7 +3102,6 @@ function renderSimple(){
     ${bad.length ? `Nhịp không đạt: ${bad.map(x => `${x.run} ${x.s0}→${x.s1}`).join(', ')} – tô đỏ trên mô hình.<br>` : ''}
     ${dw ? `Đố đỡ đá ${dw.st} dài ${Math.round(dw.L)}: võng ${dw.d.toFixed(1)} / cho phép ${dw.lim.toFixed(1)}mm (ứng suất ${Math.round(dw.sig / FY_INOX * 100)}%).<br>` : ''}
     ${pw ? `Cột: tải nặng nhất ~${Math.round(pw.load)}kg, chịu ~${Math.round(pw.kg)}kg (dư ${(pw.kg / pw.load).toFixed(1)} lần).<br>` : ''}
-    ${(() => { const K = kgQuote(); return `<div style="margin-top:4px"><b>Giá khung ≈ <span id="sKgAmt">${vnd(K.amount)}</span></b> <span class="small">(chi tiết & chỉnh đơn giá ở thẻ 💰 Dự toán chi phí bên phải)</span></div>`; })()}
     </div>`;
   renderSimpleCards();
 }
@@ -4152,7 +4153,7 @@ function siteCheckList(extra){   // extra: chỉ các mục kiểm tra thêm (b�
   const strip = h => h.replace(/<[^>]+>/g, '');
   const L = [
     drainOn() ? `<b>Ống thoát sàn (đã đo)</b>: cách tường B ${dr.x}mm, cách tường A ${dr.z}mm, Ø${dr.d}, nhô ${dr.h}mm → ${strip(R.drain)}` : '',
-    supplyOn() ? `<b>Nước cấp trên tường ${sp.wall} (đã đo)</b>: cách góc ${sp.s}mm, cao ${sp.y}mm → ${strip(R.supply)}` : '',
+    supplyOn() ? `<b>Nước cấp trên tường ${sp.wall} (đã đo)</b>: lạnh cách góc ${sp.s}mm${sp.sh != null ? `, nóng cách góc ${sp.sh}mm` : ''}, cao ${sp.y}mm → ${strip(R.supply)}` : '',
     slantMeasured() ? '' : `<b>Độ chéo tường</b> dọc 2 cạnh (đo khe khung – tường ở góc và 2 đầu hồi): khe > ${REINF_MIN}mm phải làm ke đỡ đá.`,
     `<b>Ống cấp nước, van khoá trên tường</b> (âm tường hay đi nổi): đánh dấu vị trí & cao độ. Không để trùng <b>xà sau</b> (cao ${yRB}→${Y_TOP}, áp tường), <b>cột sau</b> hay chỗ bắt vít nở xà sau vào tường – khoan trúng ống âm tường là thủng ống.`,
     `<b>Ống thoát nước dưới sàn</b>: đo vị trí (cách 2 tường), đường kính, cao nhô khỏi sàn. Không để <b>chân cột</b> đứng trên miệng ống, không để <b>đố đáy / xà đáy</b> (cao ${Y_LEG}→${Y_BR}) chắn ngang miệng ống; tốt nhất lỗ thoát nằm trong khoang chậu – nếu trùng thì dời vị trí chậu (khung tự chia lại cột).`,
