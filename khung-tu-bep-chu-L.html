@@ -87,6 +87,12 @@
   .hlbox.hl-ok{border-color:#2e9e4f;background:#eef8f1}
   .hlbox .opt2{margin-top:0}
   .hlbox .small{margin-top:5px}
+  #simple .scard>div{padding:4px 10px 10px}
+  #simple .scard .dimg{margin-top:2px}
+  #sActions{position:sticky;bottom:-12px;margin:12px -14px -12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:6px;flex-wrap:wrap;background:rgba(255,255,255,.97);border-top:1px solid var(--md-outline-v,#e1e4ea);box-shadow:0 -6px 16px rgba(16,24,40,.08);z-index:3}
+  #sActions button{flex:1 1 auto;font-size:12.5px;padding:8px 10px}
+  #sActions button.primary{flex:2 1 100%;background:var(--md-primary,#0b57d0);color:#fff;font-weight:700}
+  #sActions button.primary:hover{background:#0a4fbd}
   .scard{border:1px solid var(--md-outline-v,#e1e4ea);border-radius:12px;margin:8px 0;background:#fff;overflow:hidden}
   .scard>summary{cursor:pointer;list-style:none;padding:9px 12px;font-weight:700;font-size:13px;background:var(--md-s2,#f1f4f9);display:flex;align-items:center;gap:8px}
   .scard>summary::-webkit-details-marker{display:none}
@@ -358,14 +364,17 @@ setTimeout(() => { const l = document.getElementById('loading');
   <div class="sub" id="sub"></div>
   <div class="warn" id="warn"></div>
   <div id="simple">
-    <div class="desc">Khung inox phương án <b>⭐ Tối ưu</b>: mọi thanh đỡ đá (xà trên, đố trên) hộp 30×60×0.8, còn lại hộp 25×25×0.8 – chỉ 2 loại hộp, 1 độ dày, ít thừa đầu cây. Chỉ khung – không phụ kiện (không ray, kệ kéo, kệ góc), chậu bán âm. Chỉ cần nhập kích thước và vị trí chậu, bếp.</div>
-    <div class="dimg">
-      <span class="dh">Kích thước (mm)</span><span></span>
-      <span>Dài cạnh A (tính từ góc tường)</span><input id="sA" type="number" step="10">
-      <span>Dài cạnh B (tính từ góc tường)</span><input id="sB" type="number" step="10">
-      <span>Sâu khung</span><input id="sD" type="number" step="10">
-      <span><b>Chiều cao khung</b> (từ sàn tới mặt khung, chưa có đá)</span><input id="sFH" type="number" step="5">
-    </div>
+    <div class="small" style="margin:0 0 6px">Khung inox <b>⭐ Tối ưu</b>: thanh đỡ đá hộp 30×60×0.8, còn lại 25×25×0.8 – chỉ khung, không phụ kiện. Bếp gas âm & chậu bán âm theo thông số đã chốt.</div>
+    <details class="scard" open><summary>📏 Kích thước</summary><div>
+      <div class="dimg">
+        <span>Dài cạnh A (tính từ góc tường)</span><input id="sA" type="number" step="10">
+        <span>Dài cạnh B (tính từ góc tường)</span><input id="sB" type="number" step="10">
+        <span>Sâu khung</span><input id="sD" type="number" step="10">
+        <span><b>Chiều cao khung</b> (từ sàn tới mặt khung, chưa có đá)</span><input id="sFH" type="number" step="5">
+      </div>
+      <div class="opt2"><span>Hướng chữ L</span><select id="sSide"><option value="R">Cạnh B bên PHẢI cạnh A</option><option value="L">Cạnh B bên TRÁI cạnh A</option></select></div>
+      <div class="opt2"><span>Đáy tủ</span><select id="sFloor"><option value="frame">Có giằng đáy (thanh xám) – kê được tấm đáy</option><option value="none">Không giằng đáy – đồ để thẳng xuống sàn</option></select></div>
+    </div></details>
     <div id="sSlantGrp" class="hlbox">
     <div class="opt2"><span><b>Tường chéo</b></span><select id="sSlantRun"><option value="none">Chưa đo / tường thẳng</option><option value="A">Cạnh A bị chéo – đã đo</option><option value="B">Cạnh B bị chéo – đã đo</option></select></div>
     <div class="dimg" id="sSlantBox">
@@ -375,24 +384,26 @@ setTimeout(() => { const l = document.getElementById('loading');
     <div class="opt2" id="sReinfRow"><span>Cách gia cố</span><select id="sReinf"><option value="dau">Ke tay đỡ hàn từ đầu thanh thừa (rẻ)</option><option value="tam">Tấm inox 3mm cắt laser + gân</option></select></div>
     <div class="small" id="sSlantNote"></div>
     </div>
-    <div class="opt2"><span>Hướng chữ L</span><select id="sSide"><option value="R">Cạnh B bên PHẢI cạnh A</option><option value="L">Cạnh B bên TRÁI cạnh A</option></select></div>
-    <div class="opt2"><span>Đáy tủ</span><select id="sFloor"><option value="frame">Có giằng đáy (thanh xám) – kê được tấm đáy</option><option value="none">Không giằng đáy – đồ để thẳng xuống sàn</option></select></div>
-    <div class="dimg">
-      <span class="dh">Chậu & bếp (2 khoang được gia cường)</span><span></span>
-    </div>
-    <div class="sapp"><b>Chậu</b><select id="sSinkRun"><option value="A">Cạnh A</option><option value="B">Cạnh B</option><option value="none">Không có</option></select>
-      <span>tâm cách đầu hồi</span><input id="sSinkD" type="number" step="10"></div>
-    <div class="row"><button id="sOpt">⚡ Tối ưu vị trí chậu & bếp (rộng khu sơ chế)</button></div>
-    <div class="sapp"><b>Bếp</b><select id="sCookRun"><option value="A">Cạnh A</option><option value="B">Cạnh B</option><option value="none">Không có</option></select>
-      <span>tâm cách đầu hồi</span><input id="sCookD" type="number" step="10"></div>
+    <details class="scard" open><summary>🍳 Chậu & bếp <span class="scs">2 khoang được gia cường</span></summary><div>
+      <div class="sapp"><b>Chậu</b><select id="sSinkRun"><option value="A">Cạnh A</option><option value="B">Cạnh B</option><option value="none">Không có</option></select>
+        <span>tâm cách đầu hồi</span><input id="sSinkD" type="number" step="10"></div>
+      <div class="small" style="margin:2px 0 0 49px">Chậu bán âm – lỗ khoét 750×450 R50</div>
+      <div class="sapp"><b>Bếp</b><select id="sCookRun"><option value="A">Cạnh A</option><option value="B">Cạnh B</option><option value="none">Không có</option></select>
+        <span>tâm cách đầu hồi</span><input id="sCookD" type="number" step="10"></div>
+      <div class="small" style="margin:2px 0 0 49px">Bếp gas âm Sunhouse MAMA MMB6632 – lỗ khoét 650×350</div>
+      <div class="row"><button id="sOpt">⚡ Tối ưu vị trí chậu & bếp (rộng khu sơ chế)</button></div>
+    </div></details>
     <div id="sRes"></div>
-    <div class="dimg"><span class="dh">📏 Cần đo / kiểm tra tại công trình</span><span></span></div>
-    <div id="sSite" class="desc"></div>
-    <div class="dimg"><span class="dh">🚪 Nếu lắp cánh – tải bản lề & lưu ý bắn cánh</span><span></span></div>
-    <div id="sDoor"></div>
-    <div class="dimg"><span class="dh">🔎 Kiểm tra chịu lực chi tiết</span><span></span></div>
-    <div id="sCheck"></div>
+    <details class="scard"><summary>🔎 Kiểm tra chịu lực</summary><div id="sCheck"></div></details>
+    <details class="scard"><summary>🚪 Nếu lắp cánh – bản lề & bắn cánh</summary><div id="sDoor"></div></details>
+    <details class="scard"><summary>📏 Cần đo / kiểm tra tại công trình</summary><div><div id="sSite"></div></div></details>
     <div class="row"><button id="sGloss">📖 Thuật ngữ (tán rút ren, pát, hàn TIG…)</button></div>
+    <div id="sActions">
+      <button id="sFile" class="primary" title="File .html gồm ảnh 3D, bản vẽ 2D, bảng cắt, vật tư, lưu ý thi công – mở trên điện thoại / máy tính không cần mạng">⬇ Tải file cho thợ</button>
+      <button id="sShare" title="Gửi file qua Zalo, Messenger… bằng bảng chia sẻ của máy">📤 Gửi</button>
+      <button id="sPrint" title="In hoặc chọn Lưu dưới dạng PDF">🖨 PDF</button>
+      <button id="sCsv" title="Bảng cắt mở bằng Excel / Google Sheets">📊 Excel</button>
+    </div>
   </div>
 
 
@@ -2486,7 +2497,7 @@ function rulesData(){
   if (z('soche')) add('chung', z('soche').len >= 600, 'Khu sơ chế 600–900mm, giữa chậu và bếp', 'Rửa → sơ chế → nấu đi một chiều, không bê đồ vòng qua chậu.', `${z('soche').len}mm`);
   if (z('rao')) add('chung', z('rao').len >= 400, 'Cạnh chậu còn ≥ 400mm mặt đá', 'Để rổ đồ chờ rửa, để ráo.', `${z('rao').len}mm`);
   if (z('bay')) add('chung', z('bay').len >= 300, 'Cạnh bếp còn ≥ 300mm mặt đá', 'Đặt nồi; tay cầm nồi không thò ra lối đi.', `${z('bay').len}mm`);
-  if (Q.bays.some(b => b.kind === 'cook')) add('chung', Q.bays.filter(b => b.kind === 'cook').every(b => b.fn === 'xoong2' || b.fn === 'trong'), 'Dưới bếp từ chỉ để xoong nồi', 'Khoang ấm do quạt tản nhiệt; hơi ẩm bát ướt hại mạch bếp.', '');
+  if (Q.bays.some(b => b.kind === 'cook') && !cookIsGas()) add('chung', Q.bays.filter(b => b.kind === 'cook').every(b => b.fn === 'xoong2' || b.fn === 'trong'), 'Dưới bếp từ chỉ để xoong nồi', 'Khoang ấm do quạt tản nhiệt; hơi ẩm bát ướt hại mạch bếp.', '');
   const hh = Q.mep?.hood, ck0 = Q.apps.find(a => a.kind === 'cook');
   if (hh && ck0){ const fw = COOK[ck0.key]?.face?.[0] ?? ck0.W + 100;
     add('chung', hh.w >= fw - 30, 'Máy hút mùi rộng ≥ mặt bếp (lệch ≤ 30)', 'Hút trùm hết khói của các lò ngoài cùng.', `hút ${hh.w} / bếp ${fw}`); }
@@ -2813,6 +2824,7 @@ function setUI(mode){
     setTab('cut'); $('sCutHost').appendChild($('cutBody')); $('right').classList.remove('min');
     // chỉ khung, không phụ kiện: chậu bán âm (vành tì lên đá, không cần khung đỡ chậu), không kệ góc liên hoàn
     if (state.sink.type !== 'none' && state.sink.type !== 'ban'){ state.sink.type = 'ban'; $('oSink').value = 'ban'; }
+    if (state.cook.type !== 'none' && state.cook.type !== 'mama6632'){ state.cook.type = 'mama6632'; $('oCook').value = 'mama6632'; }   // bếp gas âm theo thông số đã chốt
     if (state.corner === 'lienhoan'){ state.corner = 'mu'; $('oCorner').value = 'mu'; }
     state.floor = 'none';   // đồ để thẳng xuống sàn → không giằng xám đỡ đồ (đổi lại được ở ô "Đáy tủ")
   } else { $('rBody').insertBefore($('cutBody'), $('costBody')); setTab('cut');
@@ -2844,6 +2856,9 @@ $('sReinf').onchange = e => { state.reinf = e.target.value; $('oReinf').value = 
 const fidOf = sid => state.slantSwap && sid === 'sA' ? 'dLB' : state.slantSwap && sid === 'sB' ? 'dLA' : S_DIM[sid];
 for (const sid of Object.keys(S_DIM)) $(sid).onchange = e => { const fid = fidOf(sid); $(fid).value = e.target.value; $(fid).onchange({target:$(fid)}); };
 $('sOpt').onclick = () => $('optPos').click();
+// thanh hành động (cố định, không vẽ lại theo kết quả)
+$('sPrint').onclick = printReport; $('sFile').onclick = exportReport; $('sCsv').onclick = exportCSV; $('sShare').onclick = shareReport;
+setTimeout(() => { if (!canShareFile()) $('sShare').style.display = 'none'; });   // canShareFile khai báo phía dưới
 $('sGloss').onclick = () => { const g = document.querySelector('#left details.sec[data-key="gloss"]'); g.classList.add('glshow', 'act'); g.scrollIntoView({behavior:'smooth'}); };
 $('sFloor').onchange = $('oFloor').onchange = e => { state.floor = $('sFloor').value = $('oFloor').value = e.target.value; build(); };
 $('sSide').onchange = e => { $('oSide').value = state.slantSwap ? flipSide(e.target.value) : e.target.value; $('oSide').onchange({target:$('oSide')}); };
@@ -2905,11 +2920,8 @@ function renderSimple(){
     ${dw ? `Đố đỡ đá ${dw.st} dài ${Math.round(dw.L)}: võng ${dw.d.toFixed(1)} / cho phép ${dw.lim.toFixed(1)}mm (ứng suất ${Math.round(dw.sig / FY_INOX * 100)}%).<br>` : ''}
     ${pw ? `Cột: tải nặng nhất ~${Math.round(pw.load)}kg, chịu ~${Math.round(pw.kg)}kg (dư ${(pw.kg / pw.load).toFixed(1)} lần).<br>` : ''}
     ${(() => { const K = kgQuote(); return `<div style="margin-top:4px"><b>Giá khung ≈ <span id="sKgAmt">${vnd(K.amount)}</span></b> <span class="small">(chi tiết & chỉnh đơn giá ở thẻ 💰 Dự toán chi phí bên phải)</span></div>`; })()}
-    <div class="dh2" style="margin-top:8px">📤 Gửi cho thợ</div>
-    <div class="row">${canShareFile() ? '<button id="sShare">📤 Gửi file (Zalo, Messenger…)</button>' : ''}<button id="sFile">⬇ Tải file bản vẽ (.html)</button><button id="sCsv">📊 Bảng cắt Excel (.csv)</button><button id="sPrint">🖨 In / Lưu PDF</button></div>
-    <div class="small">File .html gồm đủ ảnh 3D, 3 – 4 bản vẽ 2D có kích thước, bảng cắt, vật tư, lưu ý thi công – thợ mở được trên điện thoại hoặc máy tính, không cần mạng. Muốn PDF: bấm In rồi chọn "Lưu dưới dạng PDF".</div></div>`;
+    </div>`;
   renderSimpleCards();
-  $('sPrint').onclick = printReport; $('sFile').onclick = exportReport; $('sCsv').onclick = exportCSV; if ($('sShare')) $('sShare').onclick = shareReport;
 }
 
 /* ======================= THUẬT NGỮ KỸ THUẬT ======================= */
