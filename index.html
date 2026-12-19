@@ -1008,6 +1008,9 @@ const PRICE_DATE = 'tổng hợp 12/2026';
 let PRICE = {...PRICE_DEF};
 const PRICE_KEY = 'kb_price_v2';
 const LS = {get:k => { try { return localStorage.getItem(k); } catch(e){ return null; } }, set:(k, v) => { try { localStorage.setItem(k, v); } catch(e) {} }, del:k => { try { localStorage.removeItem(k); } catch(e) {} }};
+// thẻ nào đang mở / gập – nhớ qua các lần mở trang (localStorage 'kb_open')
+const OPEN = (() => { try { return JSON.parse(LS.get('kb_open') || '{}'); } catch(e){ return {}; } })();
+const saveOpen = () => LS.set('kb_open', JSON.stringify(OPEN));
 try { Object.assign(PRICE, JSON.parse(LS.get(PRICE_KEY) || LS.get('kb_price_v1') || '{}')); } catch(e) {}
 let priceFromLink = 0;   // số đơn giá lấy từ link chia sẻ
 const linkPriceKeys = new Set();
@@ -2798,7 +2801,7 @@ function overhangSVG(){
   </svg>`;
 }
 // thẻ nguyên tắc nổi theo chế độ xem (Mặt đá → nhóm mặt đá…)
-let ruleCardOpen = true;
+let ruleCardOpen = OPEN.ruleCard ?? true;
 function renderRuleCard(){
   const el = $('ruleCard'); if (!el || !Q.bays) return;
   const gs = MODE_GROUPS[state.mode] || [], R = rulesData().filter(r => gs.includes(r.g)).sort((x, y) => gs.indexOf(x.g) - gs.indexOf(y.g)), bad = R.filter(r => !r.ok).length;
@@ -2806,7 +2809,7 @@ function renderRuleCard(){
   el.className = 'panel' + (bad ? ' bad' : '') + (ruleCardOpen ? '' : ' shut');
   el.innerHTML = `<div class="rch"><b>📐 Nguyên tắc ${title.toLowerCase()}</b><span>${bad ? `✗ ${bad}` : `✓ ${R.length}/${R.length}`}</span><button class="mini" title="Thu gọn / mở">${ruleCardOpen ? '–' : '+'}</button></div>` +
     `<div class="rcb">${gs.includes('da') ? `<div class="ovs">${overhangSVG()}</div>` : ''}${R.map(r => `<div class="rk ${r.ok ? 'ok' : 'bad'}"><i>${r.ok ? '✓' : '✗'}</i> ${r.title}${r.val ? ` <span class="v">– ${r.val}</span>` : ''}</div>`).join('')}</div>`;
-  el.querySelector('.rch').onclick = () => { ruleCardOpen = !ruleCardOpen; renderRuleCard(); };
+  el.querySelector('.rch').onclick = () => { ruleCardOpen = OPEN.ruleCard = !ruleCardOpen; saveOpen(); renderRuleCard(); };
 }
 function renderRules(){
   const R = rulesData(), bad = R.filter(r => !r.ok).length, gs = MODE_GROUPS[state.mode] || [];
@@ -3047,7 +3050,7 @@ function setUI(mode){
     if (state.prof !== 'toiuu'){ $('oProf').value = 'toiuu'; $('oProf').onchange({target:$('oProf')}); }
     if (state.mode !== (UI.stone ? 2 : 1)) setMode(UI.stone ? 2 : 1);   // Mặt đá: xem khung + đá
     state.load = 100;
-    ruleCardOpen = false;   // chỉ Kích thước & Cắt phôi mở sẵn, còn lại gập
+    ruleCardOpen = OPEN.ruleCard ?? false;   // mặc định chỉ Kích thước & Cắt phôi mở, còn lại gập (trừ khi người dùng đã mở)
     if (tab === 'cost') setTab('cut');
     if (state.dim.t !== 20){ state.dim.t = 20; bindDims(); }
     $('sCheck').appendChild($('spanBox')); $('sGlossHost').appendChild($('glossBox'));
@@ -3101,7 +3104,7 @@ document.querySelectorAll('.linkBtn').forEach(b => b.onclick = async () => {
 $('stPrint').onclick = printReport; $('stFile').onclick = exportReport; $('stShare').onclick = shareReport;
 // thẻ nổi việc cần đo: bấm 1 việc → mở thẻ nhập số bên trái, cuộn tới ô & đặt con trỏ
 $('todoList').addEventListener('click', e => { const it = e.target.closest('.tdItem'); if (!it) return;
-  const td = it.parentElement, on = td.classList.toggle('open');
+  const td = it.parentElement, on = td.classList.toggle('open'); OPEN['td:' + td.id] = on; saveOpen();
   if (on){ const inp = td.querySelector('input'); td.scrollIntoView({block:'nearest', behavior:'smooth'}); if (inp && !isMobile()) setTimeout(() => inp.focus(), 50); } });
 // điện thoại: thẻ nổi chuyển vào panel trái, dưới thẻ Kích thước
 const TODO_HOME = $('todoCard').nextSibling;
@@ -3109,7 +3112,13 @@ function placeTodo(){ const c = $('todoCard');
   if (isMobile()){ if (c.parentElement !== $('simple')) $('sDimCard').after(c); }
   else if (c.parentElement === $('simple')) document.body.insertBefore(c, TODO_HOME); }
 addEventListener('resize', placeTodo); placeTodo();
-$('todoHead').onclick = () => { $('todoCard').classList.toggle('shut'); $('todoMin').textContent = $('todoCard').classList.contains('shut') ? '+' : '–'; };
+$('todoHead').onclick = () => { const shut = $('todoCard').classList.toggle('shut'); $('todoMin').textContent = shut ? '+' : '–'; OPEN.todoCard = !shut; saveOpen(); };
+// khôi phục trạng thái mở / gập: thẻ gập (details), thẻ nổi Việc cần đo, từng việc trong thẻ
+{ const cardKey = d => d.id || d.parentElement.id + ':' + d.querySelector('summary').firstChild.textContent.trim();
+  document.querySelectorAll('details.scard').forEach(d => { const k = cardKey(d); if (k in OPEN) d.open = OPEN[k];
+    d.addEventListener('toggle', () => { OPEN[k] = d.open; saveOpen(); }); });
+  if ('todoCard' in OPEN){ $('todoCard').classList.toggle('shut', !OPEN.todoCard); $('todoMin').textContent = OPEN.todoCard ? '–' : '+'; }
+  document.querySelectorAll('#todoList > .todo').forEach(t => { if (OPEN['td:' + t.id]) t.classList.add('open'); }); }
 // việc cần đo: ống thoát sàn + nước cấp
 const siteIn = {odX:['drain', 'x'], odZ:['drain', 'z'], odD:['drain', 'd'], odH:['drain', 'h'], ocS:['supply', 's'], ocH:['supply', 'sh'], ocY:['supply', 'y']};
 for (const [id, [k, f]] of Object.entries(siteIn)) $(id).onchange = e => {
