@@ -615,7 +615,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 // "B bên phải" được tạo bằng cách lật gương toàn bộ mô hình theo trục X.
 const G = 60;                                         // mép lỗ → tim đố ngang (mặt đố cách mép lỗ 50)
 const SLOT_HALF = 320;                                // khoang thiết bị: tim cột cách tâm 320 → lọt lòng 600
-const DIM_DEF = {A:2000, B:2000, D:580, w:150, ws:580, leg:100, H:845, t:20, ovF:65, ovE:40, slab:2800};   // lợi đá: trước 60–70, hông 30–50 (tính từ mặt khung)
+const DIM_DEF = {A:2200, B:2000, D:580, w:150, ws:580, leg:100, H:845, t:20, ovF:65, ovE:40, slab:2800};   // lợi đá: trước 60–70, hông 30–50 (tính từ mặt khung)
 const DIM_KEYS = ['A','B','D','w','ws','leg','H','t','ovF','ovE','slab'];   // thứ tự trong link (kt=...)
 // Kích thước động – tính lại bởi recalc() mỗi lần build()
 let LA, LB, D, SD, ZS, ZW, WMAX, BRACKETS, RUN;
@@ -684,7 +684,7 @@ const T_OPT = ['0.6', '0.8', '1.0'];
 // Tối ưu: chậu (chậu + nước + bát) và bếp là chỗ nặng & hay bị tì nhất, khoang lại rộng ~1m vì dưới lỗ khoét không đặt cột được
 // → chỉ gia cường xà trước + 2 cột của các khoang này; khoang thường dùng hộp nhẹ với bước cột ≤ 600; xà sau bắt vào tường nên không cần to
 const PROF = {
-  toiuu:{name:'Tối ưu', redH:'30×60×1.0', red:'20×40×0.8', redB:'20×40×0.6', postH:'20×40×0.8', post:'20×20×0.8', blue:'20×40×0.6', gray:'20×20×0.6', base:'inox', bay:600},
+  toiuu:{name:'Tối ưu', redH:'30×60×0.8', red:'20×40×0.8', redB:'20×40×0.6', postH:'20×40×0.8', post:'20×20×0.8', blue:'20×40×0.6', gray:'20×20×0.6', base:'inox', bay:600},
   chuan:{name:'Chắc nhất', redH:'30×60×0.8', red:'30×60×0.8', redB:'30×60×0.8', postH:'20×40×0.8', post:'20×40×0.8', blue:'20×40×0.8', gray:'20×20×0.8', base:'inox'},
   pt:   {name:'Phổ thông 2×4', redH:'20×40×0.6', red:'20×40×0.6', redB:'20×40×0.6', postH:'20×40×0.6', post:'20×40×0.6', blue:'20×40×0.6', gray:'20×20×0.6', base:'inox04'},
   pt22: {name:'Phổ thông 2×4 + cột 2×2', redH:'20×40×0.6', red:'20×40×0.6', redB:'20×40×0.6', postH:'20×20×0.6', post:'20×20×0.6', blue:'20×40×0.6', gray:'20×20×0.6', base:'inox04'},
@@ -857,7 +857,7 @@ const state = {
   dw:{type:'none', run:'A', d:1500}, oven:{type:'none', run:'B', d:730},
   doors:'none', spA:'none', spB:'none', spH:600,
   bar:{L:6000, trim:20},
-  fn:{}, fnCorner:'trong', dish:'treo', stone:STONE_DEF, plinth:'ho', tile:{size:'75x150', h:75, w:150, joint:2, waste:10, mode:'m2', box:0}, doorCfg:{}, done:[], base:{mode:'none', mat:'inox'}, doorEval:'pvc_hi', floor:'frame', prof:'toiuu', sec:{redH:'30×60×1.0', red:'20×40×0.8', redB:'20×40×0.6', postH:'20×40×0.8', post:'20×20×0.8', blue:'20×40×0.6', gray:'20×20×0.6'}, load:100, maxBay:600, hood:'shb6118b', hb:{mat:'inox', ceil:2700}, hoodMount:'lung', ro:{model:'karofi_u95pro', loc:'chau', W:300, Dp:250, H:450},   // công năng: chỉ lưu khoang người dùng đổi khác gợi ý
+  fn:{}, fnCorner:'trong', dish:'treo', stone:STONE_DEF, plinth:'ho', tile:{size:'75x150', h:75, w:150, joint:2, waste:10, mode:'m2', box:0}, doorCfg:{}, done:[], base:{mode:'none', mat:'inox'}, doorEval:'pvc_hi', floor:'frame', prof:'toiuu', sec:{redH:'30×60×0.8', red:'20×40×0.8', redB:'20×40×0.6', postH:'20×40×0.8', post:'20×20×0.8', blue:'20×40×0.6', gray:'20×20×0.6'}, load:100, maxBay:600, hood:'shb6118b', hb:{mat:'inox', ceil:2700}, hoodMount:'lung', ro:{model:'karofi_u95pro', loc:'chau', W:300, Dp:250, H:450},   // công năng: chỉ lưu khoang người dùng đổi khác gợi ý
 };
 const CORNER = {
   mu:'Ô góc 580×580 thông với khoang đầu cạnh A (và B) – cất đồ ít dùng, với tay vào. Rẻ nhất, không cần phụ kiện.',
@@ -1206,7 +1206,7 @@ function holeRect(a){
 // thực tế xà chạy suốt và hàn cứng vào cột nên võng ít hơn. Tải: đá (nửa bề sâu đá) + tải tì (chọn được) ngay giữa nhịp.
 // Không tính phần đá cùng chịu lực: đá giòn, dán keo, không được coi là kết cấu.
 const E_INOX = 193000, FY_INOX = 205, RHO_DA = 2.6e-6;   // MPa · MPa (giới hạn chảy 304) · kg/mm³
-const SPAN_LIM = 360, SPAN_LIM_HOLE = 500;   // võng cho phép L/360; nhịp có lỗ khoét L/500 vì dải đá trước lỗ mỏng, dễ nứt
+const SPAN_LIM = 360, SPAN_LIM_HOLE = 400;   // võng cho phép L/360; nhịp có lỗ khoét chặt hơn L/400 vì dải đá trước lỗ mỏng, dễ nứt
 const CMP_RED = ['20×40×0.6', '20×40×0.8', '30×60×0.6', '30×60×0.8', '30×60×1.0', '25×25×0.8'];
 const CMP_POST = ['20×20×0.6', '20×20×0.8', '25×25×0.6', '25×25×0.8', '20×40×0.6', '20×40×0.8'];
 const pTi = () => state.load * 9.81;
@@ -1372,7 +1372,7 @@ function renderSpans(){
     <div style="margin-top:10px"><b>🏛 Cột – chịu nén</b></div>${postLine(pc.heavy, 'Cột khoang chậu / bếp')}${postLine(pc.normal, 'Cột thường')}
     <table style="margin-top:4px"><thead><tr><th>Cột</th><th class="n">chịu an toàn</th>${pc.heavy ? '<th class="n">so tải chậu/bếp</th>' : ''}${pc.normal ? '<th class="n">so tải thường</th>' : ''}</tr></thead><tbody>${rowsP}</tbody></table>
     <div class="small">Cột gần như không bao giờ hỏng vì nén. Lý do nên dùng cột to hơn ở khoang chậu: chậu + nước treo trên khung đỡ hàn vào 2 cột này, cánh tủ đóng mở nhiều nhất, ẩm nhất – cột 20×40×0.8 cứng, bắt bản lề / tán rút ren chắc hơn. Cột thường: điểm yếu là rung lắc ngang nếu ít giằng.</div>
-    <div class="small">Cách tính: đá ${T_ST}mm (~${Math.round(RHO_DA * 1e9 * T_ST / 1000)} kg/m²) trên nửa bề sâu ${SD}; chậu + nước + bát ~${LOAD_APP.sink}kg, bếp ~${LOAD_APP.cook}kg (nửa xuống xà trước, 1/4 xuống mỗi cột). Xà là dầm gối tự do (thực tế hàn liền nên võng ít hơn), cho phép L/360, nhịp có lỗ khoét L/500; ứng suất 100% = bắt đầu cong vĩnh viễn. Cột: 2 đầu khớp, hệ số an toàn 2, có trừ oằn cục bộ của thành mỏng (ước lượng).</div></div>`;
+    <div class="small">Cách tính: đá ${T_ST}mm (~${Math.round(RHO_DA * 1e9 * T_ST / 1000)} kg/m²) trên nửa bề sâu ${SD}; chậu + nước + bát ~${LOAD_APP.sink}kg, bếp ~${LOAD_APP.cook}kg (nửa xuống xà trước, 1/4 xuống mỗi cột). Xà là dầm gối tự do (thực tế hàn liền nên võng ít hơn), cho phép L/360, nhịp có lỗ khoét L/400; ứng suất 100% = bắt đầu cong vĩnh viễn. Cột: 2 đầu khớp, hệ số an toàn 2, có trừ oằn cục bộ của thành mỏng (ước lượng).</div></div>`;
 }
 function rrPath(p, x0,z0,x1,z1,r){
   p.moveTo(x0+r, z0); p.lineTo(x1-r, z0); p.absarc(x1-r, z0+r, r, -Math.PI/2, 0, false);
@@ -2437,7 +2437,7 @@ function rulesData(){
   const wide = Q.bays.filter(b => b.kind === 'normal' && b.s1 - b.s0 > state.maxBay + 20);
   add('khung', !wide.length, `Bước cột khoang thường ≤ ${state.maxBay}mm`, 'Theo lựa chọn "Khoang thường rộng tối đa" ở tab Kết cấu; khoang dưới bếp/chậu đã có đố viền lỗ.', wide.length ? wide.map(b => `${b.id} ${b.s1 - b.s0}`).join(', ') : 'đạt');
   if (Q.spans?.length){ const bad = Q.spans.filter(x => !x.ok), w = worstSpan();
-    add('khung', !bad.length, 'Xà trên đủ cứng: võng ≤ L/360 (nhịp có lỗ khoét ≤ L/500)', `Đá ${T_ST}mm + ${state.load}kg tì giữa nhịp (+ chậu / bếp ở khoang có lỗ). Chi tiết ở tab Kết cấu.`,
+    add('khung', !bad.length, 'Xà trên đủ cứng: võng ≤ L/360 (nhịp có lỗ khoét ≤ L/400)', `Đá ${T_ST}mm + ${state.load}kg tì giữa nhịp (+ chậu / bếp ở khoang có lỗ). Chi tiết ở tab Kết cấu.`,
       bad.length ? bad.map(x => `${x.run} ${x.s0}→${x.s1}: ${x.d.toFixed(1)} > ${x.lim.toFixed(1)}mm`).join(', ') : `lớn nhất ${w.d.toFixed(1)} / ${w.lim.toFixed(1)}mm`); }
   if (Q.dos?.length){ const w = Q.dos.reduce((m, x) => x.d / x.lim > m.d / m.lim ? x : m, Q.dos[0]);
     add('khung', Q.dos.every(x => x.ok), 'Đố ngang trên đỡ đá đủ cứng (võng ≤ L/360)', `Đố ${state.sec.blue}, đá ${T_ST}mm + ${state.load}kg dồn giữa đố.`, `xấu nhất cạnh ${w.run} ${w.s}: ${w.d.toFixed(1)} / ${w.lim.toFixed(1)}mm`); }
