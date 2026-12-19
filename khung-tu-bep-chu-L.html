@@ -81,6 +81,12 @@
   body.ui-simple #sCards{display:block}
   body.ui-simple #rHead{display:none}
   body.ui-simple #costBody{display:none !important}
+  /* cụm cần chú ý (tường chéo): chưa đo → đỏ, đã đo → xanh */
+  .hlbox{margin-top:8px;padding:8px 10px;border-radius:12px;border:2px solid #f3c27a;background:#fff8ec}
+  .hlbox.hl-bad{border-color:#d93025;background:#fdecea;box-shadow:0 0 0 4px rgba(217,48,37,.12)}
+  .hlbox.hl-ok{border-color:#2e9e4f;background:#eef8f1}
+  .hlbox .opt2{margin-top:0}
+  .hlbox .small{margin-top:5px}
   .scard{border:1px solid var(--md-outline-v,#e1e4ea);border-radius:12px;margin:8px 0;background:#fff;overflow:hidden}
   .scard>summary{cursor:pointer;list-style:none;padding:9px 12px;font-weight:700;font-size:13px;background:var(--md-s2,#f1f4f9);display:flex;align-items:center;gap:8px}
   .scard>summary::-webkit-details-marker{display:none}
@@ -360,13 +366,15 @@ setTimeout(() => { const l = document.getElementById('loading');
       <span>Sâu khung</span><input id="sD" type="number" step="10">
       <span><b>Chiều cao khung</b> (từ sàn tới mặt khung, chưa có đá)</span><input id="sFH" type="number" step="5">
     </div>
-    <div class="opt2" style="margin-top:6px"><span>Tường chéo</span><select id="sSlantRun"><option value="none">Chưa đo / tường thẳng</option><option value="A">Cạnh A bị chéo – đã đo</option><option value="B">Cạnh B bị chéo – đã đo</option></select></div>
+    <div id="sSlantGrp" class="hlbox">
+    <div class="opt2"><span><b>Tường chéo</b></span><select id="sSlantRun"><option value="none">Chưa đo / tường thẳng</option><option value="A">Cạnh A bị chéo – đã đo</option><option value="B">Cạnh B bị chéo – đã đo</option></select></div>
     <div class="dimg" id="sSlantBox">
       <span id="sWLbl">Khe lớn nhất ở đầu hồi (mm)</span><input id="sW" type="number" step="5" min="0">
       <span>Bắt đầu chéo từ (cách góc, mm)</span><input id="sWS" type="number" step="50" min="0">
     </div>
     <div class="opt2" id="sReinfRow"><span>Cách gia cố</span><select id="sReinf"><option value="dau">Ke tay đỡ hàn từ đầu thanh thừa (rẻ)</option><option value="tam">Tấm inox 3mm cắt laser + gân</option></select></div>
     <div class="small" id="sSlantNote"></div>
+    </div>
     <div class="opt2"><span>Hướng chữ L</span><select id="sSide"><option value="R">Cạnh B bên PHẢI cạnh A</option><option value="L">Cạnh B bên TRÁI cạnh A</option></select></div>
     <div class="opt2"><span>Đáy tủ</span><select id="sFloor"><option value="frame">Có giằng đáy (thanh xám) – kê được tấm đáy</option><option value="none">Không giằng đáy – đồ để thẳng xuống sàn</option></select></div>
     <div class="dimg">
@@ -2874,7 +2882,7 @@ function renderSimple(){
   if (document.activeElement !== $('sFH')) $('sFH').value = Y_TOP;
   $('sSide').value = state.slantSwap ? flipSide(state.side) : state.side; $('sFloor').value = state.floor;
   const slantU = WMAX > 0 ? (state.slantSwap ? 'A' : 'B') : 'none';
-  $('sSlantRun').value = slantU; $('sSlantBox').style.display = $('sReinfRow').style.display = WMAX > 0 ? '' : 'none';
+  $('sSlantRun').value = slantU; $('sSlantGrp').className = 'hlbox ' + (slantU === 'none' ? 'hl-bad' : 'hl-ok'); $('sSlantBox').style.display = $('sReinfRow').style.display = WMAX > 0 ? '' : 'none';
   $('sWLbl').textContent = `Khe lớn nhất ở đầu hồi ${slantU === 'none' ? '' : slantU} (mm)`; $('sReinf').value = state.reinf === 'tam' ? 'tam' : 'dau';
   const barsAll = Object.values(stockPlans()).reduce((t, p) => t + p.bins.length, 0), barsNoKe = Object.values(stockPlans(m => m.userData.type !== 'YEL')).reduce((t, p) => t + p.bins.length, 0);
   $('sSlantNote').innerHTML = (state.slantSwap ? '<b>Lưu ý:</b> mô hình tính tường chéo ở cạnh B nên trên bản vẽ & bảng cắt, cạnh A của bạn (có tường chéo) mang tên <b>B</b>, cạnh còn lại mang tên <b>A</b>.<br>' : '')
