@@ -1060,7 +1060,8 @@ const PRICE_DEF = {
   seam: 200000, corner_magic: 4500000, hole_tap: 100000,
   acc_gao: 2000000, acc_dao: 1800000, acc_giavi: 1800000, acc_bat: 2500000, acc_xoong: 2200000, acc_khay: 400000, acc_rac: 700000, acc_giabat: 1000000, reinf_plate: 90000, hb_inox: 2200000, tm_lung: 150000, tm_eke: 300000, tm_gia: 600000, hb_go: 1500000, hb_tc: 1000000,
   base_inox: 700000, base_alu: 350000, base_inox04: 300000,
-  kg_tron: 150000,                                              // đơn giá thành phẩm: khung inox làm xong, trọn gói theo cân (đ/kg)
+  kg_tron: 115000,                                              // đơn giá thành phẩm THAM KHẢO: khung inox làm xong, trọn gói theo cân (đ/kg)
+  kg_tho: 150000,                                               // đơn giá thợ báo (đ/kg) – để so với giá tham khảo
   kg_vl: 70000,                                                 // đơn giá vật liệu gốc: inox 304 hộp mua theo cân (đ/kg)
 };
 // mỗi loại đá 2 đơn giá: da_<key> (đ/md) và gc_<key> (% gia công + lắp)
@@ -1068,7 +1069,7 @@ for (const [k, S] of Object.entries(STONES)){ PRICE_DEF['da_' + k] = S.md; PRICE
 for (const k of SEC_KEYS) for (const sz of SEC_OPT[k]) for (const t of T_OPT){ const st = `${sz}×${t}`, pk = priceKey(st);
   if (!(pk in PRICE_DEF)) PRICE_DEF[pk] = Math.round(kgm(st) * 6 * (+t <= 0.6 ? 72 : 70)) * 1000; }
 const PRICE_SRC = [
-  'Khung inox thành phẩm tính theo cân: 150.000 đ/kg (đơn giá thợ báo – sửa được); vật liệu gốc inox 304 hộp ~63–73k/kg, mặc định 70.000 đ/kg; kg tính lý thuyết từ bảng cắt',
+  'Khung inox thành phẩm tính theo cân: tham khảo 115.000 đ/kg, thợ báo 150.000 đ/kg (cả 2 sửa được); vật liệu gốc inox 304 hộp ~63–73k/kg, mặc định 70.000 đ/kg; kg tính lý thuyết từ bảng cắt',
   'Inox 304 hộp 0.6 (phương án phổ thông): tính theo kg ~72k/kg → 20×40 ≈ 240k/cây, 20×20 ≈ 160k/cây; lá inox 304 0.4mm ~3,2 kg/m² → ~300k/m² gồm cắt: ƯỚC TÍNH',
   'Inox 304 hộp 0.8: 63–73k/kg → 20×40 ≈ 280–325k/cây, 30×60 ≈ 425–490k/cây, 20×20 ≈ 185–215k/cây (thepnd.com.vn 09/2026; thepmanhhungphat.com.vn 02/2026)',
   'Gia công inox thành phẩm (gồm vật tư) 121–137,5k/kg (giaconginox.info 11/2026) → công thuần ước ~50–70k/kg',
@@ -1097,7 +1098,7 @@ const LS = {get:k => { try { return localStorage.getItem(k); } catch(e){ return 
 // thẻ nào đang mở / gập – nhớ qua các lần mở trang (localStorage 'kb_open')
 const OPEN = (() => { try { return JSON.parse(LS.get('kb_open') || '{}'); } catch(e){ return {}; } })();
 const saveOpen = () => LS.set('kb_open', JSON.stringify(OPEN));
-try { Object.assign(PRICE, JSON.parse(LS.get(PRICE_KEY) || LS.get('kb_price_v1') || '{}')); } catch(e) {}
+try { const sv = JSON.parse(LS.get(PRICE_KEY) || LS.get('kb_price_v1') || '{}'); if (sv.kg_tron === 150000 && sv.kg_tho == null){ sv.kg_tron = 115000; sv.kg_tho = 150000; } Object.assign(PRICE, sv); } catch(e) {}
 let priceFromLink = 0;   // số đơn giá lấy từ link chia sẻ
 const linkPriceKeys = new Set();
 
@@ -3427,15 +3428,18 @@ function renderSimpleCards(){
   $('sCostSum').innerHTML = `≈ <b>${short(frameTotal())}</b>`;
   $('sCostBody').innerHTML = `<table style="margin-top:6px"><tbody>
       <tr><td>Khung inox thành phẩm</td><td class="n">${K.kg.toFixed(1)} kg</td></tr>
-      <tr><td>Đơn giá gia công (inox + công cắt, hàn, mài)</td><td class="n"><input id="sKgPrice" class="pr" type="number" step="5000" min="0" value="${K.price}"> đ/kg</td></tr>
+      <tr><td>Đơn giá <b>tham khảo</b> (inox + công cắt, hàn, mài)</td><td class="n"><input id="sKgPrice" class="pr" type="number" step="5000" min="0" value="${K.price}"> đ/kg</td></tr>
       ${feetExtra() || lwExtra() ? `<tr><td>Khung theo kg</td><td class="n">${vnd(K.amount)}</td></tr>` : ''}${feetExtra() ? `<tr><td>Đế cao su tăng chỉnh chân (thợ tính thêm) ${Q.legs} × ${vnd(PRICE.foot)}</td><td class="n">${vnd(feetExtra())}</td></tr>` : ''}${lwExtra() ? `<tr><td>Ke góc L inox ${Q.lw.leg}×${Q.lw.leg} + vít nở (mua sẵn) ${Q.lw.n} × ${vnd(PRICE.ke_l)}</td><td class="n">${vnd(lwExtra())}</td></tr>` : ''}
-      <tr class="tot"><td>Giá khung${feetExtra() ? ' + đế' : ''}${lwExtra() ? ' + ke L' : ''}</td><td class="n" id="sKgAmt2">${vnd(frameTotal())}</td></tr>
+      <tr class="tot"><td>Giá khung${feetExtra() ? ' + đế' : ''}${lwExtra() ? ' + ke L' : ''} – tham khảo</td><td class="n" id="sKgAmt2">${vnd(frameTotal())}</td></tr>
+      <tr><td>Đơn giá <b>thợ báo</b></td><td class="n"><input id="sKgTho" class="pr" type="number" step="5000" min="0" value="${PRICE.kg_tho}"> đ/kg</td></tr>
+      <tr><td>Giá khung theo thợ báo</td><td class="n" id="sKgTho2"><b>${vnd(frameTotal() - K.amount + K.kg * PRICE.kg_tho)}</b> <span class="small">(${frameTotal() - K.amount + K.kg * PRICE.kg_tho >= frameTotal() ? '+' : '−'}${vnd(Math.abs(K.kg * (PRICE.kg_tho - PRICE.kg_tron)))})</span></td></tr>
     </tbody></table>
     <div class="lbl">Cần mua</div>
     <div style="font-size:12px;margin-top:3px">${Object.entries(plans).map(([st, pl]) => `Hộp ${st} × <b>${pl.bins.length}</b> cây 6m`).join(' · ')}${Q.plate ? ' + tấm 3mm gia cố tường chéo' : ''}</div>
-    <div class="small">Mặc định 150.000 đ/kg. Chưa gồm đá, cánh, phụ kiện. ${state.site.feet === 'co' ? 'Thợ đã báo gồm đế cao su chỉnh chân. ' : state.site.feet === 'khong' ? '' : 'Chưa hỏi thợ về đế cao su chỉnh chân (thẻ Việc cần đo). '}Hỏi thêm giá đã gồm vận chuyển, lắp chưa.</div>`;
+    <div class="small">Mặc định: tham khảo 115.000 đ/kg, thợ báo 150.000 đ/kg – sửa được cả 2. Chưa gồm đá, cánh, phụ kiện. ${state.site.feet === 'co' ? 'Thợ đã báo gồm đế cao su chỉnh chân. ' : state.site.feet === 'khong' ? '' : 'Chưa hỏi thợ về đế cao su chỉnh chân (thẻ Việc cần đo). '}Hỏi thêm giá đã gồm vận chuyển, lắp chưa.</div>`;
+  $('sKgTho').onchange = e => { PRICE.kg_tho = Math.max(0, +e.target.value || PRICE_DEF.kg_tho); priceFromLink = 0; LS.set(PRICE_KEY, JSON.stringify(PRICE)); setTimeout(() => { renderSimpleCards(); writeHash(); }); };
   $('sKgPrice').onchange = e => { PRICE.kg_tron = Math.max(0, +e.target.value || PRICE_DEF.kg_tron); priceFromLink = 0; LS.set(PRICE_KEY, JSON.stringify(PRICE));
-    const T = frameTotal(); $('sKgAmt2').textContent = vnd(T); $('sBigAmt').textContent = short(T); $('sCostSum').innerHTML = `≈ <b>${short(T)}</b>`; buildCost(); writeHash(); };
+    const T = frameTotal(); $('sKgAmt2').textContent = vnd(T); $('sBigAmt').textContent = short(T); $('sCostSum').innerHTML = `≈ <b>${short(T)}</b>`; buildCost(); writeHash(); setTimeout(renderSimpleCards); };
 }
 // Tab Mặt đá: khung lấy nguyên từ tab Đơn giản; chỉnh loại đá, lợi đá, khổ đá; bản vẽ & dự toán đá
 // Vân đá giả lập (canvas) cho mặt đá: nền theo màu đá + hạt; kim sa: hạt vàng / bạc lấp lánh; đá vân: vài đường vân
