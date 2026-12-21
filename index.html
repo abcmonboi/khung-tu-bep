@@ -1088,7 +1088,7 @@ const PRICE_DEF = {
   hole_cook: 250000, hole_ban: 250000, hole_am: 300000,
   door_acrylic: 1500000, door_laminate: 1100000, door_inox: 1800000, door_nhomkinh: 1800000,
   hinge: 45000, handle: 50000, plinth: 180000,
-  sp_kinh: 950000, sp_gach: 330000, sp_gachthe75: 450000, sp_gachthe300: 420000, the_m2: 280000, the_vien: 3200, the_cong: 180000, the_vt: 60000, sp_decal: 35000,
+  sp_kinh: 950000, sp_gach: 330000, sp_gachthe75: 450000, sp_gachthe300: 420000, the_m2: 450000, the_vien: 3200, the_cong: 180000, the_vt: 60000, sp_decal: 35000,
   seam: 200000, corner_magic: 4500000, hole_tap: 100000,
   acc_gao: 2000000, acc_dao: 1800000, acc_giavi: 1800000, acc_bat: 2500000, acc_xoong: 2200000, acc_khay: 400000, acc_rac: 700000, acc_giabat: 1000000, reinf_plate: 90000, hb_inox: 2200000, tm_lung: 150000, tm_eke: 300000, tm_gia: 600000, hb_go: 1500000, hb_tc: 1000000,
   base_inox: 700000, base_alu: 350000, base_inox04: 300000,
@@ -1112,7 +1112,7 @@ const PRICE_SRC = [
   'Cánh Acrylic 1,4–2,0 tr/m² (picomat.vn); nhôm kính 1,2–2,05 tr/m² (namtienwindow.vn 2026); Laminate, inox: ƯỚC TÍNH',
   'Bản lề giảm chấn 15–110k; tay nắm inox 30–150k (duraval.vn, flexhouse.vn)',
   'Kính cường lực 8mm ốp bếp 550k–1,2 tr/m² gồm lắp (tubepdomino.vn 2026, minhthuglass.com)',
-  'Gạch thẻ: 200–350k/m² (≈ 2.500–4.500đ/viên 75×150); công ốp gạch thẻ 150–250k/m² (viên nhỏ, so le, nhiều mạch); keo dán + keo ron ~50–80k/m²: ƯỚC TÍNH – sửa theo báo giá thật',
+  'Gạch thẻ: giả định 450k/m² (chủ nhà đặt; thị trường ~200–450k/m²); công ốp gạch thẻ 150–250k/m² (viên nhỏ, so le, nhiều mạch); keo dán + keo ron ~50–80k/m²: ƯỚC TÍNH – sửa theo báo giá thật',
   'Gạch ốp 30×60 115–250k/m² + công ốp 100–200k/m² (hobivietnam.vn, kth-electric.com 2026); gạch thẻ 75×150 / 75×300 ~200–350k/m² + công ốp 150–250k/m² (viên nhỏ, công cao hơn): ƯỚC TÍNH',
   'Decal/giấy bạc chống dầu mỡ 19–55k/m², cuộn 0,6×3m ~35–85k (tecki.vn, thitruongsi.com 2026)',
   'Vận chuyển/lắp đặt, vật tư phụ, len chân: ƯỚC TÍNH',
@@ -1130,7 +1130,7 @@ const LS = {get:k => { try { return localStorage.getItem(k); } catch(e){ return 
 // thẻ nào đang mở / gập – nhớ qua các lần mở trang (localStorage 'kb_open')
 const OPEN = (() => { try { return JSON.parse(LS.get('kb_open') || '{}'); } catch(e){ return {}; } })();
 const saveOpen = () => LS.set('kb_open', JSON.stringify(OPEN));
-try { const sv = JSON.parse(LS.get(PRICE_KEY) || LS.get('kb_price_v1') || '{}'); if (sv.kg_tron === 150000 && sv.kg_tho == null){ sv.kg_tron = 115000; sv.kg_tho = 150000; } Object.assign(PRICE, sv); } catch(e) {}
+try { const sv = JSON.parse(LS.get(PRICE_KEY) || LS.get('kb_price_v1') || '{}'); if (sv.kg_tron === 150000 && sv.kg_tho == null){ sv.kg_tron = 115000; sv.kg_tho = 150000; } if (sv.the_m2 === 280000) sv.the_m2 = 450000; Object.assign(PRICE, sv); } catch(e) {}
 let priceFromLink = 0;   // số đơn giá lấy từ link chia sẻ
 const linkPriceKeys = new Set();
 
@@ -4005,7 +4005,7 @@ function renderTileTab(){
   if (!UI.tile || !Q.tile) return;
   const T = Q.tile;
   $('mainTitle').textContent = 'GẠCH THẺ ỐP TƯỜNG BẾP – THEO MẶT ĐÁ ⭐ ĐƠN GIẢN';
-  $('sub').innerHTML = `Gạch ${T.h}×${T.w} · ron ${T.j} · ${T.so ? 'so le ½ viên' : 'thẳng hàng'} · bắt đầu từ góc chữ L · ${T.net} viên (+${state.tile.waste}% = ${T.buy}) · ${T.area.toFixed(2)} m²`;
+  $('sub').innerHTML = `Gạch ${T.h}×${T.w} · ron ${T.j} · ${T.so ? 'so le' : 'thẳng hàng'} · từ góc chữ L · <b>${T.buy} viên · ${T.areaBuy.toFixed(2)} m²</b>`;
   $('tlSize').value = TILE_TAB_SIZES.includes(state.tile.size) ? state.tile.size : 'custom'; $('tlCustom').style.display = state.tile.size === 'custom' ? '' : 'none';
   $('tlH').value = state.tile.h; $('tlW').value = state.tile.w; $('tlJoint').value = state.tile.joint; $('tlPat').value = state.tile.pat; $('tlEnd').value = state.tile.end;
   $('tlSpH').value = state.spH; $('tlWaste').value = state.tile.waste; $('tlBoxN').value = state.tile.box || '';
@@ -4013,16 +4013,17 @@ function renderTileTab(){
   $('tlVt').value = PRICE.the_vt;
   $('tlRule').innerHTML = tileRuleTxt(T);
   $('tlInfo').innerHTML = `Mặt đá: tường A dài <b>${T.walls[0].len}</b> · tường B dài <b>${T.walls[1].len}</b> (đo từ góc tường tới đầu đá). Đổi kích thước khung / đá ở tab ⭐ Đơn giản.`;
-  $('tlListSum').textContent = `${T.buy} viên`; $('tlCostSum').textContent = short(T.total);
-  $('tlList').innerHTML = `<table><tbody>${T.walls.map(x => `<tr><td><b>Tường ${x.wall}</b>: ${x.cols} viên × ${x.rows} hàng${x.half ? ` + ${x.half} viên ½ (so le)` : ''}<br><span class="small">ốp ${Math.round(x.L)} × cao ${x.H}${x.toHood ? ' (tới đáy hút mùi)' : ''} · đá dài ${x.len} → gạch <b style="color:${x.over >= 0 ? '#b26a00' : '#d93025'}">${x.over >= 0 ? 'thừa' : 'thiếu'} ${Math.abs(x.over)}</b> ở đầu đá</span></td><td class="n"><b>${x.net}</b> viên</td></tr>`).join('')}
-    <tr><td>Cộng (chưa hao hụt) · ${T.area.toFixed(2)} m²</td><td class="n">${T.net} viên</td></tr>
-    <tr class="tot"><td>Cần mua (+ ${state.tile.waste}% hao hụt – vỡ, cắt ổ điện)</td><td class="n">${T.buy} viên${T.boxes ? ` · ${T.boxes} hộp` : ''}<br><span class="small">≈ ${T.areaBuy.toFixed(2)} m² · 1 m² = ${T.perM2.toFixed(1)} viên</span></td></tr></tbody></table>
+  $('tlListSum').textContent = `${T.buy} viên · ${T.areaBuy.toFixed(2)} m²`; $('tlCostSum').textContent = short(T.total);
+  $('tlList').innerHTML = `<table><thead><tr><th></th><th class="n">viên</th><th class="n">m²</th></tr></thead><tbody>${T.walls.map(x => `<tr><td>Tường ${x.wall} <span class="small">${x.cols} × ${x.rows} hàng${x.half ? ` + ${x.half} ½` : ''}</span></td><td class="n">${x.net}</td><td class="n">${x.area.toFixed(2)}</td></tr>`).join('')}
+    <tr><td>Cộng</td><td class="n">${T.net}</td><td class="n">${T.area.toFixed(2)}</td></tr>
+    <tr class="tot"><td>Cần mua (+${state.tile.waste}%)</td><td class="n">${T.buy}${T.boxes ? ` (${T.boxes} hộp)` : ''}</td><td class="n">${T.areaBuy.toFixed(2)}</td></tr></tbody></table>
+    <div class="small">Cao ốp ${T.walls[0].H} (${T.walls[0].rows} hàng) cả 2 tường · đầu đá: ${T.walls.map(x => `${x.wall} ${x.over >= 0 ? 'thừa' : 'thiếu'} ${Math.abs(x.over)}`).join(', ')} · 1 m² = ${T.perM2.toFixed(0)} viên</div>
     ${T.walls.map(x => tileElevSVG(x, T, 520)).join('')}`;
   $('tlCost').innerHTML = `<table><tbody>
     <tr><td>Tiền gạch (${state.tile.mode === 'vien' ? `${T.buy} viên × ${vnd(PRICE.the_vien)}` : `${T.areaBuy.toFixed(2)} m² × ${vnd(PRICE.the_m2)}`})</td><td class="n">${vnd(T.gach)}</td></tr>
     <tr><td>Keo dán + keo ron (${T.area.toFixed(2)} m² × ${vnd(PRICE.the_vt)})</td><td class="n">${vnd(T.vt)}</td></tr>
     <tr class="tot"><td>Gạch + keo (không tính công ốp)</td><td class="n">${vnd(T.total)}</td></tr></tbody></table>
-    <div class="small">Giá tham khảo dùng chung bảng giá bản ⚙️ Đầy đủ (gạch thẻ 200–350k/m², keo dán + ron 50–80k/m²) – sửa theo báo giá thật ở thẻ bên trái. Không tính công ốp.</div>`;
+    <div class="small">Giá tham khảo dùng chung bảng giá bản ⚙️ Đầy đủ (gạch thẻ giả định 450k/m², keo dán + ron 50–80k/m²) – sửa theo báo giá thật ở thẻ bên trái. Không tính công ốp.</div>`;
   $('tlGuide').innerHTML = tileGuideHTML(T);
   $('sum').innerHTML = `Gạch thẻ ${T.h}×${T.w}: <b>${T.buy}</b> viên · ≈ ${short(T.total)}`; $('mtitle').innerHTML = `<b>Gạch thẻ ốp tường</b> · ${T.buy} viên ${T.h}×${T.w}`;
 }
