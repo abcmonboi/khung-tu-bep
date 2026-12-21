@@ -869,7 +869,7 @@ function recalc(){
   LA = d.A; LB = d.B; D = d.D; WMAX = d.w; ZS = d.ws; WA = d.wa; XS = d.was;
   const PF = state.sec; RF = railSec(PF.red); RFH = railSec(PF.redH); RB = railSec(PF.redB); PS = postDim(PF.post).PS;
   ({w:BW, h:BH} = railSec(PF.blue)); ({w:DW, h:DH} = railSec(PF.doT)); GW = railSec(PF.gray).w;
-  TYPES.POST.spec = `Hộp ${PF.post}mm – cột đứng + chân đế`; TYPES.POST.stock = PF.post;
+  TYPES.POST.spec = `Hộp ${PF.post}mm – ${UI.simple ? "cột đứng liền chân" : "cột đứng + chân đế"}`; TYPE_TAG.POST = UI.simple ? "cột đứng liền 1 khúc (từ đế lên đáy xà trên)" : "cột đứng + chân đế"; TYPES.POST.stock = PF.post;
   TYPES.RED.spec = `Hộp ${PF.red}mm (đặt đứng)`; TYPES.RED.stock = PF.red;
   TYPES.BLUE.spec = `Hộp ${PF.blue}mm`; TYPES.YEL.spec = `Hộp ${PF.blue}mm – gia cố tường chéo`; TYPES.GREEN.spec = `Hộp ${PF.blue}mm – khung đỡ chậu âm`; TYPES.GRAY.spec = `Hộp ${PF.gray}mm`;
   TYPES.BLUE.stock = TYPES.YEL.stock = TYPES.GREEN.stock = PF.blue; TYPES.GRAY.stock = PF.gray;
@@ -1704,23 +1704,27 @@ function buildFrame(lay){
   }
   // XANH – xà đáy 20×40 đặt đứng; xà đáy trước bị cắt ở khoang máy rửa bát
   const NOFLOOR = state.floor === 'none';   // không giằng đáy: đồ để thẳng xuống sàn → bỏ giằng xám + tấm đáy, giữ xà đáy & đố đáy
-  const bLoc = `cao ${yL}→${yB}`;
-  boxRun('A','BLUE','Xà đáy sau – cạnh A',`Đáy mặt sau cạnh A, ${bLoc}`, 0,LA, yL,yB, 0,BW,'s',`Đặt đứng (${BH} dọc). Chân đế hàn bên dưới, cột đứng hàn bên trên.`);
-  boxRun('B','BLUE','Xà đáy sau – cạnh B',`Đáy mặt sau cạnh B, ${bLoc}`, BW,LB, yL,yB, 0,BW,'s','Đặt đứng. Đầu ở góc hàn giáp vào mặt trong xà đáy sau A.');
+  const bLoc = `cao ${yL}→${yB}`, THRU = UI.simple, PD0 = THRU ? postDim(state.sec.post).PD : 0;   // THRU: xà đáy nằm trong hàng cột (lùi vào PD0)
+  const fB0 = D - PD0 - BW, fB1 = D - PD0;   // dải xà đáy trước theo chiều sâu
+  const ONPOST = 'Áp mặt trong hàng cột, hàn ốp kín 3 mặt vào hông từng cột (cột chạy suốt, không cắt).';
+  boxRun('A','BLUE','Xà đáy sau – cạnh A',`Đáy mặt sau cạnh A, ${bLoc}`, 0,LA, yL,yB, PD0,PD0 + BW,'s',THRU ? `Đặt đứng (${BH} dọc). ${ONPOST}` : `Đặt đứng (${BH} dọc). Chân đế hàn bên dưới, cột đứng hàn bên trên.`);
+  boxRun('B','BLUE','Xà đáy sau – cạnh B',`Đáy mặt sau cạnh B, ${bLoc}`, PD0 + BW,LB, yL,yB, PD0,PD0 + BW,'s',THRU ? `Đặt đứng. Đầu ở góc hàn giáp vào mặt trong xà đáy sau A. ${ONPOST}` : 'Đặt đứng. Đầu ở góc hàn giáp vào mặt trong xà đáy sau A.');
   for (const run of ['A','B']){
-    const a0 = run === 'A' ? D - BW : D, a1 = RUN[run].len;   // xà đáy trước A chỉ cần ló tới hết bề rộng xà đáy trước B (để B hàn tì vào)
+    const a0 = THRU ? (run === 'A' ? fB0 : fB1) : run === 'A' ? D - BW : D, a1 = RUN[run].len;   // xà đáy trước A chỉ cần ló tới hết bề rộng xà đáy trước B (để B hàn tì vào)
     const gaps = lay[run].slots.filter(t => t.kind === 'dw').map(t => [t.bay[0] + 20, t.bay[1] - 20]);
     let segs = [[a0, a1]];
     gaps.forEach(([g0, g1]) => { segs = segs.flatMap(([u, v]) => g1 <= u || g0 >= v ? [[u, v]] : [[u, g0], [g1, v]].filter(([p, q]) => q - p > 1)); });
     segs.forEach(([u, v], i) => boxRun(run,'BLUE', gaps.length ? `Xà đáy trước – cạnh ${run} (đoạn ${i+1})` : `Xà đáy trước – cạnh ${run}`,
-      `Đáy mặt trước cạnh ${run}, ${bLoc}`, u, v, yL,yB, D-BW,D,'s',
-      gaps.length ? `Đặt đứng (${BH} dọc). Ngắt tại khoang máy rửa bát, đầu đoạn hàn vào cột biên khoang.` : (run === 'A' ? `Đặt đứng (${BH} dọc).` : 'Đặt đứng. Đầu ở góc hàn tì vào mặt trước xà đáy trước A.')));
+      `Đáy mặt trước cạnh ${run}, ${bLoc}`, u, v, yL,yB, THRU ? fB0 : D-BW, THRU ? fB1 : D,'s',
+      gaps.length ? `Đặt đứng (${BH} dọc). Ngắt tại khoang máy rửa bát, đầu đoạn hàn vào cột biên khoang.` : (run === 'A' ? `Đặt đứng (${BH} dọc).` : 'Đặt đứng. Đầu ở góc hàn tì vào mặt trước xà đáy trước A.') + (THRU ? ' ' + ONPOST : '')));
   }
   // XANH ĐẬM – cột đứng + chân đế. Đỉnh cột chạm đáy xà nằm trên nó; cột 2 bên khoang chậu / bếp dùng tiết diện gia cường
   const postLeg = (run, loc, st, s0,s1, d0,d1, top) => {
     const tag = m => { m.userData.stock = st; return m; };
-    tag(boxRun(run,'POST','Cột đứng (thân khoang)', loc, s0,s1, yB,top, d0,d1,'y',`Cắt vuông 2 đầu. Đứng trên xà đáy (cao ${yB}), đỉnh đỡ đáy xà trên (cao ${top}).`));
-    tag(boxRun(run,'POST',`Chân đế (nâng cách sàn ${yL})`, 'Dưới ' + loc.charAt(0).toLowerCase() + loc.slice(1), s0,s1, FOOT_H,yL, d0,d1,'y',`Hàn kín 4 mặt dưới xà đáy, thẳng trục cột. Đầu dưới đóng nút ren M10 + đế tăng chỉnh (cao ~${FOOT_H}, vặn ±15) → tổng cách sàn ${yL}.`));
+    if (THRU) tag(boxRun(run,'POST','Cột đứng (liền 1 khúc từ đế lên đáy xà trên)', loc, s0,s1, FOOT_H,top, d0,d1,'y',
+      `Cắt vuông 2 đầu. Đầu dưới đóng nút ren M10 + đế tăng chỉnh (cao ~${FOOT_H}, vặn ±15); đỉnh hàn kín 4 mặt dưới đáy xà trên (cao ${top}). Xà đáy hàn ốp vào hông cột ở cao ${yL}→${yB}.`));
+    else { tag(boxRun(run,'POST','Cột đứng (thân khoang)', loc, s0,s1, yB,top, d0,d1,'y',`Cắt vuông 2 đầu. Đứng trên xà đáy (cao ${yB}), đỉnh đỡ đáy xà trên (cao ${top}).`));
+    tag(boxRun(run,'POST',`Chân đế (nâng cách sàn ${yL})`, 'Dưới ' + loc.charAt(0).toLowerCase() + loc.slice(1), s0,s1, FOOT_H,yL, d0,d1,'y',`Hàn kín 4 mặt dưới xà đáy, thẳng trục cột. Đầu dưới đóng nút ren M10 + đế tăng chỉnh (cao ~${FOOT_H}, vặn ±15) → tổng cách sàn ${yL}.`)); }
     FEET.push({run, s:(s0 + s1) / 2, d:(d0 + d1) / 2});
   };
   { const c = postDim(state.sec.post);
@@ -1740,7 +1744,7 @@ function buildFrame(lay){
     const edge = t.app ? ` (viền ${t.app.name[0].toLowerCase() + t.app.name.slice(1)})` : '';
     if (t.top) boxRun(run,'BLUE', t.app ? 'Đố ngang trên – viền lỗ khoét' : 'Đố ngang trên (đỡ đá, chia khoang)', `Cạnh ${run} – ${atS(run, t.s)}${edge}`, a,b, yT-DH,yT, RB.w,D-frontAt(run, t.s).w,'d',
       `Đặt đứng ${DH} dọc, mặt trên phẳng với mặt xà trên (${yT}). Hàn giáp vào mặt trong 2 xà trên.` + (t.app ? ' Mặt đố cách mép lỗ khoét ~45mm (số đỏ trên mặt bằng) – giữ đúng vị trí.' : '')).userData.stock = state.sec.doT;
-    if (t.bot) boxRun(run,'BLUE','Đố ngang đáy (chia khoang)', `Cạnh ${run} – ${atS(run, t.s)}`, a2,b2, yL,yB, BW,D-BW,'d',`Đặt đứng ${BH} dọc, hàn giáp vào mặt trong 2 xà đáy.`);
+    if (t.bot) boxRun(run,'BLUE','Đố ngang đáy (chia khoang)', `Cạnh ${run} – ${atS(run, t.s)}`, a2,b2, yL,yB, PD0 + BW,fB0,'d',`Đặt đứng ${BH} dọc, hàn giáp vào mặt trong 2 xà đáy${THRU ? ' (ngay trong cột, cùng trục cột)' : ''}.`);
   });
   // XÁM – giằng phụ đáy 20×20 (bỏ ở khoang máy rửa bát)
   const BM = BASE_MAT[state.base.mat], drop = state.base.mode === 'am' ? BM.t + 1 : 0, gTop = yB - drop;
@@ -2199,7 +2203,7 @@ function siteChecks(){
       const b = memberBox(m); if (b.y[0] > Y_BR + 1) return;   // chỉ chân + khung đáy chạm tới sàn / gần sàn
       const nx = Math.max(b.x[0], Math.min(x, b.x[1])), nz = Math.max(b.z[0], Math.min(z, b.z[1])), dist = Math.hypot(x - nx, z - nz);
       if (dist >= r) return;
-      const leg = m.userData.role.startsWith('Chân đế') || b.y[0] < 1;
+      const leg = m.userData.role.startsWith('Chân đế') || (m.userData.type === 'POST' && b.y[0] <= FOOT_H + 1) || b.y[0] < 1;
       hits.push({m, leg, bad:leg || dr.h > b.y[0] - 5, gap:Math.round(b.y[0] - dr.h)});
     });
     const inSink = Q.apps.some(a => { if (a.kind !== 'sink') return false; const [b0, b1] = a.bay; const s = a.run === 'A' ? x : z, d = a.run === 'A' ? z : x; return s > b0 && s < b1 && d < D; });
@@ -3148,7 +3152,7 @@ function build(){
     const s = makeLabel(m.userData.code, {h:22, bg:'rgba(255,255,230,0.92)', pri:0});
     s.position.copy(m.position).add(V(0,18,0)); m.userData.label = s; gCodes.add(s);
   });
-  Q.legs = members.filter(m => m.userData.role.startsWith('Chân đế') || m.userData.role.startsWith('Cột chống sàn')).length;
+  Q.legs = UI.simple ? FEET.length : members.filter(m => m.userData.role.startsWith('Chân đế') || m.userData.role.startsWith('Cột chống sàn')).length;
 
   const w = document.getElementById('warn');
   w.style.display = warn.length ? 'block' : 'none'; w.innerHTML = warn.map(s => '⚠ ' + s).join('<br>');
@@ -4363,6 +4367,21 @@ function ffd(lengths, bar, kerf = 3){
   });
   return bins;
 }
+// Xếp tối ưu hơn FFD: thử nhét vừa k cây (k từ cận dưới tới số cây FFD − 1) bằng tìm kiếm quay lui có giới hạn – ít cây hơn thì dùng
+function packBins(lengths, bar, kerf = 3){
+  const base = ffd(lengths, bar, kerf), need = [...lengths].sort((a, b) => b - a).map(L => L + kerf);
+  const lb = Math.ceil(need.reduce((a, b) => a + b, 0) / bar);
+  for (let k = lb; k < base.length; k++){
+    const rem = Array(k).fill(bar), put = Array(need.length).fill(-1); let nodes = 0;
+    const dfs = i => { if (i === need.length) return true; if (++nodes > 200000) return false;
+      const tried = new Set();
+      for (let b = 0; b < k; b++){ if (rem[b] < need[i] || tried.has(rem[b])) continue; tried.add(rem[b]);
+        rem[b] -= need[i]; put[i] = b; if (dfs(i + 1)) return true; rem[b] += need[i]; }
+      return false; };
+    if (dfs(0)){ const bins = Array.from({length:k}, () => ({rem:bar, cuts:[]})); need.forEach((n, i) => { bins[put[i]].rem -= n; bins[put[i]].cuts.push(n - kerf); }); return bins; }
+  }
+  return base;
+}
 const ANGLE_ALLOW = 40;   // thanh cắt vát: cộng thêm khi xếp cây (hao do vát 2 đầu)
 function stockPlans(keep = () => true){
   const st = {}, use = state.bar.L - 2 * state.bar.trim;
@@ -4370,7 +4389,7 @@ function stockPlans(keep = () => true){
   const out = {};
   for (const [s, ls] of Object.entries(st)){
     const over = ls.filter(L => L > use);
-    const bins = ffd(ls.filter(L => L <= use), use);
+    const bins = packBins(ls.filter(L => L <= use), use);
     for (let pass = 0; pass < 3; pass++) bins.filter(b => b.rem < 30).forEach(b => {
       for (const L of [...b.cuts].sort((x, y) => x - y)){ const t = bins.find(o => o !== b && o.rem - (L + 3) >= 30 && o.rem - (L + 3) > b.rem); if (t){ b.cuts.splice(b.cuts.indexOf(L), 1); b.rem += L + 3; t.cuts.push(L); t.rem -= L + 3; break; } } });
     bins.forEach(b => b.cuts.sort((x, y) => y - x));
@@ -5027,10 +5046,10 @@ function siteNotesHTML(){
     ]) + ol('Gia công', [
       'Mọi vị trí "cách góc tường" đo từ mặt tường ở góc (mốc 0) tới tim thanh. Cắt đúng cột "Dài cắt" – đã tính kiểu hàn giáp mối: xà dọc chạy suốt, đố ngang kẹp giữa.',
       'Hàn TIG. Hàn đính trước, kiểm tra vuông từng khoang (2 đường chéo chênh ≤ 2mm) rồi mới hàn kín.',
-      'Trình tự: (1) ghép khung đáy chữ L trên mặt phẳng – xà đáy sau A & trước A chạy suốt, xà đáy B hàn tì vào mặt trong xà A, đố đáy kẹp giữa; (2) lật lên hàn chân đế dưới xà đáy, thẳng trục cột; (3) dựng cột đứng trên xà đáy, đính tạm, kiểm tra dọi; (4) đặt khung trên (xà trên, đố trên) – mặt trên phẳng một mặt để đặt đá; (5) kiểm tra vuông, phẳng rồi hàn kín 4 mặt mọi mối.',
+      UI.simple ? 'Trình tự: (1) ghép khung trên chữ L (xà trên, đố trên) úp trên mặt phẳng – mặt đặt đá nằm dưới để phẳng tuyệt đối; (2) hàn cột (liền 1 khúc) vào đáy xà trên, đính tạm, kiểm tra dọi & vuông; (3) kê căn cao ' + Y_LEG + ' dưới xà đáy, áp xà đáy vào mặt trong hàng cột, hàn ốp vào hông từng cột; đố đáy kẹp giữa 2 xà đáy ngay trong cột; (4) lật khung lên, kiểm tra vuông, phẳng rồi hàn kín mọi mối (cột – xà trên kín 4 mặt, xà đáy – cột kín 3 mặt); (5) đóng nút ren + đế tăng chỉnh vào đầu dưới cột.' : 'Trình tự: (1) ghép khung đáy chữ L trên mặt phẳng – xà đáy sau A & trước A chạy suốt, xà đáy B hàn tì vào mặt trong xà A, đố đáy kẹp giữa; (2) lật lên hàn chân đế dưới xà đáy, thẳng trục cột; (3) dựng cột đứng trên xà đáy, đính tạm, kiểm tra dọi; (4) đặt khung trên (xà trên, đố trên) – mặt trên phẳng một mặt để đặt đá; (5) kiểm tra vuông, phẳng rồi hàn kín 4 mặt mọi mối.',
       'Mặt trên xà trên và đố ngang trên là mặt đặt đá: phải phẳng một mặt, mài phẳng mối hàn, không để gồ.',
       'Tẩy mối hàn (hoá chất tẩy inox hoặc đánh bóng) cho hết vết cháy vàng / xanh – không tẩy sẽ ố gỉ ở mối hàn. Mài hết ba via, cạnh sắc.',
-      `Bịt đầu tất cả hộp hở. Chân đế hàn kín 4 mặt dưới xà đáy, thẳng trục cột. Lắp ${Q.legs} đế tăng chỉnh inox 304 ren M10, đế tròn ≥ Ø${FOOT_D} có đệm cao su; chân hộp cắt ${Y_LEG - FOOT_H} + đế ~${FOOT_H} = cách sàn ${Y_LEG}.`,
+      `Bịt đầu tất cả hộp hở. ${UI.simple ? "Cột liền 1 khúc từ đế lên đáy xà trên – không cắt chân riêng." : "Chân đế hàn kín 4 mặt dưới xà đáy, thẳng trục cột."} Lắp ${Q.legs} đế tăng chỉnh inox 304 ren M10, đế tròn ≥ Ø${FOOT_D} có đệm cao su${UI.simple ? `; đế cao ~${FOOT_H} (vặn ±15) dưới đầu cột` : `; chân hộp cắt ${Y_LEG - FOOT_H} + đế ~${FOOT_H} = cách sàn ${Y_LEG}`}.`,
       has(/ray/) && 'Thanh bắt ray: chỉnh cao độ theo ray / phụ kiện thật trước khi hàn.',
       has(/chậu âm/) && 'Khung đỡ chậu âm (xanh lá): chỉnh cao theo chậu thực tế, lót cao su giữa thanh và đáy chậu.',
     ]) + ol('Lắp đặt', [
