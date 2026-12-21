@@ -502,7 +502,6 @@ setTimeout(() => { const l = document.getElementById('loading');
     <details class="scard" open><summary>💰 Giá tham khảo – dùng chung bản Đầy đủ</summary><div class="dimg">
       <span>Tính giá gạch theo</span><select id="tlMode"><option value="m2">m²</option><option value="vien">viên</option></select>
       <span>Giá gạch (<span id="tlPriceU">đ/m²</span>)</span><input id="tlPrice" type="number" step="100">
-      <span>Công ốp (đ/m²)</span><input id="tlCong" type="number" step="10000">
       <span>Keo dán + ron (đ/m²)</span><input id="tlVt" type="number" step="5000">
     </div></details>
     <div id="tlActions" class="row"><button id="tlFile" class="primary" title="File .html: ảnh 3D, mặt đứng từng tường có lưới gạch, số viên, lưu ý thi công – không kèm giá">⬇ Tải file cho thợ ốp</button><button id="tlPrint" title="In hoặc Lưu PDF">🖨 PDF</button></div>
@@ -3847,16 +3846,17 @@ const wallPath = w => w === 'A' ? (WA > 0 ? [[0,0],[XS,0],[LA+OV_E,za(LA+OV_E)]]
 const pathLen = pts => pts.slice(1).reduce((t, p, i) => t + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
 function tileLay(){
   const [h, w] = tileWH(), j = state.tile.joint, pw = w + j, ph = h + j, so = state.tile.pat === 'sole', ck = Q.apps.find(a => a.kind === 'cook');
+  const toHood = !!ck && hoodGap() > state.spH, Hreq = toHood ? hoodGap() : state.spH;   // A & B cao ngang nhau – theo mức cao nhất (tường bếp tới đáy hút mùi)
   const walls = ['A', 'B'].map(wall => {
-    const path = wallPath(wall), len = pathLen(path), toHood = !!ck && ck.run === wall && hoodGap() > state.spH, Hreq = toHood ? hoodGap() : state.spH;
+    const path = wallPath(wall), len = pathLen(path);
     const off = wall === 'B' ? TILE_T : 0, run = len - off, rows = Math.max(1, Math.ceil((Hreq - 0.5) / ph)), cols = Math.max(1, state.tile.end === 'du' ? Math.ceil(run / pw - 0.02) : Math.round(run / pw));
     const H = rows * ph - j, L = cols * pw - j, half = so ? Math.floor(rows / 2) : 0;   // so le: hàng chẵn (2, 4…) bắt đầu ½ viên ở góc → thêm 1 viên / hàng
-    return {wall, path, off, len:Math.round(len), rows, cols, H, L, over:Math.round(off + L - len), half, net:rows * cols + half, toHood, Hreq, area:L * H / 1e6,
+    return {wall, path, off, len:Math.round(len), rows, cols, H, L, over:Math.round(off + L - len), half, net:rows * cols + half, toHood:toHood && ck.run === wall, Hreq, area:L * H / 1e6,
       apps:Q.apps.filter(a => a.run === wall)}; });
   const net = walls.reduce((t, x) => t + x.net, 0), area = walls.reduce((t, x) => t + x.area, 0), buy = Math.ceil(net * (1 + state.tile.waste / 100));
   const perM2 = 1e6 / (h * w), areaBuy = buy / perM2;
-  const gach = state.tile.mode === 'vien' ? buy * PRICE.the_vien : areaBuy * PRICE.the_m2, cong = area * PRICE.the_cong, vt = area * PRICE.the_vt;
-  return {h, w, j, pw, ph, so, walls, net, buy, area, areaBuy, perM2, boxes:state.tile.box ? Math.ceil(buy / state.tile.box) : 0, gach, cong, vt, total:gach + cong + vt};
+  const gach = state.tile.mode === 'vien' ? buy * PRICE.the_vien : areaBuy * PRICE.the_m2, vt = area * PRICE.the_vt;   // không tính công ốp
+  return {h, w, j, pw, ph, so, walls, net, buy, area, areaBuy, perM2, boxes:state.tile.box ? Math.ceil(buy / state.tile.box) : 0, gach, vt, total:gach + vt};
 }
 function texTile(pw, ph, j, so){
   const c = document.createElement('canvas'), x = c.getContext('2d'), W = 256, Ht = Math.round(256 * ph / pw), H = Ht * (so ? 2 : 1), g = Math.max(2, Math.round(256 * j / pw));
@@ -3919,7 +3919,7 @@ function tileElevSVG(x, T, maxW = 640){
 }
 function tileRuleTxt(T){
   const ck = Q.apps.find(a => a.kind === 'cook');
-  return `Nguyên tắc (như bản ⚙️ Đầy đủ): ốp tối thiểu <b>${state.spH}</b> trên mặt đá; ${ck ? `tường có bếp (${ck.run}) ốp tới đáy hút mùi <b>${hoodGap()}</b> (${cookIsGas() ? 'bếp gas' : 'bếp từ'} – dầu mỡ bắn lên)` : 'tường có bếp ốp tới đáy hút mùi'}. Làm tròn <b>lên</b> số hàng nguyên → mép trên không phải cắt viên.`;
+  return `Nguyên tắc (như bản ⚙️ Đầy đủ): ốp tối thiểu <b>${state.spH}</b> trên mặt đá; ${ck ? `sau bếp (tường ${ck.run}) ốp tới đáy hút mùi <b>${hoodGap()}</b> (${cookIsGas() ? 'bếp gas' : 'bếp từ'} – dầu mỡ bắn lên)` : 'sau bếp ốp tới đáy hút mùi'}. <b>2 tường A & B cao ngang nhau</b> theo mức cao nhất, làm tròn <b>lên</b> số hàng nguyên → mép trên thẳng 1 đường, không phải cắt viên.`;
 }
 function tileNotesHTML(T){
   return `<ol>
@@ -3940,7 +3940,7 @@ function renderTileTab(){
   $('tlH').value = state.tile.h; $('tlW').value = state.tile.w; $('tlJoint').value = state.tile.joint; $('tlPat').value = state.tile.pat; $('tlEnd').value = state.tile.end;
   $('tlSpH').value = state.spH; $('tlWaste').value = state.tile.waste; $('tlBoxN').value = state.tile.box || '';
   $('tlMode').value = state.tile.mode; $('tlPrice').value = state.tile.mode === 'vien' ? PRICE.the_vien : PRICE.the_m2; $('tlPriceU').textContent = state.tile.mode === 'vien' ? 'đ/viên' : 'đ/m²';
-  $('tlCong').value = PRICE.the_cong; $('tlVt').value = PRICE.the_vt;
+  $('tlVt').value = PRICE.the_vt;
   $('tlRule').innerHTML = tileRuleTxt(T);
   $('tlInfo').innerHTML = `Mặt đá: tường A dài <b>${T.walls[0].len}</b> · tường B dài <b>${T.walls[1].len}</b> (đo từ góc tường tới đầu đá). Đổi kích thước khung / đá ở tab ⭐ Đơn giản.`;
   $('tlListSum').textContent = `${T.buy} viên`; $('tlCostSum').textContent = short(T.total);
@@ -3950,10 +3950,9 @@ function renderTileTab(){
     ${T.walls.map(x => tileElevSVG(x, T, 520)).join('')}`;
   $('tlCost').innerHTML = `<table><tbody>
     <tr><td>Tiền gạch (${state.tile.mode === 'vien' ? `${T.buy} viên × ${vnd(PRICE.the_vien)}` : `${T.areaBuy.toFixed(2)} m² × ${vnd(PRICE.the_m2)}`})</td><td class="n">${vnd(T.gach)}</td></tr>
-    <tr><td>Công ốp (${T.area.toFixed(2)} m² × ${vnd(PRICE.the_cong)})</td><td class="n">${vnd(T.cong)}</td></tr>
     <tr><td>Keo dán + keo ron (${T.area.toFixed(2)} m² × ${vnd(PRICE.the_vt)})</td><td class="n">${vnd(T.vt)}</td></tr>
-    <tr class="tot"><td>Tổng ốp gạch thẻ</td><td class="n">${vnd(T.total)}</td></tr></tbody></table>
-    <div class="small">Giá tham khảo dùng chung bảng giá bản ⚙️ Đầy đủ (gạch thẻ 200–350k/m², công ốp 150–250k/m², keo dán + ron 50–80k/m²) – sửa theo báo giá thật ở thẻ bên trái.</div>`;
+    <tr class="tot"><td>Gạch + keo (không tính công ốp)</td><td class="n">${vnd(T.total)}</td></tr></tbody></table>
+    <div class="small">Giá tham khảo dùng chung bảng giá bản ⚙️ Đầy đủ (gạch thẻ 200–350k/m², keo dán + ron 50–80k/m²) – sửa theo báo giá thật ở thẻ bên trái. Không tính công ốp.</div>`;
   $('sum').innerHTML = `Gạch thẻ ${T.h}×${T.w}: <b>${T.buy}</b> viên · ≈ ${short(T.total)}`; $('mtitle').innerHTML = `<b>Gạch thẻ ốp tường</b> · ${T.buy} viên ${T.h}×${T.w}`;
 }
 function tileReportHTML(autoPrint){
@@ -3988,7 +3987,6 @@ $('tlWaste').onchange = e => { state.tile.waste = Math.min(40, Math.max(0, +e.ta
 $('tlBoxN').onchange = e => { state.tile.box = Math.max(0, Math.round(+e.target.value || 0)); build(); };
 $('tlMode').onchange = e => { state.tile.mode = e.target.value; build(); };
 $('tlPrice').onchange = e => setPrice(state.tile.mode === 'vien' ? 'the_vien' : 'the_m2', e.target.value);
-$('tlCong').onchange = e => setPrice('the_cong', e.target.value);
 $('tlVt').onchange = e => setPrice('the_vt', e.target.value);
 $('tlEditFrame').onclick = () => setUI('simple');
 $('tlFile').onclick = () => exportReport(); $('tlPrint').onclick = () => printReport();
