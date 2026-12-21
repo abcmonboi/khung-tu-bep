@@ -958,7 +958,7 @@ const cookIsGas = () => !!COOK[state.cook.type]?.gas || (state.cook.type === 'cu
 const SINK = {
   custom:{name:'Chậu (theo mẫu)', get W(){ return state.sink.cw; }, get D(){ return state.sink.cd; }, get R(){ return state.sink.cr; },
     get note(){ return state.sink.mount === 'am' ? 'Chậu âm: đánh bóng cạnh lỗ, chậu treo dưới đá + khung đỡ chậu.' : 'Chậu bán âm: hèm theo vành chậu.'; }},
-  ban:{name:'Chậu bán âm', W:750, D:450, R:50, note:'Góc bo 4×R50, hèm sâu 1.2–1.5mm theo vành chậu.'},
+  ban:{name:'Chậu bán âm', W:750, D:450, R:50, note:'Lỗ xuyên 750×450 4×R50 (theo hãng). Hèm quanh lỗ theo vành chậu 780×480: 782×482 R66, sâu 2.5 → vành thấp hơn mặt đá ~1mm.'},
   am: {name:'Chậu âm toàn phần', W:742, D:442, R:48, note:'Góc bo 4×R48, đánh bóng cạnh lỗ. Chậu treo dưới đá + khung đỡ chậu xanh lá.'},
 };
 const REINF = {
@@ -1500,6 +1500,10 @@ function frontSegs(run){
   return out;
 }
 const frontAt = (run, s) => (Q.fseg?.[run] ?? frontSegs(run)).find(g => s >= g.a && s < g.b)?.S ?? RF;
+// hèm chậu bán âm (Kluger KF7848FS: chậu 780×480, inox 1.2, lỗ 750×450 R50): vành rộng 15 tì lên gờ đá, hèm rộng hơn vành 1mm mỗi bên để trám silicone,
+// sâu 2.5 = vành 1.2 + lớp keo ~0.3 + 1 → vành thấp hơn mặt đá ~1mm. Đá còn 17.5 dưới hèm (≥ 2/3 bề dày). Góc hèm bo đồng tâm với góc lỗ, không để góc vuông.
+const HEM = {rim:15, gap:1, depth:2.5};
+const hemOf = a => a.kind === 'sink' && state.sink.type === 'ban' ? (e => ({e, W:a.W + 2*e, D:a.D + 2*e, R:a.R + e, depth:HEM.depth, rim:HEM.rim}))(HEM.rim + HEM.gap) : null;
 function holeRect(a){
   const f = a.f ?? Math.round((SD - a.D) / 2), dF = SD - f, dB = dF - a.D;
   const s0 = a.c - a.W/2, s1 = a.c + a.W/2;
@@ -2001,15 +2005,19 @@ function buildStoneHoleDims(c){
   seg(SD, dm, r.s0, dm); lab((SD + r.s0) / 2, dm, `góc trong ${Math.round(r.s0 - SD)}`);
   seg(r.s1, dm, R0.end, dm); lab((r.s1 + R0.end) / 2, dm, `đầu đá ${Math.round(R0.end - r.s1)}`);
   const K = c.clear; if (!K) return;
-  const sb = r.s0 + (r.s1 - r.s0) * 0.3, db = r.dB + (r.dF - r.dB) * 0.25, yb = y + 1;
-  const bseg = (s0, d0, s1, d1, v, ls, ld) => { const T = supTag(v), col = new THREE.Color(T.c).getHex(), A = P(a.run, s0, yb, d0), B = P(a.run, s1, yb, d1); addLine(gCutBox, [A, B], col);
+  // xanh dương = bề rộng thanh khung đỡ đá (xà / đố) · vàng = từ mép trong thanh khung tới mép lỗ – thợ đá bắt đầu cắt cách khung bao nhiêu
+  const sb = r.s0 + (r.s1 - r.s0) * 0.3, db = r.dB + (r.dF - r.dB) * 0.25, yb = y + 1, BLUE = '#1565c0';
+  const dseg = (s0, d0, s1, d1, txt, css, ls, ld, pri) => { const col = new THREE.Color(css).getHex(), A = P(a.run, s0, yb, d0), B = P(a.run, s1, yb, d1); addLine(gCutBox, [A, B], col);
     const t = (s1 - s0) ? [0, 12] : [12, 0]; [[s0, d0], [s1, d1]].forEach(([ss, dd]) => addLine(gCutBox, [P(a.run, ss - t[1], yb, dd - t[0]), P(a.run, ss + t[1], yb, dd + t[0])], col));
-    const l = makeLabel(T.t, {h:22, color:T.c, border:T.c, pri:v > SUP_GOOD ? 4 : 3.4}); l.position.copy(P(a.run, ls, yb + 30, ld)); gCutBox.add(l); };
-  const g = K.gap;
-  bseg(sb, r.dF, sb, K.d1, g.f, sb, (r.dF + K.d1) / 2);      // phía trước: tới mặt trong xà trên trước
-  bseg(sb, K.d0, sb, r.dB, g.b, sb, (K.d0 + r.dB) / 2);      // phía sau: tới mặt trong xà trên sau
-  bseg(K.s0, db, r.s0, db, g.l, (K.s0 + r.s0) / 2, db);      // 2 bên: tới mặt đố viền lỗ
-  bseg(r.s1, db, K.s1, db, g.r, (r.s1 + K.s1) / 2, db);
+    const l = makeLabel(txt, {h:22, color:css, border:css, pri}); l.position.copy(P(a.run, ls, yb + 30, ld)); gCutBox.add(l); };
+  const g = K.gap, cut = v => v <= SUP_MAX ? {css:'#a87b00', t:`cắt cách khung ${v}`} : {css:'#b3261e', t:`cắt cách khung ${v} ✗ thêm đỡ`};
+  const side = (u0, v0, u1, v1, w0, x0, w1, x1, gap, lu, lv, lw, lx) => {   // (đoạn khung) rồi (đoạn khung → lỗ)
+    dseg(u0, v0, u1, v1, `khung đỡ ${Math.round(Math.hypot(u1 - u0, v1 - v0))}`, BLUE, lu, lv, 3.3);
+    const C = cut(gap); dseg(w0, x0, w1, x1, C.t, C.css, lw, lx, gap > SUP_GOOD ? 4 : 3.5); };
+  side(sb + 240, K.d1, sb + 240, K.d1o, sb, r.dF, sb, K.d1, g.f, sb + 240, (K.d1 + K.d1o) / 2, sb, (r.dF + K.d1) / 2);                        // trước: xà trên trước
+  side(sb + 240, K.d0o, sb + 240, K.d0, sb, K.d0, sb, r.dB, g.b, sb + 240, (K.d0o + K.d0) / 2, sb, (K.d0 + r.dB) / 2);                              // sau: xà trên sau
+  side(K.s0o, db, K.s0, db, K.s0, db, r.s0, db, g.l, (K.s0o + K.s0) / 2, db - 40, (K.s0 + r.s0) / 2, db);           // 2 bên: đố viền lỗ
+  side(K.s1, db, K.s1o, db, r.s1, db, K.s1, db, g.r, (K.s1 + K.s1o) / 2, db - 40, (r.s1 + K.s1) / 2, db);
 }
 function buildClearDims(c){
   if (UI.stone) return buildStoneHoleDims(c);
@@ -2054,7 +2062,8 @@ function buildStone(lay, apps){
     const outline = rrPath(new THREE.Path(), r.x0, r.z0, r.x1, r.z1, a.R).getPoints(6).map(p => V(p.x, Y_TOP + 1, p.y));
     outline.push(outline[0].clone());
     addLine(gCutLines, outline, 0xff6d00, true);
-    const t = makeLabel(`${a.name}\nkhoét ${a.W}×${a.D}`, {h:34, color:'#c24e00', border:'#ff6d00', pri:2});
+    const hm = hemOf(a); if (hm){ const e = hm.e, hl = rrPath(new THREE.Path(), r.x0 - e, r.z0 - e, r.x1 + e, r.z1 + e, hm.R).getPoints(6).map(p => V(p.x, H0 + 1, p.y)); hl.push(hl[0].clone()); addLine(gCutLines, hl, 0xb26a00, true); }
+    const t = makeLabel(`${a.name}\nkhoét ${a.W}×${a.D}${hm ? `\nhèm ${hm.W}×${hm.D} R${hm.R} sâu ${hm.depth}` : ''}`, {h:34, color:'#c24e00', border:'#ff6d00', pri:2});
     t.position.copy(P(a.run, a.c, Y_TOP + 130, (r.dB + r.dF)/2)); gCutLines.add(t);
   });
   Q.taps.forEach(t => {
@@ -2209,13 +2218,13 @@ const slantMeasured = () => (state.site.gapA != null && state.site.gapB != null)
 const appBody = a => a.kind === 'sink' ? (SINK[a.key]?.body ?? 220) : (COOK[a.key]?.body ?? 120);
 function holeClear(a, r){
   const al = a.run === 'A' ? 'x' : 'z', dp = a.run === 'A' ? 'z' : 'x', ov = (p, q0, q1) => Math.min(p[1], q1) - Math.max(p[0], q0) > 1;
-  let s0 = -Infinity, s1 = Infinity, d0 = -Infinity, d1 = Infinity;
+  let s0 = -Infinity, s1 = Infinity, d0 = -Infinity, d1 = Infinity, s0o, s1o, d0o, d1o;   // *o = mặt ngoài của chính thanh đỡ đó (bề rộng thanh)
   members.forEach(m => { const b = memberBox(m); if (b.y[1] < Y_TOP - 1) return;   // chỉ lớp thanh đỡ đá
-    if (ov(b[dp], r.dB, r.dF)){ if (b[al][1] <= r.s0 + 1) s0 = Math.max(s0, b[al][1]); if (b[al][0] >= r.s1 - 1) s1 = Math.min(s1, b[al][0]); }
-    if (ov(b[al], r.s0, r.s1)){ if (b[dp][1] <= r.dB + 1) d0 = Math.max(d0, b[dp][1]); if (b[dp][0] >= r.dF - 1) d1 = Math.min(d1, b[dp][0]); } });
+    if (ov(b[dp], r.dB, r.dF)){ if (b[al][1] <= r.s0 + 1 && b[al][1] > s0){ s0 = b[al][1]; s0o = b[al][0]; } if (b[al][0] >= r.s1 - 1 && b[al][0] < s1){ s1 = b[al][0]; s1o = b[al][1]; } }
+    if (ov(b[al], r.s0, r.s1)){ if (b[dp][1] <= r.dB + 1 && b[dp][1] > d0){ d0 = b[dp][1]; d0o = b[dp][0]; } if (b[dp][0] >= r.dF - 1 && b[dp][0] < d1){ d1 = b[dp][0]; d1o = b[dp][1]; } } });
   if (![s0, s1, d0, d1].every(Number.isFinite)) return null;
   const R = v => Math.round(v);
-  return {s0, s1, d0, d1, w:R(s1 - s0), dpt:R(d1 - d0), gap:{l:R(r.s0 - s0), r:R(s1 - r.s1), b:R(r.dB - d0), f:R(d1 - r.dF)}};
+  return {s0, s1, d0, d1, s0o, s1o, d0o, d1o, sup:{l:R(s0 - s0o), r:R(s1o - s1), b:R(d0 - d0o), f:R(d1o - d1)}, w:R(s1 - s0), dpt:R(d1 - d0), gap:{l:R(r.s0 - s0), r:R(s1 - r.s1), b:R(r.dB - d0), f:R(d1 - r.dF)}};
 }
 function cutChecks(apps){
   const H0 = Y_TOP + T_ST;
@@ -3032,7 +3041,7 @@ function rulesData(){
   const S0 = STONES[state.stone];
   add('da', T_ST >= S0.t - 2, `Độ dày đá đúng loại (${S0.name.split(' (')[0]}: ${S0.t}mm)`, 'Đá mỏng hơn mức nhà sản xuất khuyên dễ nứt ở dải mỏng trước lỗ khoét.', `${T_ST}mm`);
   if (Q.cut?.some(c => c.clear)){ const L = Q.cut.filter(c => c.clear), mx = c => Math.max(...Object.values(c.clear.gap));
-    add('da', L.every(c => mx(c) <= SUP_MAX), `Đá quanh lỗ khoét được khung đỡ gần (hẫng ≤ ${SUP_MAX}, tốt nhất ≤ ${SUP_GOOD})`, 'Khoảng từ mép lỗ tới mặt thanh khung đỡ (xà trên, đố viền) – phần đá này hẫng, đỡ bếp / vành chậu. Gạch xanh dương trên mô hình tab Mặt đá.',
+    add('da', L.every(c => mx(c) <= SUP_MAX), `Đá quanh lỗ khoét được khung đỡ gần (hẫng ≤ ${SUP_MAX}, tốt nhất ≤ ${SUP_GOOD})`, 'Khoảng từ mép lỗ tới mặt thanh khung đỡ (xà trên, đố viền) – phần đá này hẫng, đỡ bếp / vành chậu. Trên mô hình tab Mặt đá: gạch xanh dương = thanh khung đỡ, gạch vàng = cắt cách mép trong khung.',
       L.map(c => `${c.a.kind === 'sink' ? 'chậu' : 'bếp'} lớn nhất ${mx(c)}${mx(c) > SUP_GOOD ? ' (> ' + SUP_GOOD + ', vẫn đạt)' : ''}`).join(' · ')); }
   if (Q.apps.length) add('da', Q.apps.every(a => a.f >= 60), 'Dải đá phía trước lỗ khoét ≥ 60mm', 'Dải mỏng phía trước lỗ là chỗ hay nứt nhất (va đập, sốc nhiệt).', Q.apps.map(a => `${a.name} ${a.f}`).join(', '));
   const ck = Q.apps.find(a => a.kind === 'cook');
@@ -3503,6 +3512,33 @@ function ngatSVG(){
     <defs><marker id="ngA" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 z" fill="context-stroke"/></marker>
       <marker id="ngD" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#1e88e5"/></marker></defs>${front}${back}</svg>`;
 }
+// mặt cắt mép lỗ chậu bán âm (cắt ngang mép trước lỗ): khung – đá – hèm – vành chậu – lòng chậu, tỉ lệ 1mm = 6px
+function hemSVG(){
+  const sk = Q.apps.find(a => hemOf(a)); if (!sk) return '';
+  const hm = hemOf(sk), g = (Q.cut || []).find(c => c.a === sk)?.clear?.gap.f ?? 38, k = 6, U0 = -(g + 30 + 12), ox = 30 - U0 * k, oy = 118;
+  const X = u => ox + u * k, Y = y => oy + y * k, T = T_ST, d = hm.depth, w = hm.e, rimT = 1.2, glue = d - rimT - 1, yR = d - glue - rimT;   // yR: mặt vành dưới mặt đá
+  const dim = (x1, y1, x2, y2, txt, col, tx, ty, anc = 'middle') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" marker-start="url(#hmA)" marker-end="url(#hmA)"/><text x="${tx}" y="${ty}" text-anchor="${anc}" fill="${col}" font-size="11" font-weight="700">${txt}</text>`;
+  const stone = `M${X(U0)},${Y(0)} L${X(-w)},${Y(0)} L${X(-w)},${Y(d)} L${X(0)},${Y(d)} L${X(0)},${Y(T)} L${X(U0)},${Y(T)} Z`;
+  const rail = `<rect x="${X(-g - 30)}" y="${Y(T)}" width="${30 * k}" height="${16 * k}" fill="#d7262e" stroke="#111"/><text x="${X(-g - 15)}" y="${Y(T + 9)}" text-anchor="middle" fill="#fff" font-size="10">xà trên 30×60</text>`;
+  const rim = `M${X(-hm.rim)},${Y(yR)} L${X(2.5)},${Y(yR)} Q${X(4)},${Y(yR)} ${X(4)},${Y(yR + 1.5)} L${X(4)},${Y(T + 16)} L${X(4 - rimT)},${Y(T + 16)} L${X(4 - rimT)},${Y(yR + 1.5)} Q${X(4 - rimT)},${Y(yR + rimT)} ${X(2.5)},${Y(yR + rimT)} L${X(-hm.rim)},${Y(yR + rimT)} Z`;
+  return `<svg viewBox="0 0 ${X(44)} ${Y(T + 30)}" width="100%" style="max-width:620px;display:block;background:#fff;border:1px solid #e1e4ea;border-radius:8px;margin:6px 0" font-family="Segoe UI,Roboto,Arial">
+    <defs><marker id="hmA" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 z" fill="context-stroke"/></marker></defs>
+    <text x="10" y="18" fill="#1f3b66" font-size="12.5" font-weight="700">Mặt cắt mép lỗ chậu bán âm (tỉ lệ ~6:1) – chậu ${hm.W - 2 * HEM.gap}×${hm.D - 2 * HEM.gap}, inox ${rimT}</text>
+    <text x="10" y="34" fill="#333" font-size="11">Lỗ xuyên <tspan font-weight="700">${sk.W}×${sk.D} 4×R${sk.R}</tspan> (theo hãng) · hèm <tspan font-weight="700">${hm.W}×${hm.D} 4×R${hm.R}</tspan> · sâu <tspan font-weight="700">${d}</tspan> · vành thấp hơn mặt đá ~<tspan font-weight="700">${Math.round(yR * 10) / 10}</tspan></text>
+    ${rail}<path d="${stone}" fill="#3a3a3c" stroke="#111"/>
+    <path d="M${X(U0)},${Y(-2)} l-6,${(T + 4) * k / 2} l12,0 l-6,${(T + 4) * k / 2}" fill="none" stroke="#888"/>
+    <rect x="${X(-hm.rim)}" y="${Y(yR + rimT)}" width="${hm.rim * k}" height="${glue * k}" fill="#9ccfff"/><rect x="${X(-w)}" y="${Y(0.4)}" width="${HEM.gap * k}" height="${(d - 0.4) * k}" fill="#9ccfff"/>
+    <path d="${rim}" fill="#b8c2cc" stroke="#333"/><text x="${X(8)}" y="${Y(T + 8)}" fill="#555" font-size="10.5">thành chậu</text><text x="${X(8)}" y="${Y(T + 10.5)}" fill="#555" font-size="10.5">(sâu 226)</text>
+    ${dim(X(-w), Y(-3), X(0), Y(-3), `hèm rộng ${w}`, '#b26a00', X(-w / 2), Y(-4.3))}
+    ${dim(X(-hm.rim), Y(-8.5), X(0), Y(-8.5), `vành chậu tì lên gờ ${hm.rim}`, '#555', X(-hm.rim / 2), Y(-9.8))}<line x1="${X(-hm.rim)}" y1="${Y(-9)}" x2="${X(-hm.rim)}" y2="${Y(yR)}" stroke="#555" stroke-dasharray="3 2"/>
+    ${dim(X(-w - 2.5), Y(0), X(-w - 2.5), Y(d), `sâu ${d}`, '#ffd27a', X(-w - 3.5), Y(d / 2 + 0.6), 'end')}
+    ${dim(X(12), Y(0), X(12), Y(yR), '', '#1565c0', 0, 0)}<line x1="${X(0)}" y1="${Y(0)}" x2="${X(14)}" y2="${Y(0)}" stroke="#1565c0" stroke-dasharray="3 2"/><text x="${X(13)}" y="${Y(yR / 2) + 4}" fill="#1565c0" font-size="11" font-weight="700">vành thấp hơn đá ~${Math.round(yR * 10) / 10}</text>
+    ${dim(X(-w - 10), Y(d), X(-w - 10), Y(T), `đá còn ${T - d}`, '#8fe3a8', X(-w - 11), Y((d + T) / 2), 'end')}
+    ${dim(X(-g), Y(T + 18), X(0), Y(T + 18), `cắt cách khung ${g}`, '#a87b00', X(-g / 2), Y(T + 20.5))}
+    <line x1="${X(0)}" y1="${Y(T)}" x2="${X(0)}" y2="${Y(T + 19)}" stroke="#a87b00" stroke-dasharray="3 2"/><line x1="${X(-g)}" y1="${Y(T + 16)}" x2="${X(-g)}" y2="${Y(T + 19)}" stroke="#a87b00"/>
+    <text x="${X(U0) + 4}" y="${Y(T + 25)}" fill="#1565c0" font-size="10.5">■ silicone dưới vành (~${Math.round(glue * 10) / 10}) và khe ${HEM.gap} quanh vành · lớp đá dưới hèm ${T - d} ≥ 2/3 bề dày – không yếu đá</text>
+  </svg>`;
+}
 function ngatNotesHTML(){
   const N = state.ngat, lenM = ((LA + OV_E) + (ZW - T_ST)) / 1000;
   return `<ol>
@@ -3510,7 +3546,7 @@ function ngatNotesHTML(){
     <li><b>Cạnh trước & 2 đầu hồi:</b> ${NGAT_CANH[N.canh]}, mài bóng. Cạnh sát tường để mộc.</li>
     ${N.len ? `<li><b>Len đá chắn nước</b> cao ${N.len}, dày ${T_ST}, cùng loại đá, dán dọc 2 tường (≈ ${lenM.toFixed(2)} m dài, nối ở góc theo mối ghép góc L). Chân len đặt trên mặt đá, trám silicone trung tính khe chân len và khe len ↔ tường.</li>`
       : `<li><b>Không làm len đá:</b> tường sau ốp gạch / kính riêng; trám silicone trung tính kín khe giữa mặt đá và tường (khe ~3mm) trước khi ốp.</li>`}
-    <li><b>Lỗ chậu:</b> khoét theo dưỡng của hãng; chậu bán âm đặt hèm, trám silicone kín chu vi vành chậu, lau sạch keo thừa. Mép cắt lỗ chậu tẩm keo chống thấm cho đá.</li>
+    <li><b>Lỗ chậu:</b> khoét theo dưỡng của hãng; chậu bán âm đặt vào hèm (vành thấp hơn mặt đá ~1mm), trám silicone kín chu vi vành chậu, lau sạch keo thừa. Mép cắt lỗ chậu tẩm keo chống thấm cho đá.</li>
     <li><b>Lỗ bếp:</b> mép cắt mài phẳng, không cần chống thấm; chừa khe 2–3mm quanh thân bếp theo dưỡng.</li>
   </ol>`;
 }
@@ -3547,7 +3583,7 @@ function renderStone(){
     ${ST.pieces.length} tấm (${ST.pieces.map(pc => `${pc.name} ${pc.len}`).join(' · ')}) · ${ST.seams.length} mối nối thẳng + 1 mối ghép góc · ${Q.stoneArea.toFixed(2)} m² ≈ ${C.mdStone.toFixed(2)} md${bad.length ? '<br>' : ''}
     ${bad.map(r => `✗ ${r.title} – hiện ${r.val}`).join('<br>')}</div>`;
   $('stCutSum').textContent = `${ST.pieces.length} tấm · ${Q.apps.length + Q.taps.length} lỗ`;
-  $('stCut').innerHTML = `<div class="small" style="margin-top:6px">Đơn vị mm, mốc 0 = góc tường. Nét đỏ = mối nối, nét cam = lỗ khoét${Q.taps.length ? ' / lỗ vòi' : ' (vòi lắp trên chậu – không khoan đá)'}.</div>${stoneSVG(170)}${stoneHTML()}`;
+  $('stCut').innerHTML = `<div class="small" style="margin-top:6px">Đơn vị mm, mốc 0 = góc tường. Nét đỏ = mối nối, nét cam = lỗ khoét${Q.taps.length ? ' / lỗ vòi' : ' (vòi lắp trên chậu – không khoan đá)'}.</div>${stoneSVG(170)}${hemSVG()}${stoneHTML()}`;
   const rc = $('stRuleCard'); rc.classList.toggle('ok', !bad.length); rc.classList.toggle('bad', bad.length > 0);
   $('stRuleSum').textContent = bad.length ? `✗ ${bad.length} mục chưa đạt / ${R.length}` : `✓ Đạt hết ${R.length}/${R.length}`;
   $('stRuleHost').innerHTML = rulesHTML(R);
@@ -4525,7 +4561,7 @@ function stoneHTML(){
   if (ST.seams.length) h += `<tr><td>Mối nối thẳng</td><td class="n">${ST.seams.map(m => `cạnh ${m.run} cách góc ${m.s}`).join('<br>')}</td></tr>`;
   Q.taps.forEach(t => h += `<tr><td>${t.name} – cạnh ${t.run}</td><td class="n">khoan <b>Ø${t.dia}</b><br>tâm cách góc tường ${t.s}, cách mép đá trước ${SD - t.d}</td></tr>`);
   Q.apps.forEach(a => { const r = holeRect(a);
-    h += `<tr><td><b>${a.name}</b> – cạnh ${a.run}<br><span class="small">${a.note ?? 'Góc lỗ bo R10 chống nứt.'}</span></td><td class="n">khoét <b>${a.W}×${a.D}</b> R${a.R}<br>tâm cách đầu đá cạnh ${a.run} ${a.dEff}<br>mép lỗ cách mép trước ${r.f} · cách đầu đá ${Math.round(RUN[a.run].end - r.s1)}<br><span class="small">dải đá sau lỗ ~${Math.round(r.dB)} (tới tường – đo lại theo tường thật)</span>${(() => { const c = (Q.cut || []).find(x => x.a === a), g = c?.clear?.gap; return g ? `<br><span class="small" style="color:#1565c0">mép lỗ → thanh khung đỡ: trước ${g.f} · sau ${g.b} · 2 bên ${g.l} / ${g.r}</span>` : ''; })()}</td></tr>`; });
+    h += `<tr><td><b>${a.name}</b> – cạnh ${a.run}<br><span class="small">${a.note ?? 'Góc lỗ bo R10 chống nứt.'}</span></td><td class="n">khoét <b>${a.W}×${a.D}</b> R${a.R}<br>tâm cách đầu đá cạnh ${a.run} ${a.dEff}<br>mép lỗ cách mép trước ${r.f} · cách đầu đá ${Math.round(RUN[a.run].end - r.s1)}<br><span class="small">dải đá sau lỗ ~${Math.round(r.dB)} (tới tường – đo lại theo tường thật)</span>${(() => { const c = (Q.cut || []).find(x => x.a === a), g = c?.clear?.gap; return g ? `<br><span class="small"><span style="color:#1565c0">khung đỡ (bề rộng thanh): trước ${c.clear.sup.f} · sau ${c.clear.sup.b} · 2 bên ${c.clear.sup.l} / ${c.clear.sup.r}</span> · <span style="color:#a87b00">cắt cách mép trong khung: trước ${g.f} · sau ${g.b} · 2 bên ${g.l} / ${g.r}</span></span>` : ''; })()}</td></tr>`; });
   return h + `</tbody></table><div class="small">Khổ đá tối đa ${SLAB}mm. Mối nối đặt cách mép lỗ ≥ 150.</div>`;
 }
 function plateHTML(){
@@ -5008,8 +5044,9 @@ function stoneSVG(maxH){
   ST.seams.forEach(m => m.run === 'A' ? seam(X(m.s, za(m.s)), X(m.s, SD)) : seam(X(xw(m.s), m.s), X(SD, m.s)));
   // lỗ khoét (cam) + lỗ vòi
   Q.apps.forEach(a => { const r = holeRect(a), [u0, v0, u1, v1] = bbox2([X(r.x0, r.z0), X(r.x1, r.z1)]), rot = a.run === 'B';
+    const hm = hemOf(a); if (hm){ const e = hm.e, [h0, g0, h1, g1] = bbox2([X(r.x0 - e, r.z0 - e), X(r.x1 + e, r.z1 + e)]); S.rect(h0, g0, h1, g1, `fill="#fff3d6" stroke="${ORANGE}" stroke-dasharray="${f1(3*k)} ${f1(2*k)}"`, hm.R); }
     S.rect(u0, v0, u1, v1, `fill="#fff" stroke="${ORANGE}"`, a.R);
-    const cu = (u0 + u1) / 2, cv = (v0 + v1) / 2, L1 = `Lỗ ${a.kind === 'sink' ? 'chậu' : 'bếp'} ${a.W}×${a.D}`, L2 = `R${a.R} · cách mép trước ${r.f}`;
+    const cu = (u0 + u1) / 2, cv = (v0 + v1) / 2, L1 = `Lỗ ${a.kind === 'sink' ? 'chậu' : 'bếp'} ${a.W}×${a.D}${hm ? ' R' + a.R : ''}`, L2 = hm ? `hèm ${hm.W}×${hm.D} R${hm.R} sâu ${hm.depth}` : `R${a.R} · cách mép trước ${r.f}`;
     const room = (rot ? v1 - v0 : u1 - u0) * 0.88, sz = Math.max(0.5, Math.min(0.85, room / S.textW(L2.length > L1.length ? L2 : L1))), o = (rot ? [1, 0] : [0, 1]).map(x => x * S.fs * sz * 0.75);
     S.text(cu - o[0], cv - o[1], L1, {size:sz, rot, keep:true, st:`fill="${ORANGE}" font-weight="700"`});
     S.text(cu + o[0], cv + o[1], L2, {size:sz, rot, keep:true, st:`fill="${ORANGE}"`}); });
@@ -5113,7 +5150,7 @@ function stoneNotesHTML(){
   return `<ol>
     <li><b>Đo lại trên khung thật trước khi cắt</b> (làm dưỡng giấy / ván): khung lắp xong, cân bằng mới đo đá. Số trên bản vẽ là lý thuyết – lệch quá 5mm thì báo lại.</li>
     <li>Khe giữa đá và tường: ≤ ${REINF_MIN}mm thì đá ${T_ST}mm tự trùm qua, trám silicone; lớn hơn phải có ke đỡ trên khung (thợ khung làm). ${slantMeasured() ? '' : '<b style="color:#b3261e">Chưa đo độ chéo tường – đo khe dọc cả 2 cạnh trước khi cắt.</b>'}</li>
-    <li>Lỗ khoét: góc lỗ bo theo bản vẽ (tối thiểu R10) chống nứt; dải đá trước lỗ ≥ 60mm.${ck ? ` Bếp gas khoét đúng ${ck.W}×${ck.D} theo dưỡng của hãng, mép sau lỗ cách tường ≥ 50mm.` : ''} Chậu bán âm: hèm sâu theo vành chậu.</li>
+    <li>Lỗ khoét: góc lỗ bo theo bản vẽ (tối thiểu R10) chống nứt; dải đá trước lỗ ≥ 60mm.${ck ? ` Bếp gas khoét đúng ${ck.W}×${ck.D} theo dưỡng của hãng, mép sau lỗ cách tường ≥ 50mm.` : ''}${(() => { const sk = Q.apps.find(a => hemOf(a)), hm = sk && hemOf(sk); return hm ? ` <b>Chậu bán âm:</b> lỗ xuyên ${sk.W}×${sk.D} 4×R${sk.R} (theo hãng); hèm quanh lỗ ${hm.W}×${hm.D} 4×R${hm.R} (gờ đá rộng ${hm.e} – vành chậu ${hm.rim} + 1mm keo mỗi bên), sâu ${hm.depth}mm → vành chậu inox 1.2 thấp hơn mặt đá ~1mm. Đáy hèm phẳng, góc hèm bo đồng tâm, không cắt quá góc. <b>Đặt chậu thật vào đo vành trước khi phay hèm.</b>` : ''; })()}</li>
     <li>Mối nối thẳng & mối ghép góc L: dán keo màu cùng màu đá, mài phẳng, không để mối đi qua hoặc sát lỗ khoét (≥ 150mm).</li>
     <li>Mài bóng cạnh trước và 2 đầu hồi; cạnh sát tường để mộc. ${tapOnSink() ? "Vòi rửa lắp trên chậu (chậu có lỗ vòi sẵn) – <b>không khoan đá</b>; khoét lỗ chậu theo dưỡng của hãng." : "Lỗ vòi khoan đúng tâm theo bảng."}</li>
     <li>Đặt đá lên khung bằng keo / silicone trung tính; không kê nêm gỗ.</li>
@@ -5136,7 +5173,7 @@ function stoneReportHTML(autoPrint){
     <div class="imgs"><img src="${iso}"><img src="${top}"></div>
     <h2 class="pb">Bản vẽ mặt đá – nhìn từ trên xuống (đơn vị mm, mốc 0 = góc tường)</h2>
     <div class="small">Nét đỏ = mối nối · nét cam = lỗ khoét${Q.taps.length ? ' / lỗ vòi · số cam = vị trí mép lỗ / tâm lỗ vòi tính từ góc tường' : ' · số cam = vị trí mép lỗ tính từ góc tường · vòi lắp trên chậu, không khoan đá'}.</div>${stoneSVG(230)}
-    <h2>Tấm đá, lỗ khoét${Q.taps.length ? ', lỗ khoan' : ''}</h2>${stoneHTML()}
+    <h2>Tấm đá, lỗ khoét${Q.taps.length ? ', lỗ khoan' : ''}</h2>${stoneHTML()}${hemSVG() ? `<h2>Hèm chậu bán âm – mặt cắt</h2>${hemSVG()}` : ''}
     <h2>Khổ đá & cách cắt từ tấm nguyên</h2>${slabHTML()}
     <h2 class="pb">Khung đỡ đá – xà & đố trên hộp ${state.sec.red} (mặt trên phẳng, đá đặt lên)</h2>${frameSVG('top', 205)}
     <h2>Định vị lỗ khoét – đo từ mép đá trước & đầu đá, không đo từ tường</h2>
