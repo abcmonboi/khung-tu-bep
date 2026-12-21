@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script>
 // …/?r=mat-da (do 404.html chuyển về) → đổi lại địa chỉ thành …/mat-da trước khi trang chạy
-(function(){ var q = new URLSearchParams(location.search), r = q.get('r'); if (!/^(khung|mat-da|canh|day-du)$/.test(r || '')) return;
+(function(){ var q = new URLSearchParams(location.search), r = q.get('r'); if (!/^(khung|mat-da|canh|gach-the|day-du)$/.test(r || '')) return;
   q.delete('r'); history.replaceState(null, '', location.pathname.replace(/[^/]*$/, '') + r + (String(q) ? '?' + q : '') + location.hash); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -187,6 +187,10 @@
   #dActions button.primary{background:var(--md-primary,#0b57d0);color:#fff;font-weight:700}
   body.ui-stone #simple, body.ui-stone #sCards, body.ui-stone #todoCard{display:none !important}
   body.ui-stone #stoneL, body.ui-stone #stCards{display:block}
+  #tileL,#tlCards{display:none}
+  body.ui-tile #simple, body.ui-tile #sCards, body.ui-tile #todoCard{display:none !important}
+  body.ui-tile #tileL, body.ui-tile #tlCards{display:block}
+  #tlActions button.primary{background:var(--md-primary,#0b57d0);color:#fff;font-weight:700}
   #stFrame table td{font-size:12px}
   #simple{display:none}
   body.ui-simple #simple{display:block}
@@ -438,7 +442,7 @@ setTimeout(() => { const l = document.getElementById('loading');
 
 <div id="left" class="panel">
   <div class="grab"></div>
-  <div class="seg" id="uiMode"><button data-ui="simple">⭐ Đơn giản</button><button data-ui="stone">🪨 Mặt đá</button><button data-ui="door">🚪 Cánh</button><button data-ui="full">⚙️ Đầy đủ</button></div>
+  <div class="seg" id="uiMode"><button data-ui="simple">⭐ Đơn giản</button><button data-ui="stone">🪨 Mặt đá</button><button data-ui="door">🚪 Cánh</button><button data-ui="tile">🧱 Gạch thẻ</button><button data-ui="full">⚙️ Đầy đủ</button></div>
   <h1 id="mainTitle">KHUNG XƯƠNG TỦ BẾP DƯỚI CHỮ L – INOX 304</h1>
   <div class="sub" id="sub"></div>
   <div class="warn" id="warn"></div>
@@ -479,6 +483,30 @@ setTimeout(() => { const l = document.getElementById('loading');
     <details class="scard"><summary>📐 Vị trí bản lề trên cánh</summary><div id="dElev"></div></details>
     <div id="dActions" class="row"><button id="dFile" class="primary" title="File .html: ảnh cánh đóng / mở, bảng cánh, vị trí pát trên cột, hình chi tiết bản lề">⬇ Tải file cho thợ làm cánh</button><button id="dPrint" title="In hoặc Lưu PDF">🖨 PDF</button></div>
     <div class="row"><button id="dEditFrame">✏️ Sửa khung, chậu, bếp ở tab Đơn giản</button><button class="linkBtn" title="Chép link mở thẳng tab Cánh với đúng bản thiết kế này (…/?tab=canh#…)">🔗 Link</button></div>
+  </div>
+  <div id="tileL">
+    <details class="scard" open><summary>🧱 Gạch thẻ ốp tường – theo mặt đá</summary><div>
+      <div id="tlInfo" class="desc"></div>
+      <div class="dimg">
+        <span>Kích thước viên</span><select id="tlSize"><option value="100x100">10 × 10 cm</option><option value="150x150">15 × 15 cm</option><option value="custom">Tự nhập…</option></select>
+        <span id="tlCustom" class="tcust" style="grid-column:1/3">cao <input id="tlH" type="number" step="5"> × dài <input id="tlW" type="number" step="5"> mm</span>
+        <span>Ron (mạch) mm</span><input id="tlJoint" type="number" step="0.5" min="0">
+        <span>Kiểu xếp</span><select id="tlPat"><option value="thang">Thẳng hàng (ô cờ)</option><option value="sole">So le ½ viên</option></select>
+        <span>Viên cuối ở đầu đá</span><select id="tlEnd"><option value="gan">Tròn viên gần nhất (thừa / thiếu &lt; ½ viên)</option><option value="du">Phủ hết đá (thừa &lt; 1 viên)</option></select>
+        <span>Cao ốp tối thiểu trên mặt đá</span><input id="tlSpH" type="number" step="50" min="300" max="1500">
+        <span>Hao hụt %</span><input id="tlWaste" type="number" step="1" min="0">
+        <span>Số viên / hộp (nếu biết)</span><input id="tlBoxN" type="number" step="1" min="0" placeholder="–">
+      </div>
+      <div id="tlRule" class="small" style="margin-top:6px"></div>
+    </div></details>
+    <details class="scard" open><summary>💰 Giá tham khảo – dùng chung bản Đầy đủ</summary><div class="dimg">
+      <span>Tính giá gạch theo</span><select id="tlMode"><option value="m2">m²</option><option value="vien">viên</option></select>
+      <span>Giá gạch (<span id="tlPriceU">đ/m²</span>)</span><input id="tlPrice" type="number" step="100">
+      <span>Công ốp (đ/m²)</span><input id="tlCong" type="number" step="10000">
+      <span>Keo dán + ron (đ/m²)</span><input id="tlVt" type="number" step="5000">
+    </div></details>
+    <div id="tlActions" class="row"><button id="tlFile" class="primary" title="File .html: ảnh 3D, mặt đứng từng tường có lưới gạch, số viên, lưu ý thi công – không kèm giá">⬇ Tải file cho thợ ốp</button><button id="tlPrint" title="In hoặc Lưu PDF">🖨 PDF</button></div>
+    <div class="row"><button id="tlEditFrame">✏️ Sửa khung, đá, chậu, bếp ở tab Đơn giản</button><button class="linkBtn" title="Chép link mở thẳng tab Gạch thẻ với đúng bản thiết kế này">🔗 Link</button></div>
   </div>
   <div id="stoneL">
     <details class="scard" open id="stFrameCard"><summary>📐 Khung – lấy từ tab ⭐ Đơn giản</summary><div>
@@ -668,7 +696,7 @@ setTimeout(() => { const l = document.getElementById('loading');
     <div id="tileBox" class="tilebox">
       <div class="dh2">🧱 Tính gạch thẻ ốp tường</div>
       <div class="dimg">
-        <span>Kích thước (cao × dài)</span><select id="tSize"><option value="75x150">75 × 150</option><option value="75x300">75 × 300</option><option value="60x240">60 × 240</option><option value="100x200">100 × 200</option><option value="100x300">100 × 300</option><option value="custom">Tự nhập…</option></select>
+        <span>Kích thước (cao × dài)</span><select id="tSize"><option value="100x100">100 × 100</option><option value="150x150">150 × 150</option><option value="75x150">75 × 150</option><option value="75x300">75 × 300</option><option value="60x240">60 × 240</option><option value="100x200">100 × 200</option><option value="100x300">100 × 300</option><option value="custom">Tự nhập…</option></select>
         <span id="tCustom" class="tcust" style="grid-column:1/3">cao <input id="tH" type="number" step="5"> × dài <input id="tW" type="number" step="5"> mm</span>
         <span>Ron (mạch) mm</span><input id="tJoint" type="number" step="0.5" min="0">
         <span>Hao hụt %</span><input id="tWaste" type="number" step="1" min="0">
@@ -790,6 +818,10 @@ setTimeout(() => { const l = document.getElementById('loading');
     <div id="dCards">
       <details class="scard" open><summary>📋 Danh sách cánh & bản lề <span class="scs" id="dListSum"></span></summary><div id="dList"></div></details>
       <details class="scard"><summary>🔎 Lực nhổ bản lề – theo vật liệu cánh</summary><div id="dEval"></div></details>
+    </div>
+    <div id="tlCards">
+      <details class="scard" open><summary>🧱 Số gạch từng tường <span class="scs" id="tlListSum"></span></summary><div id="tlList"></div></details>
+      <details class="scard" open><summary>💰 Dự toán ốp gạch thẻ <span class="scs" id="tlCostSum"></span></summary><div id="tlCost"></div></details>
     </div>
     <div id="stCards">
       <details class="scard" open><summary>🪨 Cắt đá – bản vẽ & lỗ khoét <span class="scs" id="stCutSum"></span></summary><div id="stCut"></div></details>
@@ -1015,7 +1047,7 @@ const WEDGE_MIN = 10;   // nêm mỏng nhất ở đầu sát tường   // lòn
 const SPLASH = { kinh:'Kính cường lực 8mm sơn màu', gach:'Gạch ốp 300×600', gachthe:'Gạch thẻ', gachthe75:'Gạch thẻ 75×150', gachthe300:'Gạch thẻ 75×300', decal:'Decal dán chống dầu mỡ' };
 const TILE = { gach:[600, 300] };   // viên gạch: ngang × cao (mm); gạch thẻ lấy theo state.tile
 // Gạch thẻ: kích thước ghi theo cao × dài (viên nằm ngang, xếp so le kiểu metro)
-const TILE_SIZES = {'75x150':[75,150], '75x300':[75,300], '60x240':[60,240], '100x200':[100,200], '100x300':[100,300], custom:null};
+const TILE_SIZES = {'100x100':[100,100], '150x150':[150,150], '75x150':[75,150], '75x300':[75,300], '60x240':[60,240], '100x200':[100,200], '100x300':[100,300], custom:null};
 const tileWH = () => state.tile.size === 'custom' ? [state.tile.h, state.tile.w] : TILE_SIZES[state.tile.size];   // [cao, dài]
 
 
@@ -1110,7 +1142,7 @@ const state = {
   dw:{type:'none', run:'A', d:1500}, oven:{type:'none', run:'B', d:730},
   doors:'none', spA:'none', spB:'none', spH:600,
   bar:{L:6000, trim:20},
-  fn:{}, fnCorner:'trong', dish:'treo', stone:STONE_DEF, plinth:'ho', tile:{size:'75x150', h:75, w:150, joint:2, waste:10, mode:'m2', box:0}, doorCfg:{}, done:[], base:{mode:'none', mat:'inox'}, site:{gapA:null, gapB:null, drain:{x:1800, z:200, d:110, h:150}, supply:{wall:'A', s:1570, sh:1630, y:500}, feet:'', floorDev:null}, doorEval:'mdf', slabW:700, ngat:{drip:1, len:0, canh:'vat'}, doorHandle:'am', floor:'frame', prof:'toiuu', sec:{redH:'30×60×0.8', red:'30×60×0.8', redB:'30×60×0.8', doT:'30×60×0.8', postH:'25×25×0.8', post:'25×25×0.8', blue:'25×25×0.8', gray:'25×25×0.8'}, load:100, maxBay:800, hood:'shb6118b', hb:{mat:'inox', ceil:2700}, hoodMount:'lung', ro:{model:'karofi_u95pro', loc:'chau', W:300, Dp:250, H:450},   // công năng: chỉ lưu khoang người dùng đổi khác gợi ý
+  fn:{}, fnCorner:'trong', dish:'treo', stone:STONE_DEF, plinth:'ho', tile:{size:'75x150', h:75, w:150, joint:2, waste:10, mode:'m2', box:0, pat:'thang', end:'gan'}, doorCfg:{}, done:[], base:{mode:'none', mat:'inox'}, site:{gapA:null, gapB:null, drain:{x:1800, z:200, d:110, h:150}, supply:{wall:'A', s:1570, sh:1630, y:500}, feet:'', floorDev:null}, doorEval:'mdf', slabW:700, ngat:{drip:1, len:0, canh:'vat'}, doorHandle:'am', floor:'frame', prof:'toiuu', sec:{redH:'30×60×0.8', red:'30×60×0.8', redB:'30×60×0.8', doT:'30×60×0.8', postH:'25×25×0.8', post:'25×25×0.8', blue:'25×25×0.8', gray:'25×25×0.8'}, load:100, maxBay:800, hood:'shb6118b', hb:{mat:'inox', ceil:2700}, hoodMount:'lung', ro:{model:'karofi_u95pro', loc:'chau', W:300, Dp:250, H:450},   // công năng: chỉ lưu khoang người dùng đổi khác gợi ý
 };
 const CORNER = {
   mu:'Ô góc vuông (cạnh bằng sâu khung) thông với khoang đầu cạnh A (và B) – cất đồ ít dùng, với tay vào. Rẻ nhất, không cần phụ kiện.',
@@ -1179,19 +1211,19 @@ const STATE_KEY = 'kb_state_v1';   // cấu hình lưu trong máy thay vì để
   if (SPLASH[q.get('opA')]) state.spA = q.get('opA');
   if (SPLASH[q.get('opB')]) state.spB = q.get('opB');
   ['spA','spB'].forEach(k => { if (state[k] === 'gachthe75' || state[k] === 'gachthe300'){ state.tile.size = state[k] === 'gachthe75' ? '75x150' : '75x300'; state[k] = 'gachthe'; } });
-  if (q.get('gt')){ const [sz, h, w, j, wa, mo, bx] = q.get('gt').split(','); if (sz in TILE_SIZES) state.tile.size = sz; if (+h) state.tile.h = +h; if (+w) state.tile.w = +w;
+  if (q.get('gt')){ const [sz, h, w, j, wa, mo, bx, pt, en] = q.get('gt').split(','); if (pt === 'thang' || pt === 'sole') state.tile.pat = pt; if (en === 'gan' || en === 'du') state.tile.end = en; if (sz in TILE_SIZES) state.tile.size = sz; if (+h) state.tile.h = +h; if (+w) state.tile.w = +w;
     if (+j >= 0) state.tile.joint = +j; if (+wa >= 0) state.tile.waste = +wa; if (mo === 'm2' || mo === 'vien') state.tile.mode = mo; if (+bx >= 0) state.tile.box = +bx; }
   if (+q.get('h') > 0) state.spH = +q.get('h');
   if (q.get('v')) initView = q.get('v');
   if (q.get('sel')) initSel = q.get('sel');
   if (q.get('tab')) initTab = q.get('tab');
-  if (['simple','stone','door','full'].includes(q.get('ui'))) initUI = q.get('ui');
+  if (['simple','stone','door','tile','full'].includes(q.get('ui'))) initUI = q.get('ui');
   if (['am','giua'].includes(q.get('tn'))) state.doorHandle = q.get('tn');
   if (q.get('ng')){ const [d, l, c] = q.get('ng').split(','); state.ngat = {drip:d === '0' ? 0 : 1, len:0,   /* sát tường: chủ nhà chốt ốp đá tường riêng, không len */ canh:['vat', 'bo', 'xien'].includes(c) ? c : 'vat'}; }
 })();
 // Đường dẫn theo tab: …/khung (thợ inox) · …/mat-da (thợ đá) · …/canh · …/day-du – link gửi từng thợ mở thẳng đúng tab.
 // GitHub Pages không có máy chủ chia đường dẫn: 404.html chuyển về trang chính, đoạn đầu trang trả lại địa chỉ đẹp; sw.js phục vụ thẳng khi đã cài.
-const TAB_ROUTE = {simple:'khung', stone:'mat-da', door:'canh', full:'day-du'}, TAB_WHO = {simple:'thợ inox', stone:'thợ đá', door:'thợ làm cánh', full:'bản đầy đủ'};
+const TAB_ROUTE = {simple:'khung', stone:'mat-da', door:'canh', tile:'gach-the', full:'day-du'}, TAB_WHO = {simple:'thợ inox', stone:'thợ đá', door:'thợ làm cánh', tile:'thợ ốp gạch', full:'bản đầy đủ'};
 const ROUTE_RE = new RegExp('/(' + Object.values(TAB_ROUTE).join('|') + ')/?$'), APP_ROOT = location.pathname.replace(ROUTE_RE, '/').replace(/[^/]*$/, '');
 { const seg = (location.pathname.match(ROUTE_RE) || [])[1], t = new URLSearchParams(location.search).get('tab'), byRoute = r => Object.keys(TAB_ROUTE).find(k => TAB_ROUTE[k] === r);
   const m = byRoute(seg) || byRoute(t) || (t === 'da' ? 'stone' : null); if (m) initUI = m; }   // ?tab=… : link cũ
@@ -1203,9 +1235,9 @@ function hashStr(){
   const gia = Object.keys(PRICE_DEF).filter(k => PRICE[k] !== PRICE_DEF[k]).map(k => `${k}:${PRICE[k]}`).join(',');
   return `#m=${s.mode}&L=${s.side}&kt=${DIM_KEYS.map(k => s.dim[k]).join(',')}&g=${s.reinf}&goc=${s.corner}` +
     `&bep=${it(s.cook)}&chau=${it(s.sink)}&mrb=${it(s.dw)}&lo=${it(s.oven)}` +
-    `&canh=${s.doors}&opA=${s.spA}&opB=${s.spB}&h=${s.spH}&cay=${s.bar.L},${s.bar.trim}&cng=${s.fnCorner}&bat=${s.dish}&da=${s.stone}&gt=${[s.tile.size, s.tile.h, s.tile.w, s.tile.joint, s.tile.waste, s.tile.mode, s.tile.box].join(',')}` + (s.cook.model ? `&tb=${encodeURIComponent(s.cook.model)}` : '') + (s.sink.model ? `&tc=${encodeURIComponent(s.sink.model)}` : '') +
+    `&canh=${s.doors}&opA=${s.spA}&opB=${s.spB}&h=${s.spH}&cay=${s.bar.L},${s.bar.trim}&cng=${s.fnCorner}&bat=${s.dish}&da=${s.stone}&gt=${[s.tile.size, s.tile.h, s.tile.w, s.tile.joint, s.tile.waste, s.tile.mode, s.tile.box, s.tile.pat, s.tile.end].join(',')}` + (s.cook.model ? `&tb=${encodeURIComponent(s.cook.model)}` : '') + (s.sink.model ? `&tc=${encodeURIComponent(s.sink.model)}` : '') +
     (s.cook.type === 'custom' ? `&kb=${s.cook.cw},${s.cook.cd},${s.cook.fuel}` : '') + (s.sink.type === 'custom' ? `&kc=${s.sink.cw},${s.sink.cd},${s.sink.cr},${s.sink.mount}` : '') + `&lc=${s.plinth}&day=${s.base.mode},${s.base.mat}&pa=${s.prof}&tk=${SEC_HASH.map(k => s.sec[k].replace(/×/g, 'x')).join(',')}&tai=${s.load}&bk=${s.maxBay}&kd=${s.floor}&ce=${s.doorEval}&ng=${s.ngat.drip},${s.ngat.len},${s.ngat.canh}&tn=${s.doorHandle}&od=${[s.site.drain.x ?? '', s.site.drain.z ?? '', s.site.drain.d, s.site.drain.h].join(',')}&oc=${[s.site.supply.wall, s.site.supply.s ?? '', s.site.supply.y ?? '', s.site.supply.sh ?? ''].join(',')}&kc=${[s.site.gapA ?? '', s.site.gapB ?? ''].join(',')}${s.slantSwap ? '&ab=1' : ''}${s.site.feet ? `&dc=${s.site.feet}` : ''}&kw=${s.slabW}${s.site.floorDev != null ? `&ps=${s.site.floorDev}` : ''}&hm=${s.hood}&hb=${s.hb.mat},${s.hb.ceil}&tm=${s.hoodMount}&ro=${s.ro.model},${s.ro.loc},${s.ro.W},${s.ro.Dp},${s.ro.H}` + (s.done.length ? `&xong=${s.done.join(',')}` : '') + (Object.keys(s.doorCfg).length ? `&cc=${Object.entries(s.doorCfg).map(([k, v]) => `${k}:${v}`).join(',')}` : '') +
-    (Object.keys(s.fn).length ? `&cn=${Object.entries(s.fn).map(([k, v]) => `${k}:${v}`).join(',')}` : '') + (gia ? `&gia=${gia}` : '') + (UI.stone ? '&ui=stone' : UI.door ? '&ui=door' : UI.simple ? '&ui=simple' : '&ui=full');
+    (Object.keys(s.fn).length ? `&cn=${Object.entries(s.fn).map(([k, v]) => `${k}:${v}`).join(',')}` : '') + (gia ? `&gia=${gia}` : '') + (UI.stone ? '&ui=stone' : UI.door ? '&ui=door' : UI.tile ? '&ui=tile' : UI.simple ? '&ui=simple' : '&ui=full');
 }
 function writeHash(){
   LS.set(STATE_KEY, hashStr());
@@ -2466,7 +2498,7 @@ function buildFinish(lay){
     lb.position.copy(wall === 'A' ? V(LA * 0.7, y1 - 120, 20) : V(xw(LB * 0.75) + 20, y1 - 120, LB * 0.75)); gFinish.add(lb);
   };
   if (Q.doorPreview){ Q.doorLeaves = []; Q.drawerFronts = []; Q.sideArea = 0; }   // chỉ để xem, không tính tiền
-  splash('A', state.spA); splash('B', state.spB);
+  if (UI.tile) buildTileWall(); else { Q.tile = null; splash('A', state.spA); splash('B', state.spB); }
   // kích thước chiều cao ốp (đo từ mặt đá) ở đầu tường A
   Object.entries(Q.splash).forEach(([w, sp]) => { const sx = w === 'A' ? LA - 150 : 0, p0 = w === 'A' ? V(sx, sp.y0, 6) : V(xw(LB - 150) + 6, sp.y0, LB - 150), p1 = p0.clone().setY(sp.y1);
     dim(gFinish, p0, p1, p0.clone().add(w === 'A' ? V(0,0,90) : V(90,0,0)), p1.clone().add(w === 'A' ? V(0,0,90) : V(90,0,0)), `ốp cao ${sp.H}`, {h:34, arrow:22, color:0x234a6b, textColor:'#234a6b', pri:2}); });
@@ -3269,7 +3301,7 @@ function applyVis(){
   members.forEach(m => { if (m.material.userData.f) return; m.material.transparent = vis.fn; m.material.opacity = vis.fn ? 0.22 : 1; m.material.depthWrite = !vis.fn; m.material.needsUpdate = true; });
   members.forEach(m => { const on = (ROLE_COLOR.has(m.userData.type) ? vis.types[m.userData.type] !== false : vis.stocks[stockOf(m)] !== false) && (!UI.stone || memberBox(m).y[1] >= Y_TOP - 1); m.visible = on; m.userData.label.visible = on; });
   gFrame.children.forEach(o => { if (o.userData.foot) o.visible = !UI.stone; });
-  if (UI.door){ gDims.visible = gCutBox.visible = gSlots.visible = false; gWalls.children.forEach(o => { if (o.isSprite) o.visible = false; }); gFrame.children.forEach(o => { if (o.isSprite) o.visible = false; }); }   // tab Cánh: bỏ nhãn khung che cánh   // Mặt đá: chỉ lớp khung đỡ đá 30×60
+  if (UI.door || UI.tile){ gDims.visible = gCutBox.visible = gSlots.visible = false; gWalls.children.forEach(o => { if (o.isSprite) o.visible = false; }); gFrame.children.forEach(o => { if (o.isSprite) o.visible = false; }); }   // tab Cánh: bỏ nhãn khung che cánh   // Mặt đá: chỉ lớp khung đỡ đá 30×60
 }
 
 /* ======================= GÓC NHÌN ======================= */
@@ -3333,21 +3365,22 @@ $('rulesBadge').onclick = () => { openTab('rules'); if (isMobile()) openSheet('l
 
 /* ======================= CHẾ ĐỘ ĐƠN GIẢN – CHỈ KHUNG ======================= */
 // Khoá phương án Tối ưu, chỉ xem khung, chỉ hỏi các số ảnh hưởng tới khung. Bảng cắt / dự toán / bản in chỉ còn phần khung.
-const UI = {simple:false, stone:false, door:false};   // stone: tab Mặt đá = khung y hệt tab Đơn giản + mặt đá
+const UI = {simple:false, stone:false, door:false, tile:false};   // stone: tab Mặt đá = khung y hệt tab Đơn giản + mặt đá
 const SPAN_HOME = {parent:$('spanBox').parentNode, next:$('spanBox').nextSibling};   // chỗ gốc của bảng kiểm tra trong tab Kết cấu
 const simpleLast = {sink:'ban', cook:'mama6632', w:0};   // nhớ loại chậu / bếp khi chọn "Không có" rồi bật lại
 function setUI(mode){
-  UI.stone = mode === 'stone'; UI.door = mode === 'door'; lastTotal = null;
-  document.querySelector('#mbar button[data-sheet="cut"]').innerHTML = UI.stone ? '🪨<br>Cắt đá' : UI.door ? '🚪<br>Cánh' : '📋<br>Cắt phôi';
-  UI.simple = mode === 'simple' || UI.stone || UI.door;   // Mặt đá & Cánh dùng chung khung tab Đơn giản
-  document.body.classList.toggle('ui-simple', UI.simple); document.body.classList.toggle('ui-stone', UI.stone); document.body.classList.toggle('ui-door', UI.door);
+  UI.stone = mode === 'stone'; UI.door = mode === 'door'; UI.tile = mode === 'tile'; lastTotal = null;
+  document.querySelector('#mbar button[data-sheet="cut"]').innerHTML = UI.stone ? '🪨<br>Cắt đá' : UI.door ? '🚪<br>Cánh' : UI.tile ? '🧱<br>Gạch' : '📋<br>Cắt phôi';
+  UI.simple = mode === 'simple' || UI.stone || UI.door || UI.tile;   // Mặt đá, Cánh & Gạch thẻ dùng chung khung tab Đơn giản
+  document.body.classList.toggle('ui-simple', UI.simple); document.body.classList.toggle('ui-stone', UI.stone); document.body.classList.toggle('ui-door', UI.door); document.body.classList.toggle('ui-tile', UI.tile);
+  if (UI.tile && !TILE_TAB_SIZES.includes(state.tile.size)){ state.tile.size = '100x100'; [state.tile.h, state.tile.w] = [100, 100]; }   // tab Gạch thẻ: viên vuông 10×10 / 15×15 / tự nhập
   if (UI.door) state.doorEval = 'mdf';
   if (UI.simple && state.stone !== STONE_FIXED){ state.stone = STONE_FIXED; $('oStone').value = STONE_FIXED; }   // Đơn giản / Mặt đá / Cánh: đá chốt kim sa
   document.querySelectorAll('#uiMode button').forEach(b => b.classList.toggle('on', b.dataset.ui === mode));
   setRoute(mode);
   if (UI.simple){
     if (state.prof !== 'chac10'){ $('oProf').value = 'chac10'; $('oProf').onchange({target:$('oProf')}); }   // khung Đơn giản: toàn bộ 1.0
-    if (state.mode !== (UI.stone || UI.door ? 2 : 1)) setMode(UI.stone || UI.door ? 2 : 1);   // Mặt đá / Cánh: xem khung + đá
+    if (state.mode !== (UI.stone || UI.door || UI.tile ? 2 : 1)) setMode(UI.stone || UI.door || UI.tile ? 2 : 1);   // Mặt đá / Cánh: xem khung + đá
     state.load = 100;
     ruleCardOpen = OPEN.ruleCard ?? false;   // mặc định chỉ Kích thước & Cắt phôi mở, còn lại gập (trừ khi người dùng đã mở)
     if (tab === 'cost') setTab('cut');
@@ -3399,7 +3432,7 @@ $('stT').onchange = e => { const t = +e.target.value; Object.assign(state.dim, {
 for (const [sid, fid] of Object.entries(ST_DIM)) $(sid).onchange = e => { $(fid).value = e.target.value; $(fid).onchange({target:$(fid)}); };
 $('stEditFrame').onclick = () => setUI('simple');
 document.querySelectorAll('.linkBtn').forEach(b => b.onclick = async () => {
-  try { await navigator.clipboard.writeText(shareUrl()); b.textContent = `✔ Đã chép link ${TAB_WHO[UI.stone ? 'stone' : UI.door ? 'door' : 'simple']}`; } catch(e) { prompt('Sao chép link này:', shareUrl()); }
+  try { await navigator.clipboard.writeText(shareUrl()); b.textContent = `✔ Đã chép link ${TAB_WHO[UI.stone ? 'stone' : UI.door ? 'door' : UI.tile ? 'tile' : 'simple']}`; } catch(e) { prompt('Sao chép link này:', shareUrl()); }
   setTimeout(() => b.textContent = '🔗 Link', 1800); });
 $('stPrint').onclick = printReport; $('stFile').onclick = exportReport; $('stShare').onclick = shareReport;
 // thẻ nổi việc cần đo: bấm 1 việc → mở thẻ nhập số bên trái, cuộn tới ô & đặt con trỏ
@@ -3805,6 +3838,160 @@ function doorReportHTML(autoPrint){
     ${autoPrint ? '<script>window.onload = () => setTimeout(() => window.print(), 300);<\/script>' : ''}
   </body></html>`;
 }
+/* ======================= TAB GẠCH THẺ – ốp tường theo mặt đá ======================= */
+// Gạch thẻ ốp tường A & B suốt chiều dài đá, bắt đầu từ góc chữ L (góc tường giao A–B) – viên nguyên ở góc, đi ra 2 đầu đá.
+// Số cột làm tròn viên nguyên (không cắt viên cuối): 'gan' = gần nhất (thừa / thiếu < ½ viên), 'du' = phủ hết đá (thừa < 1 viên).
+// Chiều cao theo nguyên tắc bản Đầy đủ: ốp ≥ state.spH (600) trên mặt đá; tường có bếp ốp tới đáy hút mùi (gas 700 / từ 650); làm tròn lên hàng nguyên → không cắt mép trên.
+const TILE_TAB_SIZES = ['100x100', '150x150', 'custom'], TILE_T = 10;   // TILE_T: gạch ~7 + keo ~3 – gạch tường B áp vào mặt gạch tường A
+const wallPath = w => w === 'A' ? (WA > 0 ? [[0,0],[XS,0],[LA+OV_E,za(LA+OV_E)]] : [[0,0],[LA+OV_E,0]]) : [[0,0],[0,ZS],[xw(ZW),ZW]];
+const pathLen = pts => pts.slice(1).reduce((t, p, i) => t + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
+function tileLay(){
+  const [h, w] = tileWH(), j = state.tile.joint, pw = w + j, ph = h + j, so = state.tile.pat === 'sole', ck = Q.apps.find(a => a.kind === 'cook');
+  const walls = ['A', 'B'].map(wall => {
+    const path = wallPath(wall), len = pathLen(path), toHood = !!ck && ck.run === wall && hoodGap() > state.spH, Hreq = toHood ? hoodGap() : state.spH;
+    const off = wall === 'B' ? TILE_T : 0, run = len - off, rows = Math.max(1, Math.ceil((Hreq - 0.5) / ph)), cols = Math.max(1, state.tile.end === 'du' ? Math.ceil(run / pw - 0.02) : Math.round(run / pw));
+    const H = rows * ph - j, L = cols * pw - j, half = so ? Math.floor(rows / 2) : 0;   // so le: hàng chẵn (2, 4…) bắt đầu ½ viên ở góc → thêm 1 viên / hàng
+    return {wall, path, off, len:Math.round(len), rows, cols, H, L, over:Math.round(off + L - len), half, net:rows * cols + half, toHood, Hreq, area:L * H / 1e6,
+      apps:Q.apps.filter(a => a.run === wall)}; });
+  const net = walls.reduce((t, x) => t + x.net, 0), area = walls.reduce((t, x) => t + x.area, 0), buy = Math.ceil(net * (1 + state.tile.waste / 100));
+  const perM2 = 1e6 / (h * w), areaBuy = buy / perM2;
+  const gach = state.tile.mode === 'vien' ? buy * PRICE.the_vien : areaBuy * PRICE.the_m2, cong = area * PRICE.the_cong, vt = area * PRICE.the_vt;
+  return {h, w, j, pw, ph, so, walls, net, buy, area, areaBuy, perM2, boxes:state.tile.box ? Math.ceil(buy / state.tile.box) : 0, gach, cong, vt, total:gach + cong + vt};
+}
+function texTile(pw, ph, j, so){
+  const c = document.createElement('canvas'), x = c.getContext('2d'), W = 256, Ht = Math.round(256 * ph / pw), H = Ht * (so ? 2 : 1), g = Math.max(2, Math.round(256 * j / pw));
+  c.width = W; c.height = H; x.fillStyle = '#9d968a'; x.fillRect(0, 0, W, H);
+  const tile = (x0, y0) => { x.fillStyle = '#f3f0ea'; x.fillRect(x0, y0, W - g, Ht - g); const gr = x.createLinearGradient(x0, y0, x0, y0 + Ht); gr.addColorStop(0, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(0,0,0,.07)'); x.fillStyle = gr; x.fillRect(x0, y0, W - g, Ht - g); };
+  // ảnh lật dọc khi làm texture → hàng 1 (sát mặt đá) là nửa dưới canvas; viên bắt đầu sát góc (u = 0), ron ở bên phải & phía trên
+  tile(0, H - Ht + g); if (so){ tile(-W / 2, g); tile(W / 2, g); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function buildTileWall(){
+  const T = tileLay(), y0 = Y_TOP + T_ST, tex = texTile(T.pw, T.ph, T.j, T.so); Q.tile = T;
+  T.walls.forEach(x => {
+    const pts = x.path.map(p => [...p]), n = pts.length, last = pts[n - 1], prev = pts[n - 2], sl = Math.hypot(last[0] - prev[0], last[1] - prev[1]), k = (sl + x.over) / sl;
+    if (x.off) pts[0] = x.wall === 'B' ? [pts[0][0], pts[0][1] + x.off] : [pts[0][0] + x.off, pts[0][1]];
+    pts[n - 1] = [prev[0] + (last[0] - prev[0]) * k, prev[1] + (last[1] - prev[1]) * k];   // kéo / rút đoạn cuối theo số viên tròn
+    const y1 = y0 + x.H, nx = x.wall === 'A' ? 0 : 5, nz = x.wall === 'A' ? 5 : 0, pos = [], uv = []; let dist = 0;
+    for (let i = 0; i < pts.length - 1; i++){ const [x1, z1] = pts[i], [x2, z2] = pts[i + 1], L = Math.hypot(x2 - x1, z2 - z1);
+      const p = [[x1+nx,y0,z1+nz],[x2+nx,y0,z2+nz],[x2+nx,y1,z2+nz],[x1+nx,y1,z1+nz]], vt = x.H / T.ph / (T.so ? 2 : 1);
+      const t = [[dist/T.pw,0],[(dist+L)/T.pw,0],[(dist+L)/T.pw,vt],[dist/T.pw,vt]];
+      [0,1,2,0,2,3].forEach(q => { pos.push(...p[q]); uv.push(...t[q]); }); dist += L; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({map:tex, roughness:0.35, emissive:0x2a2724, side:THREE.DoubleSide}));
+    m.userData = {kind:'finish', title:`Gạch thẻ tường ${x.wall}`, spec:`${x.cols} viên × ${x.rows} hàng = ${x.net} viên · ${Math.round(x.L)} × ${x.H}mm`, mat:`Gạch thẻ ${T.h}×${T.w}, ron ${T.j}`, loc:`Tường ${x.wall}, bắt đầu từ góc chữ L, từ mặt đá (${y0}) lên ${y1}`};
+    pickables.push(m); gFinish.add(m);
+    const mid = x.wall === 'A' ? V(Math.min(x.L, LA) * 0.55, y1 + 70, 12) : V(12, y1 + 70, Math.min(x.L, LB) * 0.55);
+    const lb = makeLabel(`Tường ${x.wall}: ${x.cols} viên × ${x.rows} hàng = ${x.net} viên\n${x.over >= 0 ? `thừa ${x.over}` : `thiếu ${-x.over}`} so với đầu đá ${x.len}`, {h:34, color:'#234', border:'#7a6a50', pri:2.4});
+    lb.position.copy(mid); gFinish.add(lb);
+    const e = x.wall === 'A' ? V(pts[n - 1][0], y0, pts[n - 1][1] + 8) : V(pts[n - 1][0] + 8, y0, pts[n - 1][1]);
+    addLine(gFinish, [e, e.clone().setY(y1 + 40)], x.over >= 0 ? 0xb26a00 : 0xd93025);
+    const sx = x.wall === 'A' ? Math.min(x.L, LA) - 120 : 0, p0 = x.wall === 'A' ? V(sx, y0, 8) : V(8, y0, Math.min(x.L, LB) - 120), p1 = p0.clone().setY(y1), off = x.wall === 'A' ? V(0, 0, 90) : V(90, 0, 0);
+    dim(gFinish, p0, p1, p0.clone().add(off), p1.clone().add(off), `cao ${x.H} · ${x.rows} hàng`, {h:30, arrow:20, color:0x234a6b, textColor:'#234a6b', pri:2.2});
+  });
+  const c0 = makeLabel('▼ BẮT ĐẦU ỐP TỪ GÓC CHỮ L\nviên nguyên sát góc, đi ra 2 đầu đá', {h:32, color:'#fff', bg:'#b26a00', border:'#b26a00', pri:3});
+  c0.position.set(40, y0 + Math.max(...T.walls.map(x => x.H)) + 170, 40); gFinish.add(c0);
+}
+// mặt đứng 1 tường (trải phẳng), nhìn từ trong bếp ra: tường A góc chữ L ở phía cạnh B, tường B ngược lại
+function tileElevSVG(x, T, maxW = 640){
+  const cornerRight = x.wall === 'A' ? state.side === 'R' : state.side !== 'R', ST = 26, M = 62, k = (maxW - 2 * M) / (Math.max(x.L + x.off, x.len)), Hs = x.H * k + 84, oy = 50;
+  const X = d => cornerRight ? 10 + maxW - M - d * k : 10 + M + d * k, Y = y => oy + (x.H - y) * k;   // d: khoảng cách từ góc dọc tường, y: cao từ mặt đá
+  let tiles = '';
+  for (let r = 0; r < x.rows; r++){ const sh = T.so && r % 2 ? T.pw / 2 : 0, ya = r * T.ph;
+    for (let c = -1; c <= x.cols; c++){ let a = c * T.pw - sh + (sh ? T.pw : 0), b = a + T.w; if (sh && c === -1){ a = 0; b = T.pw / 2 - T.j; }
+      a = Math.max(0, a); b = Math.min(x.L, b); if (b - a < 1 || (c === -1 && !sh)) continue;
+      const u0 = Math.min(X(a + x.off), X(b + x.off)), u1 = Math.max(X(a + x.off), X(b + x.off));
+      tiles += `<rect x="${u0.toFixed(1)}" y="${Y(ya + T.h).toFixed(1)}" width="${(u1 - u0).toFixed(1)}" height="${(T.h * k).toFixed(1)}" fill="#f3efe6" stroke="#9d968a" stroke-width="0.6"/>`; } }
+  const stone = `<rect x="${Math.min(X(0), X(x.len)).toFixed(1)}" y="${Y(0).toFixed(1)}" width="${(x.len * k).toFixed(1)}" height="${(ST * k + 6).toFixed(1)}" fill="#3a3a3c"/>`;
+  const apps = x.apps.map(a => { const u0 = Math.min(X(a.c - a.W / 2), X(a.c + a.W / 2)), u1 = Math.max(X(a.c - a.W / 2), X(a.c + a.W / 2));
+    return `<rect x="${u0.toFixed(1)}" y="${(Y(0) + 2).toFixed(1)}" width="${(u1 - u0).toFixed(1)}" height="${(ST * k + 2).toFixed(1)}" fill="none" stroke="#ff9d4d" stroke-dasharray="4 2"/><text x="${((u0 + u1) / 2).toFixed(1)}" y="${(Y(0) + ST * k + 18).toFixed(1)}" text-anchor="middle" font-size="10.5" fill="#c24e00">${a.kind === 'sink' ? 'chậu' : 'bếp'} (dưới)</text>`; }).join('');
+  const ex = X(x.len), cx = X(0), endCol = x.over >= 0 ? '#b26a00' : '#d93025';
+  return `<svg viewBox="0 0 ${maxW + 20} ${(Hs + 64).toFixed(0)}" width="100%" style="max-width:${maxW + 20}px;display:block;background:#fff;border:1px solid #e1e4ea;border-radius:8px;margin:6px 0" font-family="Segoe UI,Roboto,Arial">
+    <text x="10" y="16" font-size="12.5" font-weight="700" fill="#1f3b66">Tường ${x.wall} – nhìn từ trong bếp · ${x.cols} viên × ${x.rows} hàng${x.half ? ` + ${x.half} viên ½` : ''} = ${x.net} viên · ${Math.round(x.L)} × ${x.H}</text>
+    ${tiles}${stone}${apps}
+    <line x1="${cx}" y1="${Y(x.H) - 22}" x2="${cx}" y2="${Y(0) + 34}" stroke="#b26a00" stroke-width="2.2"/><text x="${cx + (cornerRight ? -4 : 4)}" y="${Y(x.H) - 10}" text-anchor="${cornerRight ? 'end' : 'start'}" font-size="11" font-weight="700" fill="#b26a00">GÓC CHỮ L – bắt đầu ốp (viên nguyên)</text>
+    <line x1="${ex}" y1="${Y(x.H) - 4}" x2="${ex}" y2="${Y(0) + 34}" stroke="${endCol}" stroke-dasharray="4 3"/><text x="${ex + (cornerRight ? 4 : -4)}" y="${Y(0) + 46}" text-anchor="${cornerRight ? 'start' : 'end'}" font-size="10.5" fill="${endCol}">đầu đá ${x.len} · ${x.over >= 0 ? `gạch thừa ${x.over}` : `gạch thiếu ${-x.over}`}</text>
+    <text x="${(cx + ex) / 2}" y="${Y(0) + 62}" text-anchor="middle" font-size="10.5" fill="#333">mặt đá dài ${x.len} (từ góc tường)${x.off ? ` · viên đầu áp vào mặt gạch tường A (~${x.off})` : ''}</text>
+    <line x1="${cornerRight ? X(0) + 22 : X(0) - 22}" y1="${Y(0)}" x2="${cornerRight ? X(0) + 22 : X(0) - 22}" y2="${Y(x.H)}" stroke="#234a6b" marker-start="url(#tlA)" marker-end="url(#tlA)"/>
+    <text x="${cornerRight ? X(0) + 26 : X(0) - 26}" y="${Y(x.H / 2)}" text-anchor="${cornerRight ? 'start' : 'end'}" font-size="11" font-weight="700" fill="#234a6b">cao ${x.H}</text>
+    <defs><marker id="tlA" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 z" fill="#234a6b"/></marker></defs>
+  </svg>`;
+}
+function tileRuleTxt(T){
+  const ck = Q.apps.find(a => a.kind === 'cook');
+  return `Nguyên tắc (như bản ⚙️ Đầy đủ): ốp tối thiểu <b>${state.spH}</b> trên mặt đá; ${ck ? `tường có bếp (${ck.run}) ốp tới đáy hút mùi <b>${hoodGap()}</b> (${cookIsGas() ? 'bếp gas' : 'bếp từ'} – dầu mỡ bắn lên)` : 'tường có bếp ốp tới đáy hút mùi'}. Làm tròn <b>lên</b> số hàng nguyên → mép trên không phải cắt viên.`;
+}
+function tileNotesHTML(T){
+  return `<ol>
+    <li><b>Ốp sau khi đá đã đặt, trám xong.</b> Hàng 1 đặt trên mặt đá, kê nêm ${Math.max(2, T.j)}mm; khe gạch – mặt đá bơm <b>silicone trung tính</b>, không trét keo ron cứng (đá & tường giãn nở khác nhau).</li>
+    <li><b>Bắt đầu từ góc chữ L</b> (góc tường giao A – B): viên nguyên đầu tiên sát góc, đi ra 2 đầu đá. Góc trong: gạch tường B áp vào mặt gạch tường A, chừa ~2mm bơm silicone thay keo ron để góc không nứt.</li>
+    <li>Bật mực / laser ngang cho hàng 1 và kiểm tra mỗi 2–3 hàng; mặt đá lệch thì căn theo đường laser, phần chênh dồn vào khe silicone dưới hàng 1.</li>
+    <li>Ron ${T.j}mm đều bằng ke chữ thập; keo dán gạch chuyên dụng (C1/C2) trát bay răng cưa, miết kín lưng viên; keo ron chống thấm – sau bếp nên dùng ron epoxy (không bám dầu).</li>
+    <li>Viên cuối ở đầu đá để nguyên viên theo bản vẽ (thừa / thiếu ghi ở từng tường); thừa ra ngoài đầu đá thì mài vát cạnh hoặc nẹp góc nhôm / inox.</li>
+    <li>Ổ cắm, công tắc trên tường: đánh dấu trước, khoét bằng mũi khoét; không để mạch ron đi qua giữa ổ.</li>
+  </ol>`;
+}
+function renderTileTab(){
+  if (!UI.tile || !Q.tile) return;
+  const T = Q.tile;
+  $('mainTitle').textContent = 'GẠCH THẺ ỐP TƯỜNG BẾP – THEO MẶT ĐÁ ⭐ ĐƠN GIẢN';
+  $('sub').innerHTML = `Gạch ${T.h}×${T.w} · ron ${T.j} · ${T.so ? 'so le ½ viên' : 'thẳng hàng'} · bắt đầu từ góc chữ L · ${T.net} viên (+${state.tile.waste}% = ${T.buy}) · ${T.area.toFixed(2)} m²`;
+  $('tlSize').value = TILE_TAB_SIZES.includes(state.tile.size) ? state.tile.size : 'custom'; $('tlCustom').style.display = state.tile.size === 'custom' ? '' : 'none';
+  $('tlH').value = state.tile.h; $('tlW').value = state.tile.w; $('tlJoint').value = state.tile.joint; $('tlPat').value = state.tile.pat; $('tlEnd').value = state.tile.end;
+  $('tlSpH').value = state.spH; $('tlWaste').value = state.tile.waste; $('tlBoxN').value = state.tile.box || '';
+  $('tlMode').value = state.tile.mode; $('tlPrice').value = state.tile.mode === 'vien' ? PRICE.the_vien : PRICE.the_m2; $('tlPriceU').textContent = state.tile.mode === 'vien' ? 'đ/viên' : 'đ/m²';
+  $('tlCong').value = PRICE.the_cong; $('tlVt').value = PRICE.the_vt;
+  $('tlRule').innerHTML = tileRuleTxt(T);
+  $('tlInfo').innerHTML = `Mặt đá: tường A dài <b>${T.walls[0].len}</b> · tường B dài <b>${T.walls[1].len}</b> (đo từ góc tường tới đầu đá). Đổi kích thước khung / đá ở tab ⭐ Đơn giản.`;
+  $('tlListSum').textContent = `${T.buy} viên`; $('tlCostSum').textContent = short(T.total);
+  $('tlList').innerHTML = `<table><tbody>${T.walls.map(x => `<tr><td><b>Tường ${x.wall}</b>: ${x.cols} viên × ${x.rows} hàng${x.half ? ` + ${x.half} viên ½ (so le)` : ''}<br><span class="small">ốp ${Math.round(x.L)} × cao ${x.H}${x.toHood ? ' (tới đáy hút mùi)' : ''} · đá dài ${x.len} → gạch <b style="color:${x.over >= 0 ? '#b26a00' : '#d93025'}">${x.over >= 0 ? 'thừa' : 'thiếu'} ${Math.abs(x.over)}</b> ở đầu đá</span></td><td class="n"><b>${x.net}</b> viên</td></tr>`).join('')}
+    <tr><td>Cộng (chưa hao hụt) · ${T.area.toFixed(2)} m²</td><td class="n">${T.net} viên</td></tr>
+    <tr class="tot"><td>Cần mua (+ ${state.tile.waste}% hao hụt – vỡ, cắt ổ điện)</td><td class="n">${T.buy} viên${T.boxes ? ` · ${T.boxes} hộp` : ''}<br><span class="small">≈ ${T.areaBuy.toFixed(2)} m² · 1 m² = ${T.perM2.toFixed(1)} viên</span></td></tr></tbody></table>
+    ${T.walls.map(x => tileElevSVG(x, T, 520)).join('')}`;
+  $('tlCost').innerHTML = `<table><tbody>
+    <tr><td>Tiền gạch (${state.tile.mode === 'vien' ? `${T.buy} viên × ${vnd(PRICE.the_vien)}` : `${T.areaBuy.toFixed(2)} m² × ${vnd(PRICE.the_m2)}`})</td><td class="n">${vnd(T.gach)}</td></tr>
+    <tr><td>Công ốp (${T.area.toFixed(2)} m² × ${vnd(PRICE.the_cong)})</td><td class="n">${vnd(T.cong)}</td></tr>
+    <tr><td>Keo dán + keo ron (${T.area.toFixed(2)} m² × ${vnd(PRICE.the_vt)})</td><td class="n">${vnd(T.vt)}</td></tr>
+    <tr class="tot"><td>Tổng ốp gạch thẻ</td><td class="n">${vnd(T.total)}</td></tr></tbody></table>
+    <div class="small">Giá tham khảo dùng chung bảng giá bản ⚙️ Đầy đủ (gạch thẻ 200–350k/m², công ốp 150–250k/m², keo dán + ron 50–80k/m²) – sửa theo báo giá thật ở thẻ bên trái.</div>`;
+  $('sum').innerHTML = `Gạch thẻ ${T.h}×${T.w}: <b>${T.buy}</b> viên · ≈ ${short(T.total)}`; $('mtitle').innerHTML = `<b>Gạch thẻ ốp tường</b> · ${T.buy} viên ${T.h}×${T.w}`;
+}
+function tileReportHTML(autoPrint){
+  clearSel(); tween = null;
+  const T = Q.tile, iso = capture('iso'), cor = capture('frontB');
+  const css = `body{font:12px "Segoe UI",Roboto,Arial,sans-serif;color:#111;margin:14mm}h1{font-size:17px;margin:0 0 6px}h2{font-size:13px;margin:14px 0 4px;border-bottom:1.5px solid #333;padding-bottom:2px}
+    table{width:100%;border-collapse:collapse;font-size:11px}th,td{border-bottom:1px solid #ccc;padding:3px 4px;text-align:left;vertical-align:top}.n{text-align:right;white-space:nowrap}
+    tr.tot td{font-weight:700;background:#fff3c4}.small{font-size:10.5px;color:#444}img{width:100%;border:1px solid #bbb;margin:4px 0}.imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px}ol{margin:3px 0 6px 20px;padding:0}li{margin:2px 0}
+    @media print{h2,h3{break-after:avoid}img,svg,tr{break-inside:avoid}.pb{break-before:page}}`;
+  const body = `<h1>GẠCH THẺ ỐP TƯỜNG BẾP CHỮ L – ${T.h}×${T.w}, ron ${T.j}, ${T.so ? 'so le ½ viên' : 'thẳng hàng'}</h1>
+    <div>Ốp tường A & B suốt chiều dài mặt đá: tường A <b>${T.walls[0].len}</b>, tường B <b>${T.walls[1].len}</b> (từ góc tường tới đầu đá). <b>Bắt đầu từ góc chữ L</b>, viên nguyên sát góc, đi ra 2 đầu đá.
+    Cao ốp từ mặt đá: ${T.walls.map(x => `tường ${x.wall} <b>${x.H}</b> (${x.rows} hàng${x.toHood ? ', tới đáy hút mùi' : ''})`).join(' · ')}.</div>
+    <div class="imgs"><img src="${iso}"><img src="${cor}"></div>
+    <h2>Số lượng gạch</h2><table><tbody>${T.walls.map(x => `<tr><td>Tường ${x.wall}: ${x.cols} viên × ${x.rows} hàng${x.half ? ` + ${x.half} viên ½` : ''} – ốp ${Math.round(x.L)} × ${x.H}; đầu đá: gạch ${x.over >= 0 ? 'thừa' : 'thiếu'} ${Math.abs(x.over)}</td><td class="n"><b>${x.net}</b> viên</td></tr>`).join('')}
+      <tr><td>Cộng · ${T.area.toFixed(2)} m²</td><td class="n">${T.net} viên</td></tr>
+      <tr class="tot"><td>Cần mua (+ ${state.tile.waste}% hao hụt)</td><td class="n">${T.buy} viên${T.boxes ? ` · ${T.boxes} hộp` : ''} ≈ ${T.areaBuy.toFixed(2)} m²</td></tr></tbody></table>
+    <h2>Mặt đứng từng tường (nhìn từ trong bếp)</h2>${T.walls.map(x => tileElevSVG(x, T, 680)).join('')}
+    <h2>Lưu ý thi công</h2>${tileNotesHTML(T)}`;
+  return `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gạch thẻ ốp tường bếp chữ L – bản vẽ cho thợ ốp</title><style>${css}</style></head><body>
+    ${body}
+    ${autoPrint ? '<script>window.onload = () => setTimeout(() => window.print(), 300);<\/script>' : ''}
+  </body></html>`;
+}
+$('tlSize').onchange = e => { const v = e.target.value; state.tile.size = v; if (v !== 'custom') [state.tile.h, state.tile.w] = TILE_SIZES[v]; build(); };
+$('tlH').onchange = e => { state.tile.h = Math.max(20, +e.target.value || 100); build(); };
+$('tlW').onchange = e => { state.tile.w = Math.max(20, +e.target.value || 100); build(); };
+$('tlJoint').onchange = e => { state.tile.joint = Math.min(10, Math.max(0, +e.target.value || 0)); build(); };
+$('tlPat').onchange = e => { state.tile.pat = e.target.value; build(); };
+$('tlEnd').onchange = e => { state.tile.end = e.target.value; build(); };
+$('tlSpH').onchange = e => { state.spH = Math.min(1500, Math.max(300, +e.target.value || 600)); $('oSpH').value = state.spH; build(); };
+$('tlWaste').onchange = e => { state.tile.waste = Math.min(40, Math.max(0, +e.target.value || 0)); build(); };
+$('tlBoxN').onchange = e => { state.tile.box = Math.max(0, Math.round(+e.target.value || 0)); build(); };
+$('tlMode').onchange = e => { state.tile.mode = e.target.value; build(); };
+$('tlPrice').onchange = e => setPrice(state.tile.mode === 'vien' ? 'the_vien' : 'the_m2', e.target.value);
+$('tlCong').onchange = e => setPrice('the_cong', e.target.value);
+$('tlVt').onchange = e => setPrice('the_vt', e.target.value);
+$('tlEditFrame').onclick = () => setUI('simple');
+$('tlFile').onclick = () => exportReport(); $('tlPrint').onclick = () => printReport();
 function renderDoorTab(){
   if (!UI.door) return;
   const plan = Q.doorPlan || [], nH = plan.reduce((t, L) => t + L.ys.length, 0), area = plan.reduce((t, L) => t + L.W * L.H / 1e6, 0), open = plan.filter(L => DOOR_OPEN[L.id]).length;
@@ -4760,6 +4947,7 @@ function buildCost(){
   $('priceReset').onclick = () => { PRICE = {...PRICE_DEF}; priceFromLink = 0; LS.del(PRICE_KEY); LS.del('kb_price_v1'); buildCost(); renderSimple(); writeHash(); };
   updateSummary(UI.stone ? C.total : C.grand, C.bars, C.mdStone);
   if (UI.stone) renderStone();
+  if (UI.tile) renderTileTab();
   if (UI.door){ renderDoorTab(); const n = (Q.doorPlan || []).length;
     $('sum').innerHTML = `Cánh MDF: <b>${n}</b> cánh · ${(Q.doorPlan || []).reduce((t, L) => t + L.ys.length, 0)} bản lề`; $('mtitle').innerHTML = `<b>Cánh tủ chữ L</b> · ${n} cánh MDF – chạm cánh để mở`; }
 }
@@ -5193,6 +5381,7 @@ function stoneReportHTML(autoPrint){
 function reportHTML(autoPrint){
   if (UI.stone) return stoneReportHTML(autoPrint);
   if (UI.door) return doorReportHTML(autoPrint);
+  if (UI.tile) return tileReportHTML(autoPrint);
   clearSel(); tween = null;
   const codeWas = vis.code; vis.code = true; applyVis();      // ảnh in luôn kèm mã thanh để thợ đối chiếu bảng cắt
   const iso = capture('iso'), top = capture('top');
@@ -5240,7 +5429,7 @@ function reportHTML(autoPrint){
 }
 const fileStamp = () => { const d = new Date(); return `${LA}x${LB}-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
 function download(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); }
-const reportName = () => `${UI.stone ? 'ban-ve-mat-da' : UI.door ? 'ban-ve-canh-tu' : 'ban-ve-khung-tu-bep'}-${fileStamp()}.html`;
+const reportName = () => `${UI.stone ? 'ban-ve-mat-da' : UI.door ? 'ban-ve-canh-tu' : UI.tile ? 'ban-ve-gach-the' : 'ban-ve-khung-tu-bep'}-${fileStamp()}.html`;
 const reportFile = () => new File([reportHTML(false)], reportName(), {type:'text/html'});
 function exportReport(){ download(reportFile(), reportName()); }
 // điện thoại: gửi thẳng file qua Zalo / Messenger / email… bằng bảng chia sẻ của máy
@@ -5267,7 +5456,7 @@ if (innerWidth <= 1100 && innerWidth > 820) { $('right').classList.add('min'); $
 curView = VIEW_KEYS.includes(initView) ? initView : 'iso';
 { const v = viewOf(curView); camera.position.copy(v.p); controls.target.copy(v.t); }
 { const g = groups.find(g => g.code === initSel); if (g) selectGroup(g.key); }
-{ const m = initUI || (HASH0.length > 1 ? 'full' : 'simple'); if (['simple', 'stone', 'door'].includes(m)) setUI(m); else { document.querySelector('#uiMode [data-ui="full"]').classList.add('on'); setRoute('full'); } }
+{ const m = initUI || (HASH0.length > 1 ? 'full' : 'simple'); if (['simple', 'stone', 'door', 'tile'].includes(m)) setUI(m); else { document.querySelector('#uiMode [data-ui="full"]').classList.add('on'); setRoute('full'); } }
 if (['cut','cost','left'].includes(initTab)){
   if (isMobile()) document.querySelector(`#mbar button[data-sheet="${initTab}"]`).click();
   else if (initTab !== 'left') setTab(initTab);
