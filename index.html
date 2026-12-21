@@ -821,6 +821,7 @@ setTimeout(() => { const l = document.getElementById('loading');
     <div id="tlCards">
       <details class="scard" open><summary>🧱 Số gạch từng tường <span class="scs" id="tlListSum"></span></summary><div id="tlList"></div></details>
       <details class="scard" open><summary>💰 Dự toán ốp gạch thẻ <span class="scs" id="tlCostSum"></span></summary><div id="tlCost"></div></details>
+      <details class="scard" id="tlGuideCard"><summary>🛠 Hướng dẫn thi công – chuẩn bị & các bước</summary><div id="tlGuide"></div></details>
     </div>
     <div id="stCards">
       <details class="scard" open><summary>🪨 Cắt đá – bản vẽ & lỗ khoét <span class="scs" id="stCutSum"></span></summary><div id="stCut"></div></details>
@@ -3966,15 +3967,39 @@ function tileRuleTxt(T){
   const ck = Q.apps.find(a => a.kind === 'cook');
   return `Nguyên tắc (như bản ⚙️ Đầy đủ): ốp tối thiểu <b>${state.spH}</b> trên mặt đá; ${ck ? `sau bếp (tường ${ck.run}) ốp tới đáy hút mùi <b>${hoodGap()}</b> (${cookIsGas() ? 'bếp gas' : 'bếp từ'} – dầu mỡ bắn lên)` : 'sau bếp ốp tới đáy hút mùi'}. <b>2 tường A & B cao ngang nhau</b> theo mức cao nhất, làm tròn <b>lên</b> số hàng nguyên → mép trên thẳng 1 đường, không phải cắt viên.`;
 }
-function tileNotesHTML(T){
-  return `<ol>
-    <li><b>Ốp sau khi đá đã đặt, trám xong.</b> Hàng 1 đặt trên mặt đá, kê nêm ${Math.max(2, T.j)}mm; khe gạch – mặt đá bơm <b>silicone trung tính</b>, không trét keo ron cứng (đá & tường giãn nở khác nhau).</li>
-    <li><b>Bắt đầu từ góc chữ L</b> (góc tường giao A – B): viên nguyên đầu tiên sát góc, đi ra 2 đầu đá. Góc trong: gạch tường B áp vào mặt gạch tường A, chừa ~2mm bơm silicone thay keo ron để góc không nứt.</li>
-    <li>Bật mực / laser ngang cho hàng 1 và kiểm tra mỗi 2–3 hàng; mặt đá lệch thì căn theo đường laser, phần chênh dồn vào khe silicone dưới hàng 1.</li>
-    <li>Ron ${T.j}mm đều bằng ke chữ thập; keo dán gạch chuyên dụng (C1/C2) trát bay răng cưa, miết kín lưng viên; keo ron chống thấm – sau bếp nên dùng ron epoxy (không bám dầu).</li>
-    <li>Viên cuối ở đầu đá để nguyên viên theo bản vẽ (thừa / thiếu ghi ở từng tường); thừa ra ngoài đầu đá thì mài vát cạnh hoặc nẹp góc nhôm / inox.</li>
-    <li>Ổ cắm, công tắc trên tường: đánh dấu trước, khoét bằng mũi khoét; không để mạch ron đi qua giữa ổ.</li>
-  </ol>`;
+// hướng dẫn thi công gạch thẻ: vật tư (tính theo diện tích / số viên thật), dụng cụ, các bước, nghiệm thu – dùng cho tab và file thợ ốp (không có giá)
+const TILE_THK = 7;   // dày viên gạch thẻ phổ biến ~6–8mm → sâu mạch ron
+function tileGuideHTML(T){
+  const r1 = v => Math.round(v * 10) / 10, LA_ = T.walls[0].L, LB_ = T.walls[1].L, Hm = Math.max(...T.walls.map(x => x.H));
+  const keoKg = T.area * 5, keoBao = Math.ceil(keoKg / 25);   // keo dán C1/C2 xi măng: ~4–5 kg/m² với bay răng cưa 6mm
+  const ronKg = (T.h + T.w) / (T.h * T.w) * T.j * TILE_THK * 1.6 * T.area * 1.2;   // (A+B)/(A×B) × rộng ron × sâu ron × 1,6 kg/dm³, +20% hao
+  const ke = Math.ceil(T.net * 1.1 / 100) * 100, sil = ((LA_ + LB_) + 2 * Hm + Hm) / 1000, silTube = Math.max(1, Math.ceil(sil / 10));   // silicone: chân gạch–đá, 2 đầu, góc trong; tuýp 300ml ~10m chỉ 4mm
+  const nep = (LA_ + LB_ + 2 * Hm) / 1000, nepCay = Math.ceil(nep / 2.5);
+  return `<div class="lbl">Vật tư cần chuẩn bị</div><table><tbody>
+    <tr><td>Gạch thẻ ${T.h}×${T.w}${T.boxes ? ` (${T.boxes} hộp)` : ''} – mua cùng 1 lô, kiểm tra màu trước khi ốp</td><td class="n"><b>${T.buy}</b> viên ≈ ${T.areaBuy.toFixed(2)} m²</td></tr>
+    <tr><td>Keo dán gạch gốc xi măng C1 / C2 (hoặc keo trộn sẵn dạng thùng) – ~5 kg/m²</td><td class="n">~${Math.round(keoKg)} kg → <b>${keoBao}</b> bao 25 kg</td></tr>
+    <tr><td>Keo ron ${T.j}mm – sau bếp nên dùng <b>ron epoxy</b> (không bám dầu, dễ lau)</td><td class="n">~${r1(ronKg)} kg → mua ${Math.max(1, Math.ceil(ronKg))} kg</td></tr>
+    <tr><td>Ke chữ thập (cân ron) ${T.j}mm + nêm nhựa 2mm kê hàng 1</td><td class="n">${ke} cái + 1 túi nêm</td></tr>
+    <tr><td>Silicone trung tính chống nấm, màu theo ron (chân gạch – mặt đá, góc trong chữ L, 2 đầu)</td><td class="n">~${r1(sil)} m → <b>${silTube}</b> tuýp 300ml</td></tr>
+    <tr><td>Nẹp góc inox / nhôm (tùy chọn) – mép trên + 2 đầu, che cạnh viên</td><td class="n">~${r1(nep)} m → ${nepCay} cây 2,5 m</td></tr>
+    <tr><td>Nilon + băng keo giấy che mặt đá; giẻ sạch, bọt biển</td><td class="n">1 bộ</td></tr></tbody></table>
+  <div class="lbl">Dụng cụ</div>
+  <div class="small" style="line-height:1.6">Ni-vô laser (tia ngang) hoặc thước ni-vô 1–2 m · thước dây, bút chì, thước ke vuông · bay răng cưa 6mm + bay trát · xô + khoan có cánh khuấy · máy cắt gạch (bàn đẩy hoặc máy cắt cầm tay lưỡi gạch) · mũi khoét gạch cho ổ điện · búa cao su · bay cao su chà ron · súng bắn silicone · xô nước sạch.</div>
+  <div class="lbl">Các bước</div><ol>
+    <li><b>Chuẩn bị (sau khi đá đã lắp, silicone đá – tường đã khô):</b> che kín mặt đá bằng nilon + băng keo giấy; ngắt điện, tháo mặt ổ cắm / công tắc trên tường.</li>
+    <li><b>Kiểm tra tường:</b> khô, sạch bụi & dầu mỡ; thước 2 m áp tường khe hở ≤ 3mm. Tường sơn bóng → cạo nhám / đục sơn; lồi lõm nhiều → trát phẳng trước, chờ khô.</li>
+    <li><b>Lấy mốc:</b> đánh dấu cột đầu tiên sát <b>góc chữ L</b>; kê nêm 2mm trên mặt đá cho hàng 1; bật laser ngang ở đỉnh hàng 1 (${T.h + T.j}mm trên mặt đá) cho cả 2 tường; vạch đỉnh ốp <b>${Hm}</b> (${T.walls[0].rows} hàng) và vạch đầu đá mỗi tường.</li>
+    <li><b>Trộn keo:</b> đúng lượng nước ghi trên bao, khuấy máy, để 5 phút rồi khuấy lại; chỉ trộn lượng dùng trong ~1–2 giờ.</li>
+    <li><b>Ốp tường A trước:</b> trát keo bằng bay răng cưa từng mảng ~0,5 m²; viên đầu tiên sát góc, đi dần ra đầu đá, hết hàng mới lên hàng trên. Đặt ke chữ thập ở mọi góc viên, ấn và gõ nhẹ búa cao su; áp thước kiểm tra phẳng với viên bên cạnh; mỗi 2–3 hàng soi lại laser. Lau keo trào trong mạch ngay.${T.w >= 150 ? ' Viên 15×15 nên phết thêm lớp keo mỏng lên lưng viên.' : ''}</li>
+    <li><b>Tường B:</b> viên đầu áp vào mặt gạch tường A, chừa khe ~2mm ở góc trong (bơm silicone sau, không chà ron) – góc không nứt khi 2 tường co giãn khác nhau.</li>
+    <li><b>Ổ điện:</b> đo vị trí, khoét viên bằng mũi khoét trước khi dán; tránh để mạch ron cắt qua giữa ổ.</li>
+    <li><b>Chờ keo khô ≥ 24 giờ</b> rồi mới chà ron (chà sớm làm viên xô lệch, ron lún).</li>
+    <li><b>Chà ron:</b> rút ke, vét sạch mạch; trộn ron, miết chéo mạch bằng bay cao su; 15–20 phút sau lau bằng bọt biển vắt khô (ron epoxy: lau trong 10–15 phút theo hướng dẫn hãng). Chân gạch sát đá và góc trong <b>không chà ron</b>.</li>
+    <li><b>Silicone:</b> dán băng keo giấy 2 bên khe chân gạch – mặt đá, góc trong chữ L, 2 đầu (và mép trên nếu không nẹp); bơm, vuốt phẳng, bóc băng keo ngay.</li>
+    <li><b>Hoàn thiện:</b> lau sạch màng ron, bóc nilon, lắp lại mặt ổ điện. Không dội nước / nấu nướng 24–48 giờ (hoặc theo thời gian đóng rắn của ron epoxy).</li></ol>
+  <div class="lbl">Nghiệm thu</div>
+  <div class="small" style="line-height:1.6">✓ mạch ron thẳng, đều ${T.j}mm, mép trên 1 đường ngang · ✓ áp thước 2 m không hở quá 2mm, các viên không lệch mặt nhau · ✓ gõ nhẹ từng vùng không có tiếng bộp (rỗng keo) · ✓ silicone liền, không hở chân gạch · ✓ mặt đá không trầy, không dính keo.</div>
+  <div class="small">Thời gian: ~${r1(T.area)} m² – ngày 1 chuẩn bị + ốp (${T.w <= 100 ? '5–7' : '4–5'} giờ), ngày 2 chà ron + silicone (2–3 giờ). Lượng keo / ron là ước tính – làm tròn lên theo quy cách bao, hộp ngoài cửa hàng.</div>`;
 }
 function renderTileTab(){
   if (!UI.tile || !Q.tile) return;
@@ -3998,6 +4023,7 @@ function renderTileTab(){
     <tr><td>Keo dán + keo ron (${T.area.toFixed(2)} m² × ${vnd(PRICE.the_vt)})</td><td class="n">${vnd(T.vt)}</td></tr>
     <tr class="tot"><td>Gạch + keo (không tính công ốp)</td><td class="n">${vnd(T.total)}</td></tr></tbody></table>
     <div class="small">Giá tham khảo dùng chung bảng giá bản ⚙️ Đầy đủ (gạch thẻ 200–350k/m², keo dán + ron 50–80k/m²) – sửa theo báo giá thật ở thẻ bên trái. Không tính công ốp.</div>`;
+  $('tlGuide').innerHTML = tileGuideHTML(T);
   $('sum').innerHTML = `Gạch thẻ ${T.h}×${T.w}: <b>${T.buy}</b> viên · ≈ ${short(T.total)}`; $('mtitle').innerHTML = `<b>Gạch thẻ ốp tường</b> · ${T.buy} viên ${T.h}×${T.w}`;
 }
 function tileReportHTML(autoPrint){
@@ -4005,7 +4031,7 @@ function tileReportHTML(autoPrint){
   const T = Q.tile, iso = capture('iso'), cor = capture('frontB');
   const css = `body{font:12px "Segoe UI",Roboto,Arial,sans-serif;color:#111;margin:14mm}h1{font-size:17px;margin:0 0 6px}h2{font-size:13px;margin:14px 0 4px;border-bottom:1.5px solid #333;padding-bottom:2px}
     table{width:100%;border-collapse:collapse;font-size:11px}th,td{border-bottom:1px solid #ccc;padding:3px 4px;text-align:left;vertical-align:top}.n{text-align:right;white-space:nowrap}
-    tr.tot td{font-weight:700;background:#fff3c4}.small{font-size:10.5px;color:#444}img{width:100%;border:1px solid #bbb;margin:4px 0}.imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px}ol{margin:3px 0 6px 20px;padding:0}li{margin:2px 0}
+    tr.tot td{font-weight:700;background:#fff3c4}.small{font-size:10.5px;color:#444}img{width:100%;border:1px solid #bbb;margin:4px 0}.imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px}ol{margin:3px 0 6px 20px;padding:0}li{margin:2px 0}.lbl{font-weight:700;margin-top:10px}
     @media print{h2,h3{break-after:avoid}img,svg,tr{break-inside:avoid}.pb{break-before:page}}`;
   const body = `<h1>GẠCH THẺ ỐP TƯỜNG BẾP CHỮ L – ${T.h}×${T.w}, ron ${T.j}, ${T.so ? 'so le ½ viên' : 'thẳng hàng'}</h1>
     <div>Ốp tường A & B suốt chiều dài mặt đá: tường A <b>${T.walls[0].len}</b>, tường B <b>${T.walls[1].len}</b> (từ góc tường tới đầu đá). <b>Bắt đầu từ góc chữ L</b>, viên nguyên sát góc, đi ra 2 đầu đá.
@@ -4015,7 +4041,7 @@ function tileReportHTML(autoPrint){
       <tr><td>Cộng · ${T.area.toFixed(2)} m²</td><td class="n">${T.net} viên</td></tr>
       <tr class="tot"><td>Cần mua (+ ${state.tile.waste}% hao hụt)</td><td class="n">${T.buy} viên${T.boxes ? ` · ${T.boxes} hộp` : ''} ≈ ${T.areaBuy.toFixed(2)} m²</td></tr></tbody></table>
     <h2>Mặt đứng từng tường (nhìn từ trong bếp)</h2>${T.walls.map(x => tileElevSVG(x, T, 680)).join('')}
-    <h2>Lưu ý thi công</h2>${tileNotesHTML(T)}`;
+    <h2 class="pb">Hướng dẫn thi công – vật tư, dụng cụ, các bước</h2>${tileGuideHTML(T)}`;
   return `<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gạch thẻ ốp tường bếp chữ L – bản vẽ cho thợ ốp</title><style>${css}</style></head><body>
     ${body}
     ${autoPrint ? '<script>window.onload = () => setTimeout(() => window.print(), 300);<\/script>' : ''}
